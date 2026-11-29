@@ -13,7 +13,6 @@ const DESCRIPTIONS = {
   USDCAD: 'US dollar / Canadian dollar',
   USDCHF: 'US dollar / Swiss franc',
   BTCUSD: 'Bitcoin / US dollar',
-  DXY: 'US Dollar Index',
 };
 
 const SIGNAL_META = {

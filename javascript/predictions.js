@@ -13,7 +13,6 @@ export const MARKETS = [
   { symbol: 'USDCAD', name: 'USD/CAD',         type: 'FX',        decimals: 5 },
   { symbol: 'USDCHF', name: 'USD/CHF',         type: 'FX',        decimals: 5 },
   { symbol: 'BTCUSD', name: 'Bitcoin',         type: 'Crypto',    decimals: 2, weekends: true },
-  { symbol: 'DXY',    name: 'US Dollar Index', type: 'FX',        decimals: 3 },
 ];
 
 /** Price decimals for a symbol (2 when unknown). */
@@ -435,17 +434,16 @@ const ARTICLE_TOPICS = {
   SPX:    [/\bs&p\b/i, /\bs&amp;p\b/i, /\bsp ?500\b/i, /\bwall street\b/i, /\bstock market\b/i, /\bequit(?:y|ies)\b/i, /\bus stocks\b/i, /\bstocks?\b/i, /\bshares\b/i],
   NDX:    [/\bnasdaq\b/i, /\btech stocks?\b/i, /\bbig tech\b/i, /\bnvidia\b/i, /\bapple\b/i, /\bmicrosoft\b/i, /\balphabet\b/i, /\bgoogle\b/i, /\bamazon\b/i, /\bmeta\b/i, /\btesla\b/i, /\bsemiconductors?\b/i, /\bchips?\b/i, /\bartificial intelligence\b/i, /\bAI\b/, /\bopenai\b/i, /\bsoftware\b/i],
   DJI:    [/\bdow\b/i, /\bdow jones\b/i, /\bblue[- ]chips?\b/i, /\bdjia\b/i],
-  XAUUSD: [/\bgold\b/i, /\bbullion\b/i, /\bsafe[- ]haven\b/i, /\bprecious metals?\b/i],
-  EURUSD: [/\beuro\b/i, /\beurozone\b/i, /\becb\b/i, /\beuropean central bank\b/i, /\blagarde\b/i, /\beur\/usd\b/i, /\beuropean union\b/i],
+  XAUUSD: [/\bgold\b/i, /\bbullion\b/i, /\bsafe[- ]haven\b/i, /\bprecious metals?\b/i, /\bfederal reserve\b/i, /\bthe fed\b/i, /\bpowell\b/i, /\btreasur(?:y|ies)\b/i, /\byields?\b/i, /\binflation\b/i, /\binterest rates?\b/i, /\brate (?:cut|hike)s?\b/i],
+  EURUSD: [/\beuro\b/i, /\beurozone\b/i, /\becb\b/i, /\beuropean central bank\b/i, /\blagarde\b/i, /\beur\/usd\b/i, /\beuropean union\b/i, /\bdollar\b/i, /\bdxy\b/i, /\bgreenback\b/i],
   USDCAD: [/\bcanad(?:a|ian)\b/i, /\bloonie\b/i, /\bbank of canada\b/i, /\boil\b/i, /\bcrude\b/i, /\bopec\b/i, /\busd\/cad\b/i],
   USDCHF: [/\bswiss\b/i, /\bswitzerland\b/i, /\bfranc\b/i, /\bsnb\b/i, /\busd\/chf\b/i],
   BTCUSD: [/\bbitcoin\b/i, /\bbtc\b/i, /\bcrypto(?:currenc(?:y|ies))?\b/i, /\bethereum\b/i, /\bstablecoins?\b/i, /\bcoinbase\b/i, /\bbinance\b/i, /\bblockchain\b/i],
-  DXY:    [/\bdollar\b/i, /\bdxy\b/i, /\bgreenback\b/i, /\bfederal reserve\b/i, /\bthe fed\b/i, /\bpowell\b/i, /\btreasur(?:y|ies)\b/i, /\byields?\b/i, /\binflation\b/i, /\bcpi\b/i, /\binterest rates?\b/i, /\brate (?:cut|hike)s?\b/i, /\btariffs?\b/i],
 };
 // broad macro stories move the big three even when no single market is named
 const ARTICLE_MACRO = [/\brecession\b/i, /\beconom(?:y|ic)\b/i, /\bjobs report\b/i, /\bpayrolls?\b/i, /\bunemployment\b/i, /\bgdp\b/i, /\bcentral banks?\b/i, /\bmarkets?\b/i, /\binvestors?\b/i, /\bgeopolitic/i];
-const ARTICLE_MACRO_SYMBOLS = ['SPX', 'DXY', 'XAUUSD'];
-const ARTICLE_FALLBACK = { tech: ['NDX', 'SPX'], finance: ['SPX', 'DXY', 'XAUUSD'], markets: ['SPX', 'DXY', 'XAUUSD'] };
+const ARTICLE_MACRO_SYMBOLS = ['SPX', 'XAUUSD', 'EURUSD'];
+const ARTICLE_FALLBACK = { tech: ['NDX', 'SPX'], finance: ['SPX', 'XAUUSD', 'EURUSD'], markets: ['SPX', 'XAUUSD', 'EURUSD'] };
 const ARTICLE_MAX = 4;
 
 export function marketsForArticle({ title = '', text = '', category = '' } = {}) {

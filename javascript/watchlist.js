@@ -485,7 +485,7 @@ function renderDashboardCards(symbols) {
 
 /**
  * The add-market dialog is static HTML. Any market in MARKETS that has no row yet (the FX pairs and
- * Bitcoin) gets one, cloned from the first row so it looks identical. DXY is left out (no model).
+ * Bitcoin) gets one, cloned from the first row so it looks identical.
  */
 function ensureModalRows(dialog) {
   const existing = dialog.querySelectorAll('.add-modal__row');
@@ -497,7 +497,7 @@ function ensureModalRows(dialog) {
   let after = existing[existing.length - 1];
   const swap = (html, from, to) => html.split(from).join(to).split(from.replace(/&/g, '&amp;')).join(to.replace(/&/g, '&amp;'));
 
-  MARKETS.filter(m => m.symbol !== 'DXY' && !have.has(m.symbol)).forEach(m => {
+  MARKETS.filter(m => !have.has(m.symbol)).forEach(m => {
     const row = tpl.cloneNode(true);
     let html = row.innerHTML;
     html = swap(html, tplMeta.name, m.name);
