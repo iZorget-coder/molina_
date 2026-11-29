@@ -234,9 +234,7 @@ function calcLots(symbol) {
 const calcNum = (v) => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) && n > 0 ? n : 0; };
 const usd = (n) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
 
-function ensureCalcModal() {
-  let dlg = $('rr-calc');
-  if (dlg) return dlg;
+function ensureCalcStyle() {
   if (!$('rr-calc-style')) {
     const st = document.createElement('style');
     st.id = 'rr-calc-style';
@@ -285,6 +283,12 @@ function ensureCalcModal() {
       .rrc__note{margin:14px 0 0;font-size:11px;line-height:1.5;color:var(--text-muted,#8b95ad)}`;
     document.head.appendChild(st);
   }
+}
+
+function ensureCalcModal() {
+  let dlg = $('rr-calc');
+  if (dlg) return dlg;
+  ensureCalcStyle();
   dlg = document.createElement('dialog');
   dlg.id = 'rr-calc';
   dlg.innerHTML = `
@@ -323,6 +327,7 @@ function ensureCalcModal() {
 }
 
 function ensureCalcButton() {
+  ensureCalcStyle();                                       // style the button before the modal is ever opened
   if ($('rrc-open')) return;
   const card = document.querySelector('.card.setup');
   if (!card) return;
