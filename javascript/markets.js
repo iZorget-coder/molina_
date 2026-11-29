@@ -231,6 +231,34 @@ function calcLots(symbol) {
   if (!Array.isArray(l) || !l.length) calcStore[symbol] = [0.01];
   return calcStore[symbol];
 }
+// Broker-style contract specs (Exness-type defaults, kept here so no extra script is needed). VERIFY in MT5:
+// Market Watch > right-click symbol > Specification. Edit a number here and the calculator follows.
+//   unit      = what 1.00 lot is, shown to the user
+//   perPoint  = account-currency (USD) P&L of a 1.00 lot for a 1.00 move in price
+//   fxQuote   = 'usd' quote is USD already; 'divide' quote is CAD/CHF so USD = quote amount / price
+const INSTRUMENT_CONFIG = {
+  SPX:    { type: 'index',     unit: '1.00 lot = $1 per point',   contract: 1 },
+  NDX:    { type: 'index',     unit: '1.00 lot = $1 per point',   contract: 1 },
+  DJI:    { type: 'index',     unit: '1.00 lot = $1 per point',   contract: 1 },
+  XAUUSD: { type: 'commodity', unit: '1.00 lot = 100 oz',         contract: 100 },
+  BTCUSD: { type: 'crypto',    unit: '1.00 lot = 1 BTC',          contract: 1 },
+  EURUSD: { type: 'forex',     unit: '1.00 lot = 100,000 units',  contract: 100000, fxQuote: 'usd' },
+  USDCAD: { type: 'forex',     unit: '1.00 lot = 100,000 units',  contract: 100000, fxQuote: 'divide' },
+  USDCHF: { type: 'forex',     unit: '1.00 lot = 100,000 units',  contract: 100000, fxQuote: 'divide' },
+};
+function calcSpec(symbol) {
+  const fx = MARKETS.find((m) => m.symbol === symbol)?.type === 'FX';
+  return INSTRUMENT_CONFIG[symbol] || { type: fx ? 'forex' : 'index', unit: '1.00 lot = $1 per point', contract: fx ? 100000 : 1, fxQuote: fx ? 'usd' : undefined };
+}
+// mode 'spec' = broker contract; 'pct' = simple model where a lot is a percent of the price
+const calcMode = () => (calcStore.__mode === 'pct' ? 'pct' : 'spec');
+function calcAmount(symbol, lot, pts, price, mode) {
+  if (mode === 'pct') return lot * pts;
+  const sp = calcSpec(symbol);
+  const v = lot * sp.contract * pts;
+  return sp.fxQuote === 'divide' && price > 0 ? v / price : v;
+}
+
 const calcNum = (v) => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) && n > 0 ? n : 0; };
 const usd = (n) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
 
@@ -254,6 +282,9 @@ function ensureCalcStyle() {
       .rrc__x{display:grid;place-items:center;flex-shrink:0;width:34px;height:34px;border:1px solid var(--border,#1c2742);border-radius:8px;background:transparent;color:var(--text-light,#a9b2c7);font-size:20px;line-height:1;cursor:pointer;transition:background .15s,color .15s}
       .rrc__x:hover{background:var(--bg-hover,#16213b);color:var(--text,#f1f4fb)}
       .rrc__body{padding:18px 22px 22px}
+      .rrc__mode{display:flex;gap:4px;margin-bottom:12px;padding:3px;border:1px solid var(--border,#1c2742);border-radius:9px;background:var(--bg,#0a0f1d)}
+      .rrc__seg{flex:1;height:30px;border:0;border-radius:6px;background:transparent;color:var(--text-muted,#8b95ad);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+      .rrc__seg[aria-pressed="true"]{background:var(--accent,#6366f1);color:#fff}
       .rrc__hint{margin:0 0 14px;font-size:13px;line-height:1.45;color:var(--text-light,#a9b2c7)}
       .rrc__pos{margin-bottom:12px;padding:14px;border:1px solid var(--border,#1c2742);border-radius:10px;background:var(--bg-inset,#16203a)}
       .rrc__lot{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -299,7 +330,11 @@ function ensureCalcModal() {
       <button type="button" class="rrc__x" id="rrc-close" aria-label="Close">×</button>
     </div>
     <div class="rrc__body">
-      <p class="rrc__hint">Add each position you plan to take and enter its lot size. A lot is a percent of the price: 0.01 = 1%.</p>
+      <div class="rrc__mode" role="group" aria-label="Calculation model">
+        <button type="button" data-mode="spec" class="rrc__seg">Broker contract</button>
+        <button type="button" data-mode="pct" class="rrc__seg">% of price</button>
+      </div>
+      <p class="rrc__hint" id="rrc-hint"></p>
       <div id="rrc-list"></div>
       <button type="button" class="rrc__add" id="rrc-add"><span aria-hidden="true">+</span> Add position</button>
       <div class="rrc__tiles">
@@ -309,12 +344,14 @@ function ensureCalcModal() {
       <div class="rrc__bar" id="rrc-bar"><i style="flex:1"></i><i style="flex:1"></i></div>
       <p class="rrc__sum"><span>Risk-to-reward</span><strong id="rrc-tot-rr">—</strong></p>
       <p class="rrc__sum"><span>Total lots</span><strong id="rrc-tot-lots">—</strong></p>
-      <p class="rrc__note">Risk = lot × stop-loss points; reward = lot × take-profit points. Estimates only: no spread, fees or slippage.</p>
+      <p class="rrc__note" id="rrc-note"></p>
     </div>`;
   document.body.appendChild(dlg);
 
   dlg.addEventListener('click', (e) => {
     if (e.target === dlg || e.target.id === 'rrc-close') { dlg.close(); return; }   // backdrop / ×
+    const seg = e.target.closest('[data-mode]');
+    if (seg) { calcStore.__mode = seg.dataset.mode; calcSave(); calcUpdate(); return; }
     const lots = calcLots(calcSymbol);
     if (e.target.id === 'rrc-add') { lots.push(0.01); calcSave(); calcRender(); }
     const rm = e.target.closest('[data-rm]');
@@ -367,17 +404,21 @@ function calcUpdate() {
   const ok = t && Number.isFinite(entry) && entry > 0 && riskPts > 0 && Number.isFinite(rewardPts) && rewardPts >= 0;
   const live = parseFloat(String($('mk-price')?.textContent ?? '').replace(/,/g, ''));
   const price = Number.isFinite(live) && live > 0 ? live : entry;           // the market's current price
+  const mode = calcMode();
   let totLots = 0, totRisk = 0, totReward = 0;
   calcLots(calcSymbol).forEach((lot, i) => {
     const box = dlg.querySelector(`[data-pos="${i}"]`);
     if (!box) return;
     if (!ok) { box.innerHTML = '<span>No active trade setup</span><span>—</span>'; return; }
-    const value = price * lot, risk = lot * riskPts, reward = lot * rewardPts;
+    const risk = calcAmount(calcSymbol, lot, riskPts, price, mode);
+    const reward = calcAmount(calcSymbol, lot, rewardPts, price, mode);
+    const first = mode === 'pct'
+      ? `<span>${lot || 0} lot of ${fmt(price)}</span><span>${usd(price * lot)}</span>`
+      : `<span>Exposure (${lot || 0} lot)</span><span>${usd(lot * calcSpec(calcSymbol).contract * (calcSpec(calcSymbol).fxQuote === 'divide' ? 1 : price))}</span>`;
     totLots += lot; totRisk += risk; totReward += reward;
-    box.innerHTML = `
-      <span>${lot || 0} lot of ${fmt(price)}</span><span>${usd(value)}</span>
-      <span>Risk (${fmt(riskPts)} pts)</span><span class="rrc__loss">${usd(risk)}</span>
-      <span>Reward (${fmt(rewardPts)} pts)</span><span class="rrc__win">${usd(reward)}</span>`;
+    box.innerHTML = `${first}
+      <span>Risk (${distance(calcSymbol, riskPts)})</span><span class="rrc__loss">${usd(risk)}</span>
+      <span>Reward (${distance(calcSymbol, rewardPts)})</span><span class="rrc__win">${usd(reward)}</span>`;
   });
   $('rrc-tot-lots').textContent = ok ? String(+totLots.toFixed(4)) : '—';
   $('rrc-tot-risk').textContent = ok ? usd(totRisk) : '—';
@@ -385,6 +426,14 @@ function calcUpdate() {
   $('rrc-tot-rr').textContent = ok && totRisk > 0 ? `1 : ${(totReward / totRisk).toFixed(2)}` : '—';
   const bar = $('rrc-bar');
   if (bar) { bar.children[0].style.flex = '1'; bar.children[1].style.flex = ok && totRisk > 0 ? String(totReward / totRisk) : '1'; }
+  dlg.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+  $('rrc-hint').textContent = mode === 'pct'
+    ? 'Add each position and enter its lot size. A lot is a percent of the price: 0.01 = 1%.'
+    : `Add each position and enter its lot size. ${calcSpec(calcSymbol).unit}.`;
+  $('rrc-note').textContent = (mode === 'pct'
+    ? 'Risk = lot × stop-loss points; reward = lot × take-profit points.'
+    : `Risk = lots × contract size × stop distance${calcSpec(calcSymbol).fxQuote === 'divide' ? ', converted from the quote currency to USD at the current price' : ''}.`)
+    + ' USD estimates only: no spread, commission or swap. Check the contract values against your broker.';
   $('rrc-sub').textContent = `${calcSymbol}${t?.action ? ' · ' + t.action : ''}`;
 }
 
