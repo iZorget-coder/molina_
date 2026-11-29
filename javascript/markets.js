@@ -215,45 +215,46 @@ function paintPrediction(symbol, m, live) {
   }
 }
 
-/* ---------- Risk / reward calculator ---------- */
-// Per position:  position value = entry x lot ;  risk = lot x contract x stop points ;  reward = lot x contract x target points
-// (contract = 1 for indices / gold / crypto, 100,000 for FX where 1.00 lot = 100k units; editable per market).
+/* ---------- Risk / reward calculator (modal) ---------- */
+// The lot size is a PERCENT of the market's current price (0.01 lot = 1% of the price):
+//   position value = price x lot ;  risk = lot x stop points ;  reward = lot x target points.
 
-const CALC_KEY = 'mk_rr_calc_v1';
+const CALC_KEY = 'mk_rr_calc_v2';
 let calcTrade = null;
 let calcSymbol = null;
 const calcStore = (() => {
   try { return JSON.parse(localStorage.getItem(CALC_KEY)) || {}; } catch { return {}; }
 })();
 function calcSave() { try { localStorage.setItem(CALC_KEY, JSON.stringify(calcStore)); } catch { /* storage unavailable */ } }
-function calcState(symbol) {
-  if (!calcStore[symbol]) {
-    const fx = MARKETS.find((m) => m.symbol === symbol)?.type === 'FX';
-    calcStore[symbol] = { contract: fx ? 100000 : 1, lots: [0.01] };
-  }
+function calcLots(symbol) {
+  const l = calcStore[symbol];
+  if (!Array.isArray(l) || !l.length) calcStore[symbol] = [0.01];
   return calcStore[symbol];
 }
 const calcNum = (v) => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) && n > 0 ? n : 0; };
-const money = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+const usd = (n) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
 
-function ensureCalcCard() {
-  let card = $('rr-calc');
-  if (card) return card;
-  const anchor = document.querySelector('.card.setup');
-  if (!anchor) return null;
+function ensureCalcModal() {
+  let dlg = $('rr-calc');
+  if (dlg) return dlg;
   if (!$('rr-calc-style')) {
     const st = document.createElement('style');
     st.id = 'rr-calc-style';
     st.textContent = `
-      .rrc__sub{margin:0 0 12px;font-size:12px;opacity:.7}
-      .rrc__contract{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;margin-bottom:12px}
-      .rrc__contract input,.rrc__lot input{width:110px;padding:7px 9px;border-radius:8px;border:1px solid rgba(139,149,173,.35);background:transparent;color:inherit;font:inherit;text-align:right}
+      .rrc-open{display:block;width:calc(100% - 32px);margin:14px 16px 16px;padding:11px;border-radius:10px;border:1px solid rgba(129,140,248,.6);background:rgba(129,140,248,.12);color:inherit;font:inherit;font-weight:600;cursor:pointer}
+      .rrc-open:hover{background:rgba(129,140,248,.22)}
+      dialog#rr-calc{width:min(440px,calc(100vw - 32px));max-height:88vh;overflow:auto;padding:18px;border-radius:16px;border:1px solid rgba(139,149,173,.3);background:#111a30;color:#e6ebf7}
+      dialog#rr-calc::backdrop{background:rgba(5,8,18,.65)}
+      .rrc__head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+      .rrc__head h2{margin:0;font-size:17px}
+      .rrc__x{background:none;border:0;color:inherit;opacity:.7;cursor:pointer;font-size:22px;line-height:1}
+      .rrc__sub{margin:0 0 14px;font-size:12px;opacity:.7}
       .rrc__pos{border:1px solid rgba(139,149,173,.25);border-radius:12px;padding:10px 12px;margin-bottom:10px}
       .rrc__lot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
-      .rrc__lot b{font-weight:600}
+      .rrc__lot input{width:100px;padding:7px 9px;border-radius:8px;border:1px solid rgba(139,149,173,.35);background:transparent;color:inherit;font:inherit;text-align:right}
       .rrc__rm{background:none;border:0;color:inherit;opacity:.6;cursor:pointer;font-size:18px;line-height:1;padding:2px 6px}
       .rrc__rm:hover{opacity:1}
-      .rrc__calc{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-top:8px;font-size:12px;opacity:.85}
+      .rrc__calc{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-top:8px;font-size:12px;opacity:.9}
       .rrc__calc span:nth-child(even){text-align:right;font-family:'Space Mono',monospace}
       .rrc__add{width:100%;padding:9px;border-radius:10px;border:1px dashed rgba(139,149,173,.5);background:transparent;color:inherit;font:inherit;cursor:pointer;margin-bottom:12px}
       .rrc__add:hover{border-style:solid}
@@ -263,13 +264,11 @@ function ensureCalcCard() {
       .rrc__note{margin:10px 0 0;font-size:11px;opacity:.6}`;
     document.head.appendChild(st);
   }
-  card = document.createElement('section');
-  card.className = 'card';
-  card.id = 'rr-calc';
-  card.innerHTML = `
-    <div class="card__head card__head--bordered"><h2>Position calculator</h2></div>
-    <p class="rrc__sub">Add each position you plan to take on this setup and enter its lot size.</p>
-    <label class="rrc__contract"><span>Contract size (units per 1.00 lot)</span><input id="rrc-contract" inputmode="decimal"></label>
+  dlg = document.createElement('dialog');
+  dlg.id = 'rr-calc';
+  dlg.innerHTML = `
+    <div class="rrc__head"><h2>Position calculator</h2><button type="button" class="rrc__x" id="rrc-close" aria-label="Close">×</button></div>
+    <p class="rrc__sub" id="rrc-sub">Add each position you plan to take and enter its lot size (a percent of the price: 0.01 = 1%).</p>
     <div id="rrc-list"></div>
     <button type="button" class="rrc__add" id="rrc-add">+ Add position</button>
     <div class="rrc__tot">
@@ -278,76 +277,87 @@ function ensureCalcCard() {
       <span>Total reward</span><strong class="rrc__win" id="rrc-tot-reward">—</strong>
       <span>Risk-to-reward</span><strong id="rrc-tot-rr">—</strong>
     </div>
-    <p class="rrc__note" id="rrc-note"></p>`;
-  anchor.insertAdjacentElement('afterend', card);
+    <p class="rrc__note">Risk = lot × stop-loss points; reward = lot × take-profit points. Estimates only: no spread, fees or slippage.</p>`;
+  document.body.appendChild(dlg);
 
-  card.addEventListener('input', (e) => {
-    const st = calcState(calcSymbol);
-    if (e.target.id === 'rrc-contract') { st.contract = calcNum(e.target.value) || 1; }
-    else if (e.target.dataset.lot !== undefined) { st.lots[+e.target.dataset.lot] = calcNum(e.target.value); }
-    else return;
+  dlg.addEventListener('click', (e) => {
+    if (e.target === dlg || e.target.id === 'rrc-close') { dlg.close(); return; }   // backdrop / ×
+    const lots = calcLots(calcSymbol);
+    if (e.target.id === 'rrc-add') { lots.push(0.01); calcSave(); calcRender(); }
+    const rm = e.target.closest('[data-rm]');
+    if (rm) { lots.splice(+rm.dataset.rm, 1); calcSave(); calcRender(); }
+  });
+  dlg.addEventListener('input', (e) => {
+    if (e.target.dataset.lot === undefined) return;
+    calcLots(calcSymbol)[+e.target.dataset.lot] = calcNum(e.target.value);
     calcSave(); calcUpdate();
   });
-  card.addEventListener('click', (e) => {
-    const st = calcState(calcSymbol);
-    if (e.target.id === 'rrc-add') { st.lots.push(0.01); calcSave(); calcRender(); }
-    const rm = e.target.closest('[data-rm]');
-    if (rm) { st.lots.splice(+rm.dataset.rm, 1); calcSave(); calcRender(); }
+  return dlg;
+}
+
+function ensureCalcButton() {
+  if ($('rrc-open')) return;
+  const card = document.querySelector('.card.setup');
+  if (!card) return;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = 'rrc-open';
+  btn.className = 'rrc-open';
+  btn.textContent = 'Open position calculator';
+  btn.addEventListener('click', () => {
+    const dlg = ensureCalcModal();
+    calcRender();
+    if (!dlg.open) dlg.showModal();
   });
-  return card;
+  card.appendChild(btn);                                   // very bottom of the Trade setup card
 }
 
 function calcRender() {
-  const card = ensureCalcCard();
-  if (!card || !calcSymbol) return;
-  const st = calcState(calcSymbol);
-  $('rrc-contract').value = st.contract;
-  $('rrc-list').innerHTML = st.lots.map((lot, i) => `
+  const dlg = $('rr-calc');
+  if (!dlg || !calcSymbol) return;
+  $('rrc-list').innerHTML = calcLots(calcSymbol).map((lot, i, all) => `
     <div class="rrc__pos">
       <div class="rrc__lot"><b>Entry ${i + 1}</b>
         <span><input data-lot="${i}" inputmode="decimal" value="${lot || ''}" placeholder="lot size" aria-label="Lot size for entry ${i + 1}"> lots
-        ${st.lots.length > 1 ? `<button type="button" class="rrc__rm" data-rm="${i}" aria-label="Remove entry ${i + 1}">×</button>` : ''}</span></div>
+        ${all.length > 1 ? `<button type="button" class="rrc__rm" data-rm="${i}" aria-label="Remove entry ${i + 1}">×</button>` : ''}</span></div>
       <div class="rrc__calc" data-pos="${i}"></div>
     </div>`).join('');
   calcUpdate();
 }
 
 function calcUpdate() {
-  const card = $('rr-calc');
-  if (!card || !calcSymbol) return;
-  const st = calcState(calcSymbol);
+  const dlg = $('rr-calc');
+  if (!dlg || !calcSymbol) return;
   const t = calcTrade;
   const entry = Number(t?.entry), riskPts = Number(t?.risk), rewardPts = Number(t?.reward);
   const ok = t && Number.isFinite(entry) && entry > 0 && riskPts > 0 && Number.isFinite(rewardPts) && rewardPts >= 0;
-  const k = st.contract || 1;
+  const live = parseFloat(String($('mk-price')?.textContent ?? '').replace(/,/g, ''));
+  const price = Number.isFinite(live) && live > 0 ? live : entry;           // the market's current price
   let totLots = 0, totRisk = 0, totReward = 0;
-  st.lots.forEach((lot, i) => {
-    const box = card.querySelector(`[data-pos="${i}"]`);
+  calcLots(calcSymbol).forEach((lot, i) => {
+    const box = dlg.querySelector(`[data-pos="${i}"]`);
     if (!box) return;
     if (!ok) { box.innerHTML = '<span>No active trade setup</span><span>—</span>'; return; }
-    const units = entry * lot * k;                    // step 1: position size in price units
-    const risk = lot * k * riskPts;                   // step 2: risk  = lot x stop points
-    const reward = lot * k * rewardPts;               // step 3: reward = lot x target points
+    const value = price * lot, risk = lot * riskPts, reward = lot * rewardPts;
     totLots += lot; totRisk += risk; totReward += reward;
     box.innerHTML = `
-      <span>${lot || 0} lot = position value</span><span>${money(units)}</span>
-      <span>Risk (${fmt(riskPts)} pts)</span><span class="rrc__loss">${money(risk)}</span>
-      <span>Reward (${fmt(rewardPts)} pts)</span><span class="rrc__win">${money(reward)}</span>`;
+      <span>${lot || 0} lot of ${fmt(price)}</span><span>${usd(value)}</span>
+      <span>Risk (${fmt(riskPts)} pts)</span><span class="rrc__loss">${usd(risk)}</span>
+      <span>Reward (${fmt(rewardPts)} pts)</span><span class="rrc__win">${usd(reward)}</span>`;
   });
-  $('rrc-tot-lots').textContent = ok ? money(totLots) : '—';
-  $('rrc-tot-risk').textContent = ok ? money(totRisk) : '—';
-  $('rrc-tot-reward').textContent = ok ? money(totReward) : '—';
+  $('rrc-tot-lots').textContent = ok ? String(+totLots.toFixed(4)) : '—';
+  $('rrc-tot-risk').textContent = ok ? usd(totRisk) : '—';
+  $('rrc-tot-reward').textContent = ok ? usd(totReward) : '—';
   $('rrc-tot-rr').textContent = ok && totRisk > 0 ? `1 : ${(totReward / totRisk).toFixed(2)}` : '—';
-  $('rrc-note').textContent = ok
-    ? 'Amounts are in the market’s quote currency. Risk = lot × contract size × stop points; reward uses the target points. Estimates only: no spread, fees or slippage.'
-    : '';
+  $('rrc-sub').textContent = `${calcSymbol} · lot size is a percent of the price (0.01 = 1%).`;
 }
 
 function paintCalc(symbol, t) {
+  ensureCalcButton();
   const changed = calcSymbol !== symbol;
   calcSymbol = symbol;
   calcTrade = t;
-  if (changed || !$('rr-calc')) calcRender(); else calcUpdate();
+  if ($('rr-calc')) { if (changed) calcRender(); else calcUpdate(); }
 }
 
 /* ---------- Trade setup card ---------- */
