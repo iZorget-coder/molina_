@@ -424,3 +424,117 @@ export const subscribeLiveHourly = (symbol, onData, onError) => subscribeLive('l
 
 /** Same, for the 15-minute feed (live_fifteen/latest, rewritten every 15 minutes). */
 export const subscribeLiveFifteen = (symbol, onData, onError) => subscribeLive('live_fifteen', symbol, onData, onError);
+
+
+/* ---------- "Markets in this story" (article page) ----------
+ * Reads the open article (#article-title / #article-body / #article-tag), works out which of our markets it
+ * is about, and fills the .art-mkts list with each market's forecast. It wires itself up: it watches the
+ * page for an article being opened or changed, so the article loader does not need to call anything.
+ * Clicking a row opens that market on the Markets page. */
+const ARTICLE_TOPICS = {
+  SPX:    [/\bs&p\b/i, /\bs&amp;p\b/i, /\bsp ?500\b/i, /\bwall street\b/i, /\bstock market\b/i, /\bequit(?:y|ies)\b/i, /\bus stocks\b/i, /\bstocks?\b/i, /\bshares\b/i],
+  NDX:    [/\bnasdaq\b/i, /\btech stocks?\b/i, /\bbig tech\b/i, /\bnvidia\b/i, /\bapple\b/i, /\bmicrosoft\b/i, /\balphabet\b/i, /\bgoogle\b/i, /\bamazon\b/i, /\bmeta\b/i, /\btesla\b/i, /\bsemiconductors?\b/i, /\bchips?\b/i, /\bartificial intelligence\b/i, /\bAI\b/, /\bopenai\b/i, /\bsoftware\b/i],
+  DJI:    [/\bdow\b/i, /\bdow jones\b/i, /\bblue[- ]chips?\b/i, /\bdjia\b/i],
+  XAUUSD: [/\bgold\b/i, /\bbullion\b/i, /\bsafe[- ]haven\b/i, /\bprecious metals?\b/i],
+  EURUSD: [/\beuro\b/i, /\beurozone\b/i, /\becb\b/i, /\beuropean central bank\b/i, /\blagarde\b/i, /\beur\/usd\b/i, /\beuropean union\b/i],
+  USDCAD: [/\bcanad(?:a|ian)\b/i, /\bloonie\b/i, /\bbank of canada\b/i, /\boil\b/i, /\bcrude\b/i, /\bopec\b/i, /\busd\/cad\b/i],
+  USDCHF: [/\bswiss\b/i, /\bswitzerland\b/i, /\bfranc\b/i, /\bsnb\b/i, /\busd\/chf\b/i],
+  BTCUSD: [/\bbitcoin\b/i, /\bbtc\b/i, /\bcrypto(?:currenc(?:y|ies))?\b/i, /\bethereum\b/i, /\bstablecoins?\b/i, /\bcoinbase\b/i, /\bbinance\b/i, /\bblockchain\b/i],
+  DXY:    [/\bdollar\b/i, /\bdxy\b/i, /\bgreenback\b/i, /\bfederal reserve\b/i, /\bthe fed\b/i, /\bpowell\b/i, /\btreasur(?:y|ies)\b/i, /\byields?\b/i, /\binflation\b/i, /\bcpi\b/i, /\binterest rates?\b/i, /\brate (?:cut|hike)s?\b/i, /\btariffs?\b/i],
+};
+// broad macro stories move the big three even when no single market is named
+const ARTICLE_MACRO = [/\brecession\b/i, /\beconom(?:y|ic)\b/i, /\bjobs report\b/i, /\bpayrolls?\b/i, /\bunemployment\b/i, /\bgdp\b/i, /\bcentral banks?\b/i, /\bmarkets?\b/i, /\binvestors?\b/i, /\bgeopolitic/i];
+const ARTICLE_MACRO_SYMBOLS = ['SPX', 'DXY', 'XAUUSD'];
+const ARTICLE_FALLBACK = { tech: ['NDX', 'SPX'], finance: ['SPX', 'DXY', 'XAUUSD'], markets: ['SPX', 'DXY', 'XAUUSD'] };
+const ARTICLE_MAX = 4;
+
+export function marketsForArticle({ title = '', text = '', category = '' } = {}) {
+  const known = new Set(MARKETS.map((m) => m.symbol));
+  const score = {};
+  for (const [sym, pats] of Object.entries(ARTICLE_TOPICS)) {
+    if (!known.has(sym)) continue;
+    let s = 0;
+    for (const re of pats) {
+      if (re.test(title)) s += 3;
+      if (re.test(text)) s += 1;
+    }
+    if (s) score[sym] = s;
+  }
+  let ranked = Object.entries(score).sort((a, b) => b[1] - a[1]).map(([sym]) => sym);
+  let matched = ranked.length > 0;
+  if (!matched && ARTICLE_MACRO.some((re) => re.test(title) || re.test(text))) {
+    ranked = ARTICLE_MACRO_SYMBOLS.filter((s) => known.has(s));
+    matched = true;
+  }
+  if (!ranked.length) {
+    ranked = (ARTICLE_FALLBACK[String(category).toLowerCase()] || ARTICLE_FALLBACK.markets).filter((s) => known.has(s));
+    matched = false;
+  }
+  return { symbols: ranked.slice(0, ARTICLE_MAX), matched };
+}
+
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function articleMarketRow(m) {
+  const chgCls = m.change == null || Math.abs(m.change) < 0.1 ? '' : m.change > 0 ? ' art-mkts__chg--up' : ' art-mkts__chg--down';
+  const dirCls = m.dir === 'up' || m.dir === 'down' ? ` art-dir--${m.dir}` : m.dir === 'flat' ? ' art-dir--flat' : '';
+  return `
+    <li>
+      <a href="#markets" data-art-market="${m.symbol}">
+        <span>
+          <strong class="art-mkts__name">${escapeHtml(m.name)}</strong>
+          <span class="art-mkts__chg${chgCls}">${m.changeText}</span>
+        </span>
+        <span class="art-dir${dirCls}">${m.label}</span>
+      </a>
+    </li>`;
+}
+
+let artSig = '';
+let artRun = 0;
+
+async function paintArticleMarkets() {
+  const titleEl = document.getElementById('article-title');
+  const list = document.querySelector('.art-mkts');
+  if (!titleEl || !list) return;
+  const title = titleEl.textContent.trim();
+  if (!title || title === 'Loading…' || title === 'Article not found') return;
+  const text = document.getElementById('article-body')?.textContent ?? '';
+  const category = document.getElementById('article-tag')?.textContent ?? '';
+  const sig = `${title}|${text.length}|${category}`;
+  if (sig === artSig) return;
+  artSig = sig;
+  const run = ++artRun;
+
+  const { symbols, matched } = marketsForArticle({ title, text, category });
+  const sub = list.closest('section')?.querySelector('.article-card__sub');
+  let data = null;
+  try { data = await fetchLatestPredictions(); } catch { data = null; }
+  if (run !== artRun) return;                              // a newer article opened meanwhile
+
+  if (!data || !symbols.length) {
+    list.innerHTML = '<li><p class="muted-light">Forecasts are not available right now.</p></li>';
+    if (sub) sub.textContent = '';
+    return;
+  }
+  list.innerHTML = symbols.map((s) => data.bySymbol[s]).filter(Boolean).map(articleMarketRow).join('');
+  if (sub) {
+    const day = data.forecastDay ? formatDay(data.forecastDay) : '';
+    sub.textContent = `${matched ? 'Forecasts' : 'General market forecasts'}${day ? ` for ${day}` : ''}`;
+  }
+}
+
+if (typeof document !== 'undefined') {
+  let frame = 0;
+  const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(paintArticleMarkets); };
+  const start = () => {
+    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, characterData: true });
+    window.addEventListener('hashchange', () => { artSig = ''; schedule(); });
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest?.('[data-art-market]');
+      if (a) { try { sessionStorage.setItem('molina:market', a.dataset.artMarket); } catch { /* storage unavailable */ } }
+    });
+    schedule();
+  };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+}
