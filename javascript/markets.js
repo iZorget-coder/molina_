@@ -246,6 +246,8 @@ function ensureCalcStyle() {
       dialog#rr-calc{width:min(460px,calc(100vw - 24px));max-height:90vh;margin:auto;padding:0;overflow:auto;border:1px solid var(--border,#1c2742);border-radius:14px;background:var(--bg-card,#111a30);color:var(--text,#f1f4fb);box-shadow:0 24px 60px rgba(0,0,0,.55)}
       dialog#rr-calc::backdrop{background:rgba(5,8,18,.72);backdrop-filter:blur(2px)}
       dialog#rr-calc *{box-sizing:border-box}
+      html:has(dialog#rr-calc[open]),body:has(dialog#rr-calc[open]){overflow:hidden}
+      dialog#rr-calc{overscroll-behavior:contain}
       .rrc__head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;border-bottom:1px solid var(--border,#1c2742)}
       .rrc__head h2{margin:0;font-size:17px;font-weight:600}
       .rrc__head p{margin:2px 0 0;font-size:12px;color:var(--text-muted,#8b95ad)}
