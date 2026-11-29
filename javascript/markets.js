@@ -241,43 +241,70 @@ function ensureCalcModal() {
     const st = document.createElement('style');
     st.id = 'rr-calc-style';
     st.textContent = `
-      .rrc-open{display:block;width:calc(100% - 32px);margin:14px 16px 16px;padding:11px;border-radius:10px;border:1px solid rgba(129,140,248,.6);background:rgba(129,140,248,.12);color:inherit;font:inherit;font-weight:600;cursor:pointer}
-      .rrc-open:hover{background:rgba(129,140,248,.22)}
-      dialog#rr-calc{width:min(440px,calc(100vw - 32px));max-height:88vh;overflow:auto;padding:18px;border-radius:16px;border:1px solid rgba(139,149,173,.3);background:#111a30;color:#e6ebf7}
-      dialog#rr-calc::backdrop{background:rgba(5,8,18,.65)}
-      .rrc__head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
-      .rrc__head h2{margin:0;font-size:17px}
-      .rrc__x{background:none;border:0;color:inherit;opacity:.7;cursor:pointer;font-size:22px;line-height:1}
-      .rrc__sub{margin:0 0 14px;font-size:12px;opacity:.7}
-      .rrc__pos{border:1px solid rgba(139,149,173,.25);border-radius:12px;padding:10px 12px;margin-bottom:10px}
-      .rrc__lot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
-      .rrc__lot input{width:100px;padding:7px 9px;border-radius:8px;border:1px solid rgba(139,149,173,.35);background:transparent;color:inherit;font:inherit;text-align:right}
-      .rrc__rm{background:none;border:0;color:inherit;opacity:.6;cursor:pointer;font-size:18px;line-height:1;padding:2px 6px}
-      .rrc__rm:hover{opacity:1}
-      .rrc__calc{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-top:8px;font-size:12px;opacity:.9}
-      .rrc__calc span:nth-child(even){text-align:right;font-family:'Space Mono',monospace}
-      .rrc__add{width:100%;padding:9px;border-radius:10px;border:1px dashed rgba(139,149,173,.5);background:transparent;color:inherit;font:inherit;cursor:pointer;margin-bottom:12px}
-      .rrc__add:hover{border-style:solid}
-      .rrc__tot{border-top:1px solid rgba(139,149,173,.25);padding-top:10px;display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:14px}
-      .rrc__tot strong{text-align:right;font-family:'Space Mono',monospace}
-      .rrc__loss{color:#ef4444}.rrc__win{color:#22c55e}
-      .rrc__note{margin:10px 0 0;font-size:11px;opacity:.6}`;
+      .rrc-open{display:flex;align-items:center;justify-content:center;gap:9px;width:max-content;max-width:100%;height:42px;margin:22px auto 0;padding:0 22px;border:0;border-radius:8px;background:var(--accent,#6366f1);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background .15s,transform .1s}
+      .rrc-open:hover{background:var(--accent-hover,#7477f5)}
+      .rrc-open:active{transform:translateY(1px)}
+      .rrc-open:focus-visible,.rrc__x:focus-visible,.rrc__add:focus-visible,.rrc__lot input:focus-visible{outline:2px solid var(--accent-soft,#818cf8);outline-offset:2px}
+      dialog#rr-calc{width:min(460px,calc(100vw - 24px));max-height:90vh;margin:auto;padding:0;overflow:auto;border:1px solid var(--border,#1c2742);border-radius:14px;background:var(--bg-card,#111a30);color:var(--text,#f1f4fb);box-shadow:0 24px 60px rgba(0,0,0,.55)}
+      dialog#rr-calc::backdrop{background:rgba(5,8,18,.72);backdrop-filter:blur(2px)}
+      dialog#rr-calc *{box-sizing:border-box}
+      .rrc__head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;border-bottom:1px solid var(--border,#1c2742)}
+      .rrc__head h2{margin:0;font-size:17px;font-weight:600}
+      .rrc__head p{margin:2px 0 0;font-size:12px;color:var(--text-muted,#8b95ad)}
+      .rrc__x{display:grid;place-items:center;flex-shrink:0;width:34px;height:34px;border:1px solid var(--border,#1c2742);border-radius:8px;background:transparent;color:var(--text-light,#a9b2c7);font-size:20px;line-height:1;cursor:pointer;transition:background .15s,color .15s}
+      .rrc__x:hover{background:var(--bg-hover,#16213b);color:var(--text,#f1f4fb)}
+      .rrc__body{padding:18px 22px 22px}
+      .rrc__hint{margin:0 0 14px;font-size:13px;line-height:1.45;color:var(--text-light,#a9b2c7)}
+      .rrc__pos{margin-bottom:12px;padding:14px;border:1px solid var(--border,#1c2742);border-radius:10px;background:var(--bg-inset,#16203a)}
+      .rrc__lot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+      .rrc__name{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+      .rrc__badge{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--accent,#6366f1);color:#fff;font-size:12px}
+      .rrc__field{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-muted,#8b95ad)}
+      .rrc__lot input{width:92px;height:34px;padding:0 10px;border:1px solid var(--border,#1c2742);border-radius:8px;background:var(--bg,#0a0f1d);color:var(--text,#f1f4fb);font:inherit;font-size:15px;font-weight:600;text-align:right}
+      .rrc__lot input:focus{border-color:var(--accent,#6366f1);outline:none}
+      .rrc__rm{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:var(--text-muted,#8b95ad);font-size:18px;line-height:1;cursor:pointer}
+      .rrc__rm:hover{background:var(--down-bg,rgba(239,68,68,.12));color:var(--down,#ef4444)}
+      .rrc__calc{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border,#1c2742);font-size:13px;color:var(--text-light,#a9b2c7)}
+      .rrc__calc span:nth-child(even){text-align:right;font-weight:600;font-family:'Space Mono',monospace;color:var(--text,#f1f4fb)}
+      .rrc__add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:40px;margin-bottom:18px;border:1px dashed var(--border,#2c3857);border-radius:8px;background:transparent;color:var(--accent-soft,#818cf8);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
+      .rrc__add:hover{border-color:var(--accent,#6366f1);background:rgba(99,102,241,.1)}
+      .rrc__tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      .rrc__tile{padding:12px 14px;border:1px solid;border-radius:10px}
+      .rrc__tile small{display:block;font-size:12px;color:var(--text-light,#a9b2c7)}
+      .rrc__tile strong{display:block;margin-top:4px;font-size:20px;font-weight:700;font-family:'Space Mono',monospace;overflow-wrap:anywhere}
+      .rrc__tile--risk{background:var(--down-bg,rgba(239,68,68,.12));border-color:var(--down-border,rgba(239,68,68,.4))}
+      .rrc__tile--risk strong{color:var(--down,#ef4444)}
+      .rrc__tile--reward{background:var(--up-bg,rgba(34,197,94,.12));border-color:var(--up-border,rgba(34,197,94,.35))}
+      .rrc__tile--reward strong{color:var(--up,#22c55e)}
+      .rrc__sum{display:flex;align-items:baseline;justify-content:space-between;margin:14px 0 0;font-size:14px;color:var(--text-light,#a9b2c7)}
+      .rrc__sum strong{font-size:18px;color:var(--text,#f1f4fb)}
+      .rrc__bar{display:flex;gap:4px;height:8px;margin:10px 0 0}
+      .rrc__bar i{min-width:6px;border-radius:999px}
+      .rrc__bar i:first-child{background:var(--down,#ef4444)}
+      .rrc__bar i:last-child{background:var(--up,#22c55e)}
+      .rrc__note{margin:14px 0 0;font-size:11px;line-height:1.5;color:var(--text-muted,#8b95ad)}`;
     document.head.appendChild(st);
   }
   dlg = document.createElement('dialog');
   dlg.id = 'rr-calc';
   dlg.innerHTML = `
-    <div class="rrc__head"><h2>Position calculator</h2><button type="button" class="rrc__x" id="rrc-close" aria-label="Close">×</button></div>
-    <p class="rrc__sub" id="rrc-sub">Add each position you plan to take and enter its lot size (a percent of the price: 0.01 = 1%).</p>
-    <div id="rrc-list"></div>
-    <button type="button" class="rrc__add" id="rrc-add">+ Add position</button>
-    <div class="rrc__tot">
-      <span>Total lots</span><strong id="rrc-tot-lots">—</strong>
-      <span>Total risk</span><strong class="rrc__loss" id="rrc-tot-risk">—</strong>
-      <span>Total reward</span><strong class="rrc__win" id="rrc-tot-reward">—</strong>
-      <span>Risk-to-reward</span><strong id="rrc-tot-rr">—</strong>
+    <div class="rrc__head">
+      <div><h2>Position calculator</h2><p id="rrc-sub"></p></div>
+      <button type="button" class="rrc__x" id="rrc-close" aria-label="Close">×</button>
     </div>
-    <p class="rrc__note">Risk = lot × stop-loss points; reward = lot × take-profit points. Estimates only: no spread, fees or slippage.</p>`;
+    <div class="rrc__body">
+      <p class="rrc__hint">Add each position you plan to take and enter its lot size. A lot is a percent of the price: 0.01 = 1%.</p>
+      <div id="rrc-list"></div>
+      <button type="button" class="rrc__add" id="rrc-add"><span aria-hidden="true">+</span> Add position</button>
+      <div class="rrc__tiles">
+        <div class="rrc__tile rrc__tile--risk"><small>Total risk</small><strong id="rrc-tot-risk">—</strong></div>
+        <div class="rrc__tile rrc__tile--reward"><small>Total reward</small><strong id="rrc-tot-reward">—</strong></div>
+      </div>
+      <div class="rrc__bar" id="rrc-bar"><i style="flex:1"></i><i style="flex:1"></i></div>
+      <p class="rrc__sum"><span>Risk-to-reward</span><strong id="rrc-tot-rr">—</strong></p>
+      <p class="rrc__sum"><span>Total lots</span><strong id="rrc-tot-lots">—</strong></p>
+      <p class="rrc__note">Risk = lot × stop-loss points; reward = lot × take-profit points. Estimates only: no spread, fees or slippage.</p>
+    </div>`;
   document.body.appendChild(dlg);
 
   dlg.addEventListener('click', (e) => {
@@ -303,7 +330,7 @@ function ensureCalcButton() {
   btn.type = 'button';
   btn.id = 'rrc-open';
   btn.className = 'rrc-open';
-  btn.textContent = 'Open position calculator';
+  btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"/><line x1="8.5" y1="7" x2="15.5" y2="7"/><line x1="8.5" y1="12" x2="8.5" y2="12"/><line x1="12" y1="12" x2="12" y2="12"/><line x1="15.5" y1="12" x2="15.5" y2="12"/><line x1="8.5" y1="16.5" x2="8.5" y2="16.5"/><line x1="12" y1="16.5" x2="12" y2="16.5"/><line x1="15.5" y1="16.5" x2="15.5" y2="16.5"/></svg>Position calculator';
   btn.addEventListener('click', () => {
     const dlg = ensureCalcModal();
     calcRender();
@@ -317,8 +344,8 @@ function calcRender() {
   if (!dlg || !calcSymbol) return;
   $('rrc-list').innerHTML = calcLots(calcSymbol).map((lot, i, all) => `
     <div class="rrc__pos">
-      <div class="rrc__lot"><b>Entry ${i + 1}</b>
-        <span><input data-lot="${i}" inputmode="decimal" value="${lot || ''}" placeholder="lot size" aria-label="Lot size for entry ${i + 1}"> lots
+      <div class="rrc__lot"><span class="rrc__name"><span class="rrc__badge">${i + 1}</span>Entry ${i + 1}</span>
+        <span class="rrc__field"><input data-lot="${i}" inputmode="decimal" value="${lot || ''}" placeholder="0.01" aria-label="Lot size for entry ${i + 1}"> lots
         ${all.length > 1 ? `<button type="button" class="rrc__rm" data-rm="${i}" aria-label="Remove entry ${i + 1}">×</button>` : ''}</span></div>
       <div class="rrc__calc" data-pos="${i}"></div>
     </div>`).join('');
@@ -349,7 +376,9 @@ function calcUpdate() {
   $('rrc-tot-risk').textContent = ok ? usd(totRisk) : '—';
   $('rrc-tot-reward').textContent = ok ? usd(totReward) : '—';
   $('rrc-tot-rr').textContent = ok && totRisk > 0 ? `1 : ${(totReward / totRisk).toFixed(2)}` : '—';
-  $('rrc-sub').textContent = `${calcSymbol} · lot size is a percent of the price (0.01 = 1%).`;
+  const bar = $('rrc-bar');
+  if (bar) { bar.children[0].style.flex = '1'; bar.children[1].style.flex = ok && totRisk > 0 ? String(totReward / totRisk) : '1'; }
+  $('rrc-sub').textContent = `${calcSymbol}${t?.action ? ' · ' + t.action : ''}`;
 }
 
 function paintCalc(symbol, t) {
