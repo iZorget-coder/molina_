@@ -28,24 +28,20 @@ jobs:
             echo "should_run=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-
           # Midnight today in SAST, expressed in UTC
           since=$(TZ=Africa/Johannesburg date -d "today 00:00" -u +%Y-%m-%dT%H:%M:%SZ)
-
           done_today=$(gh run list \
             --workflow "Daily Market Pipeline" \
             --status success \
             --limit 50 \
             --json createdAt \
             --jq "[.[] | select(.createdAt >= \"$since\")] | length")
-
           echo "Successful runs since $since: $done_today"
           if [ "$done_today" -gt 0 ]; then
             echo "should_run=false" >> "$GITHUB_OUTPUT"
           else
             echo "should_run=true" >> "$GITHUB_OUTPUT"
           fi
-
   run-pipeline:
     needs: check-already-ran
     if: needs.check-already-ran.outputs.should_run == 'true'
@@ -64,7 +60,13 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt tvkit
+          pip install -r requirements.txt
+          # TradingView feed: optional. If tvkit can't be installed the scripts fall back to Yahoo
+          # instead of the whole pipeline failing.
+          pip install tvkit \
+            || pip install "git+https://github.com/lumduan/tvkit.git" \
+            || { echo "::warning::tvkit could not be installed on $(python -V) - using Yahoo fallback"; \
+                 pip index versions tvkit 2>&1 | head -5; pip download tvkit --no-deps -d /tmp/tvk -v 2>&1 | tail -15; }
 
       - name: Run Intraday Extraction
         run: python "Intraday extract.py"
@@ -82,19 +84,17 @@ jobs:
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: python push_to_firestore.py
- 
+
       - name: Commit updated CSVs and predictions
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-
           git add *.csv predictions.json
           if git diff --staged --quiet; then
             echo "Nothing to commit"
             exit 0
           fi
           git commit -m "Update market data $(date -u +%Y-%m-%d)"
-
           # The run takes several minutes, so someone may have pushed in the meantime.
           # Rebase our commit on top of whatever is on main now, then push; retry if main moved again.
           # In a rebase, "theirs" is the commit being replayed (this bot commit), so generated data wins any conflict.
@@ -107,7 +107,6 @@ jobs:
             git rebase --abort 2>/dev/null || true
             sleep $((attempt * 5))
           done
-
           echo "Could not push after 5 attempts"
           exit 1
 
