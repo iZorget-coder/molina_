@@ -22,6 +22,8 @@ TICKER_MAP = {
     "USDCAD_1d_data.csv": ("CAD=X",    "USDCAD_H1.csv", "OANDA:USDCAD"),
     "USDCHF_1d_data.csv": ("CHF=X",    "USDCHF_H1.csv", "OANDA:USDCHF"),
     "BTCUSD_1d_data.csv": ("BTC-USD",  "BTCUSD_H1.csv", "BINANCE:BTCUSDT"),
+    # US Dollar Index: a model input only (not a market on the site), so daily bars only, no H1 / 15m files.
+    "DXY_1d_data.csv":    ("DX-Y.NYB", "DXY_H1.csv",    "TVC:DXY"),
 }
 
 # Map daily CSV -> 15-minute CSV (same market, different granularity)
@@ -60,6 +62,41 @@ MAX_15M_GAP_HOURS     = 3    # skip if the day's bars have a hole bigger than th
 def today_utc():
     """Today's date in UTC (GitHub Actions runs in UTC). Any bar dated today or later is still in progress."""
     return datetime.now(timezone.utc).date()
+
+
+# ─────────────────────────────────────────────────────────────
+# CSV ORDER: some files run oldest -> newest, others newest -> oldest
+# ─────────────────────────────────────────────────────────────
+
+def _detect_order(values):
+    """'desc' when the rows run newest -> oldest, otherwise 'asc'. Majority of adjacent pairs decides, so a
+    few misplaced rows don't flip it. Unreadable / too short -> 'asc'."""
+    s = pd.to_datetime(pd.Series(list(values)), utc=True, errors="coerce", format="mixed").dropna()
+    d = s.diff().dropna()
+    return "desc" if (d < pd.Timedelta(0)).sum() > (d > pd.Timedelta(0)).sum() else "asc"
+
+
+def _sort_ascending(df, col):
+    """df sorted oldest -> newest with one row per date (the later row wins). Returns (df, was_out_of_order)
+    where was_out_of_order is True when rows were misplaced or duplicated, i.e. the file needs rewriting."""
+    key = pd.to_datetime(df[col], utc=True, errors="coerce", format="mixed")
+    ok = key.notna()
+    n_bad = int((~ok).sum())
+    df = df[ok].assign(_k=key[ok])
+    in_order = df["_k"].is_monotonic_increasing or df["_k"].is_monotonic_decreasing
+    n0 = len(df)
+    df = df.sort_values("_k", kind="stable").drop_duplicates(subset="_k", keep="last")
+    healed = (not in_order) or len(df) != n0 or n_bad > 0
+    return df.drop(columns="_k").reset_index(drop=True), healed
+
+
+def _write_csv_in_order(df, path, col, order):
+    """Write df (any order) back in the file's own order: 'asc' = oldest first, 'desc' = newest first."""
+    key = pd.to_datetime(df[col], utc=True, errors="coerce", format="mixed")
+    out = df.assign(_k=key).sort_values("_k", kind="stable").drop(columns="_k")
+    if order == "desc":
+        out = out.iloc[::-1]
+    out.to_csv(path, index=False)
 
 
 # ─────────────────────────────────────────────────────────────
@@ -313,7 +350,10 @@ def update_daily_csv(daily_path, yahoo_ticker, hourly_path, tv_symbol, fifteen_p
 
     today = today_utc()
     daily = pd.read_csv(daily_path)
-    changed = False
+    order = _detect_order(daily["Date"])           # keep the file's own order when writing back
+    daily, changed = _sort_ascending(daily, "Date")  # work oldest -> newest internally
+    print(f"  {daily_path}: rows run {'newest -> oldest' if order == 'desc' else 'oldest -> newest'}"
+          f"{' (misplaced / duplicate rows found - re-sorting)' if changed else ''}")
 
     # 0. Drop any row dated today or later (an unfinished candle added by an earlier run)
     row_dates = pd.to_datetime(daily["Date"]).dt.date
@@ -333,7 +373,7 @@ def update_daily_csv(daily_path, yahoo_ticker, hourly_path, tv_symbol, fifteen_p
     if last_daily_date >= today - timedelta(days=1):
         print(f"  CSV is already up to date through {last_daily_date}.")
         if changed:
-            daily.to_csv(daily_path, index=False)
+            _write_csv_in_order(daily, daily_path, "Date", order)
         return
 
     # Source priority: TradingView → Yahoo → hourly aggregation
@@ -372,7 +412,7 @@ def update_daily_csv(daily_path, yahoo_ticker, hourly_path, tv_symbol, fifteen_p
         print(f"  No new completed days to add. CSV is up to date through {last_daily_date}.")
 
     if changed:
-        daily.to_csv(daily_path, index=False)
+        _write_csv_in_order(daily, daily_path, "Date", order)
 
 
 # ─────────────────────────────────────────────────────────────
@@ -514,8 +554,11 @@ def update_15m_csv(csv_path, yahoo_ticker, tv_symbol):
     """Append new completed 15-minute bars to csv_path. Creates the file if missing."""
     now_utc = datetime.now(timezone.utc)
 
+    order = "asc"
     if os.path.exists(csv_path):
         df = pd.read_csv(csv_path)
+        if not df.empty:
+            order = _detect_order(df["timestamp"])    # keep the file's own order when writing back
         if df.empty:
             after_ts = now_utc - timedelta(days=TV_15M_LOOKBACK_DAYS)
         else:
@@ -551,7 +594,7 @@ def update_15m_csv(csv_path, yahoo_ticker, tv_symbol):
                 .sort_values("timestamp")
                 .reset_index(drop=True)
     )
-    combined.to_csv(csv_path, index=False)
+    _write_csv_in_order(combined, csv_path, "timestamp", order)
     print(f"  ✅ Appended {len(bars)} bar(s) from {source} → {csv_path} "
           f"(now {len(combined)} rows, last = {combined['timestamp'].iloc[-1]})")
 
@@ -569,4 +612,4 @@ if __name__ == "__main__":
     print("\n=== Daily ===")
     for daily_file, (yahoo_ticker, hourly_file, tv_symbol) in TICKER_MAP.items():
         update_daily_csv(daily_file, yahoo_ticker, hourly_file, tv_symbol,
-                         fifteen_path=FIFTEEN_MAP[daily_file][1])
+                         fifteen_path=FIFTEEN_MAP.get(daily_file, (None, None))[1])

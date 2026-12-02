@@ -377,9 +377,21 @@ def download(yahoo_ticker: str, outfile: str,
 # WRAPPER
 # ─────────────────────────────────────────────────────────────
 
+def _file_order(path: str) -> str:
+    """'desc' if the CSV runs newest -> oldest, otherwise 'asc' (also for a missing / empty file)."""
+    try:
+        ts = pd.to_datetime(pd.read_csv(path, usecols=["timestamp"])["timestamp"],
+                            utc=True, errors="coerce", format="mixed").dropna()
+        d = ts.diff().dropna()
+        return "desc" if (d < pd.Timedelta(0)).sum() > (d > pd.Timedelta(0)).sum() else "asc"
+    except Exception:
+        return "asc"
+
+
 def fetch_one(key: str):
     yahoo_ticker, outfile, tv_symbol, csv_symbol_tag = INSTRUMENTS[key]
     print(f"[start] {key} ({yahoo_ticker} / {tv_symbol})")
+    order = _file_order(outfile)          # keep the file's own order (oldest first or newest first)
     df = download(yahoo_ticker, outfile,
                   tv_symbol=tv_symbol, csv_symbol_tag=csv_symbol_tag)
 
@@ -392,7 +404,10 @@ def fetch_one(key: str):
     df["is_contiguous"]    = df["hours_since_prev"] == 1
 
     cols = [c for c in OUTPUT_COLUMNS if c in df.columns]
-    df[cols].to_csv(outfile, index=False)
+    out = df[cols].sort_values("timestamp", kind="stable")
+    if order == "desc":
+        out = out.iloc[::-1]
+    out.to_csv(outfile, index=False)
     print(f"[done ] {key} ({yahoo_ticker}): {len(df)} bars → {outfile}", flush=True)
     return key, yahoo_ticker, outfile, df
 
