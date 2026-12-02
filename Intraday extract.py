@@ -409,10 +409,14 @@ def main():
             print(f"⚠️  {msg} Continuing with Yahoo only "
                   f"(ALLOW_YAHOO_ONLY=1).", flush=True)
         else:
-            print(f"❌ {msg}\n   Stopping so Yahoo bars don't get mixed into "
-                  f"the TradingView data. Set ALLOW_YAHOO_ONLY=1 to override.",
+            # Skip instead of failing: the existing CSVs stay exactly as they are (no Yahoo bars get mixed
+            # into the TradingView data) and the rest of the pipeline can still run on them.
+            print(f"::warning::{msg}")
+            print(f"⚠️  {msg}\n   Skipping the intraday extraction so Yahoo bars don't get mixed into "
+                  f"the TradingView data; the existing H1 CSVs are left unchanged. "
+                  f"Set ALLOW_YAHOO_ONLY=1 to fetch from Yahoo anyway.",
                   flush=True)
-            sys.exit(1)
+            sys.exit(0)
 
     t0 = time.time()
     print(f"Target end date (latest completed daily close UTC): "
