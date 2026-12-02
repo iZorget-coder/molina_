@@ -24,12 +24,15 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.13'
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pandas tvkit yfinance firebase-admin
+          pip install pandas yfinance firebase-admin
+          # TradingView feed: optional. If tvkit can't be installed the script falls back to Yahoo
+          # instead of the whole run failing.
+          pip install tvkit || echo "::warning::tvkit could not be installed on Python $(python -V) - using Yahoo fallback"
 
       - name: Fetch hourly candles and publish to Firestore
         env:
