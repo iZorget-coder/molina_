@@ -216,7 +216,7 @@ FEATURE_COLUMNS = (
      "d_sweep", "d_bos", "d_choch", "d_breaker", "d_ifvg",
      "dz_in", "dz_dist_atr", "dz_touches", "dz_age", "dz_width_atr", "dz_disp", "dz_n_near",
      "dz_opp_dist_r", "dz_k_fvg", "dz_k_ob", "dz_k_ifvg", "dz_k_breaker", "dz_k_sweep",
-     "zone_str", "dz_str"]
+     "zone_str", "dz_str", "stop_dz", "target_dz"]
 )
 COL = {c: i for i, c in enumerate(FEATURE_COLUMNS)}
 
@@ -657,14 +657,49 @@ def daily_base_ctx(frame: pd.DataFrame) -> dict:
     }
 
 
-def _daily_zone_lists(dP: dict, di: int, side: str):
+def _daily_basis(dP: dict, hourly_df, window: int = 20, max_frac: float = 0.05) -> np.ndarray:
+    """Price offset between the intraday chart and the daily chart, per daily bar (causal).
+    The daily CSVs and the intraday CSVs can come from different price series (cash index vs futures, spot vs
+    futures gold), so a daily zone is not at exactly the same price on the intraday chart. For each day the
+    H1 close at 20:00-21:00 UTC is compared with the daily close; the rolling median of the last `window`
+    days is the offset added to daily levels before they are compared with, or used on, an intraday chart."""
+    n = len(dP["c"])
+    out = np.zeros(n)
+    if hourly_df is None or len(hourly_df) == 0:
+        return out
+    h = hourly_df
+    ts = h["timestamp"].dt.tz_convert(None)
+    sel = h["hour_utc"].to_numpy(int) == 20
+    if not sel.any():
+        return out
+    days = ts[sel].to_numpy().astype("datetime64[D]")
+    closes = h["close"].to_numpy(float)[sel]
+    m = pd.Series(closes, index=pd.DatetimeIndex(days)).groupby(level=0).last()
+    dd = pd.Series(dP["c"], index=pd.DatetimeIndex(dP["date"]))
+    dd = dd[~dd.index.duplicated(keep="last")]
+    diff = (m.reindex(dd.index) - dd).to_numpy()
+    s = pd.Series(diff).rolling(window, min_periods=5).median().ffill().fillna(0.0).to_numpy()
+    out = np.where(np.isfinite(s), s, 0.0)
+    if len(dd) != n:
+        return np.zeros(n)
+    last_close = float(dP["c"][-1])
+    if last_close > 0 and abs(out[-1]) / last_close > max_frac:
+        print(f"   ⚠️  daily / intraday offset {out[-1]:+.2f} is over {max_frac:.0%} of price - ignored")
+        return np.zeros(n)
+    print(f"   Daily→intraday price offset (latest): {out[-1]:+.4f} ({out[-1] / last_close:+.3%} of price)")
+    return out
+
+
+def _daily_zone_lists(dP: dict, di: int, side: str, shifted: bool = False):
     """Valid (not closed-through) daily zones at completed daily bar di, split into zones that
-    support the trade direction (demand for LONG / supply for SHORT) and opposing ones."""
+    support the trade direction (demand for LONG / supply for SHORT) and opposing ones.
+    shifted=True moves the zone prices onto the intraday chart's price basis (see _daily_basis)."""
     memo = dP.setdefault("_memo", {})
-    key = (di, side)
+    key = (di, side, shifted)
     if key in memo:
         return memo[key]
     long = side == "LONG"
+    sh0 = float(dP["basis"][di]) if (shifted and "basis" in dP and 0 <= di < len(dP["basis"])) else 0.0
     al, op = [], []
     hh, ll = dP["h"], dP["l"]
     for k in range(max(0, di - DAILY_ZONE_MAX_AGE), di + 1):
@@ -673,7 +708,7 @@ def _daily_zone_lists(dP: dict, di: int, side: str):
                 continue
             sh_, sl_ = hh[z["known"] + 1:di + 1], ll[z["known"] + 1:di + 1]
             touches = int(((sl_ <= z["top"]) & (sh_ >= z["bottom"])).sum()) if len(sh_) else 0
-            info = {"kind": z["kind"], "top": z["top"], "bottom": z["bottom"], "touches": min(touches, 10),
+            info = {"kind": z["kind"], "top": z["top"] + sh0, "bottom": z["bottom"] + sh0, "touches": min(touches, 10),
                     "age": di - z["known"], "disp": z.get("disp", 0.0), "str": z.get("str", 0.5)}
             (al if (z["dir"] == "bull") == long else op).append(info)
     memo[key] = (al, op)
@@ -764,7 +799,9 @@ def daily_ctx_at(B: dict, i: int, probs: dict, side: str, dP: dict = None, di: i
         ranges = [(B["fvg_bull_bot"][i], B["fvg_bull_top"][i]), (B["ob_bull_bot"][i], B["ob_bull_top"][i])]
     else:
         ranges = [(B["fvg_bear_bot"][i], B["fvg_bear_top"][i]), (B["ob_bear_bot"][i], B["ob_bear_top"][i])]
-    dz_al, dz_op = _daily_zone_lists(dP, di, side) if dP is not None and di is not None else ([], [])
+    dz_al, dz_op = _daily_zone_lists(dP, di, side, shifted=True) if dP is not None and di is not None else ([], [])
+    bsh = float(dP["basis"][di]) if (dP is not None and di is not None and "basis" in dP and 0 <= di < len(dP["basis"])) else 0.0
+    ranges = [(b + bsh, tp + bsh) for b, tp in ranges]
     return {
         "dz_al": dz_al, "dz_op": dz_op,
         "prob_up": float(probs.get("UP", 0.33)), "prob_down": float(probs.get("DOWN", 0.33)),
@@ -863,7 +900,7 @@ def _h1_feats(P, t, side, E, S, ctx) -> dict:
     return f
 
 
-def _features(P, t, side, z, E, S, T, rr, e_frac, s_style, rank, is_eq, ctx, confl):
+def _features(P, t, side, z, E, S, T, rr, e_frac, s_style, rank, is_eq, ctx, confl, t_dz=False):
     sg = 1.0 if side == "LONG" else -1.0
     cfg = _cfg(P)
     c, atr = P["c"], P["atr"][t]
@@ -884,6 +921,7 @@ def _features(P, t, side, z, E, S, T, rr, e_frac, s_style, rank, is_eq, ctx, con
     f["confluence_n"] = float(confl)
     f["e_frac"] = e_frac; f["entry_dist_atr"] = abs(c_t - E) / atr
     f["stop_swing"] = float(s_style == "swing"); f["risk_atr"] = abs(E - S) / atr
+    f["stop_dz"] = float(s_style == "dzone"); f["target_dz"] = float(bool(t_dz))   # daily-zone based stop / target
     f["target_rank"] = float(rank); f["reward_atr"] = abs(T - E) / atr
     f["rr"] = rr; f["target_eq"] = float(is_eq)
     f["trend_aligned"] = sg * P["trend"][t]; f["bos_aligned"] = sg * P["bos_dir"][t]
@@ -987,6 +1025,44 @@ def _clear_target(T: float, E: float, long: bool, bounds: list, buf: float):
     return T
 
 
+def _all_tf_bounds(Ps) -> list:
+    """Zone bounds from every timeframe (daily / H1 / M15) still valid at its latest bar, so a stop is
+    kept clear of a zone even when it was detected on a different timeframe than the one that made the pick."""
+    out = []
+    for item in Ps:
+        P, t, age = item[:3]
+        sh = float(item[3]) if len(item) > 3 else 0.0       # daily zones are moved onto the intraday price basis
+        if P is None:
+            continue
+        for k in range(max(0, t - age), t + 1):
+            for z in P["Z"].get(k, ()):
+                if z["kind"] == "sweep" or (z["inv"] is not None and z["inv"] <= t):
+                    continue
+                if z["top"] > z["bottom"]:
+                    out.append((float(z["bottom"]) + sh, float(z["top"]) + sh))
+    return out
+
+
+def _final_clear(entry, stop, target, long, bounds, atr, sbuf, max_risk_atr=3.0, min_rr=1.0, max_zone_atr=1.5):
+    """Last pass over a finished pick, with guards so it can never wreck the risk/reward:
+    - only SMALL zones (<= max_zone_atr ATR tall) are cleared: a big zone cannot be 'engulfed' by a stop;
+    - the stop moves past one zone only if the risk stays <= max_risk_atr ATR and R:R stays >= min_rr;
+    - the target is pulled back before a zone only if at least min_rr x risk (and 0.5 ATR) of reward is left;
+    otherwise the original level is kept."""
+    small = [(b, tp) for b, tp in bounds if (tp - b) <= max_zone_atr * atr]
+    S, T = stop, target
+    S1 = _clear_stop(S, long, small, sbuf * atr)
+    if S1 != S:
+        risk1 = abs(entry - S1)
+        if risk1 <= max_risk_atr * atr and abs(T - entry) / risk1 >= min_rr:
+            S = S1
+    risk = abs(entry - S)
+    T1 = _clear_target(T, entry, long, small, ZONE_TARGET_BUF_ATR * atr)
+    if T1 is not None and T1 != T and abs(T1 - entry) >= max(0.5 * atr, min_rr * risk):
+        T = T1
+    return S, T
+
+
 def _candidates(P: dict, t: int, side: str, ctx: dict, level: int = 0) -> list:
     cfg = _cfg(P)
     max_dist, min_risk, max_risk, min_rr, max_rr = cfg["relax"][level]
@@ -1037,6 +1113,15 @@ def _candidates(P: dict, t: int, side: str, ctx: dict, level: int = 0) -> list:
             sbuf = cfg["stop_buf"]
             stops = [("zone", _clear_stop(z["bottom"] - sbuf * atr if long else z["top"] + sbuf * atr,
                                           long, bounds, sbuf * atr))]
+            # daily supply / demand: if the entry sits inside a with-trade daily zone, a stop just beyond that
+            # DAILY zone is a real candidate (a break of it invalidates the daily idea)
+            for dz in ctx.get("dz_al", ()):
+                if dz["bottom"] - 0.05 * atr <= E <= dz["top"] + 0.05 * atr:
+                    Sd = _clear_stop(dz["bottom"] - sbuf * atr if long else dz["top"] + sbuf * atr,
+                                     long, bounds, sbuf * atr)
+                    if (Sd < E if long else Sd > E) and all(abs(Sd - s_[1]) > 0.1 * atr for s_ in stops):
+                        stops.append(("dzone", Sd))
+                    break
             sw = [(i, p) for i, p in stop_sw if (p < E - 0.1 * atr if long else p > E + 0.1 * atr)]
             if sw:
                 _, p_ = max(sw, key=lambda x: x[0])        # most recent swing beyond entry
@@ -1047,11 +1132,18 @@ def _candidates(P: dict, t: int, side: str, ctx: dict, level: int = 0) -> list:
                 risk = abs(E - S)
                 if not (min_risk <= risk / atr <= max_risk):
                     continue
-                tl = sorted([p for _, p in tgt_sw if (p > E + 0.1 * atr if long else p < E - 0.1 * atr)],
-                            key=lambda p: p if long else -p)
+                tl = [(p, False) for _, p in tgt_sw if (p > E + 0.1 * atr if long else p < E - 0.1 * atr)]
+                # nearest edge of each OPPOSING daily zone ahead of the entry is a target too (price tends to react there)
+                for oz in ctx.get("dz_op", ()):
+                    edge = oz["bottom"] if long else oz["top"]
+                    if (edge > E + 0.1 * atr) if long else (edge < E - 0.1 * atr):
+                        tl.append((edge, True))
+                tl.sort(key=lambda x: x[0] if long else -x[0])
                 rank = 0
-                for p in tl:
+                for p, p_dz in tl:
                     T = p - TARGET_BUF_ATR * atr if long else p + TARGET_BUF_ATR * atr
+                    if p_dz:
+                        T = p - ZONE_TARGET_BUF_ATR * atr if long else p + ZONE_TARGET_BUF_ATR * atr   # just before the zone
                     T = _clear_target(T, E, long, bounds, ZONE_TARGET_BUF_ATR * atr)
                     if T is None:
                         continue
@@ -1060,11 +1152,11 @@ def _candidates(P: dict, t: int, side: str, ctx: dict, level: int = 0) -> list:
                         continue
                     if rr > max_rr:
                         break
-                    is_eq = sum(1 for _, q in tgt_sw if abs(q - p) <= 0.15 * atr) > 1
-                    x = _features(P, t, side, z, E, S, T, rr, e_frac, s_style, rank, is_eq, ctx, confl)
+                    is_eq = (not p_dz) and sum(1 for _, q in tgt_sw if abs(q - p) <= 0.15 * atr) > 1
+                    x = _features(P, t, side, z, E, S, T, rr, e_frac, s_style, rank, is_eq, ctx, confl, t_dz=p_dz)
                     out.append({"zone": z, "entry": float(E), "stop": float(S), "target": float(T),
                                 "rr": float(rr), "e_frac": e_frac, "s_style": s_style,
-                                "rank": rank, "is_eq": is_eq, "x": x})
+                                "rank": rank, "is_eq": is_eq, "t_dz": p_dz, "x": x})
                     rank += 1
                     if rank >= 2:
                         break
@@ -1249,7 +1341,9 @@ def _fallback_candidate(P: dict, t: int, side: str):
     elif risk > 2.0 * atr:
         S = E - 2.0 * atr if long else E + 2.0 * atr
     bounds = _active_zone_bounds(P, t)
-    S = _clear_stop(S, long, bounds, cfg["stop_buf"] * atr)     # never inside a zone (may exceed the 2 ATR clamp)
+    S1 = _clear_stop(S, long, bounds, cfg["stop_buf"] * atr)    # never inside a zone ...
+    if abs(E - S1) <= 2.5 * atr:                                 # ... unless that would blow the risk up
+        S = S1
     risk = abs(E - S)
     tgt_sw = _live_swings(P, t, "sh" if long else "sl")
     tl = sorted([p for _, p in tgt_sw if (p > E + 0.3 * atr if long else p < E - 0.3 * atr)],
@@ -1301,8 +1395,10 @@ def pick_live_trade(P: dict, t: int, side: str, ctx: dict, model: dict):
                  + f"; zone strength {z.get('str', 0.5):.2f}"
                  + f"{relax_txt}; valid {cfg['valid']} {cfg['unit']})")
         ssrc = ("beyond zone" if cd["s_style"] == "zone"
+                else "beyond the daily zone" if cd["s_style"] == "dzone"
                 else f"beyond recent {tf} swing {'low' if long else 'high'}") + " (clear of other zones)"
-        tsrc = (f"{tf} swing {'high' if long else 'low'} #{cd['rank'] + 1}"
+        tsrc = ("just before the opposing daily zone" if cd.get("t_dz")
+                else f"{tf} swing {'high' if long else 'low'} #{cd['rank'] + 1}"
                 + (" (equal-level liquidity)" if cd["is_eq"] else ""))
     else:
         cd, etype, tsrc = _fallback_candidate(P, t, side)
@@ -2597,6 +2693,231 @@ def _apply_calibration(trade: dict, close: float, atr: float, params) -> dict:
     return new
 
 
+# ============================================
+# INTRADAY TRADE JOURNAL  (learns from the real hourly / 15-minute picks)
+# ============================================
+# Every run records the H1 pick and the 15m pick (their baseline levels, before any journal tweak) in
+# journal/<market>_intraday_journal.csv. Later runs resolve those rows against the 15-minute bars: was the
+# order filled, was it stopped, did it hit the target. For every row the result is also replayed under a grid of
+# "what if" tweaks (entry a little deeper into the zone / stop a little wider / target scaled) and the R of each
+# tweak is stored. The journals of all markets are pooled per timeframe (ATR units are comparable), and a tweak
+# is only applied to new picks when it beats the baseline on a held-out later slice.
+IJ_ENABLED = True
+IJ_MIN_TRADES = 100
+IJ_TRAIN_FRACTION = 0.7
+IJ_MIN_IMPROVEMENT = 0.05
+IJ_COMPLEXITY_PENALTY = 0.01
+IJ_GRID = [(s_, e_, t_) for s_ in CAL_SHIFT_GRID for e_ in CAL_EXTRA_STOP_GRID for t_ in CAL_TARGET_SCALE_GRID]
+IJ_BASE = IJ_GRID.index((0.0, 0.0, 1.0))
+IJ_TF_MIN = {"H1": 60, "M15": 15}
+IJ_COLUMNS = ["key", "signal_time", "market", "timeframe", "action", "entry", "stop", "target", "atr", "rr",
+              "chosen", "zone_kind", "zone_str", "stop_source", "target_source",
+              "applied", "cal_shift", "cal_extra", "cal_tscale",
+              "resolved", "outcome", "filled", "pnl_r", "mae_atr", "mfe_atr", "fill_time", "exit_time", "grid_r"]
+
+
+def _ij_path(index_name: str) -> str:
+    safe = re.sub(r'[^A-Za-z0-9]+', '_', index_name).strip('_')
+    return os.path.join(JOURNAL_DIR, f"{safe}_intraday_journal.csv")
+
+
+def _ij_types(j: pd.DataFrame) -> pd.DataFrame:
+    """Force the column types (an empty / freshly concatenated frame comes back as object columns)."""
+    j = j.copy()
+    for c in IJ_COLUMNS:
+        if c not in j.columns:
+            j[c] = np.nan
+    for c in ("chosen", "applied", "resolved", "filled"):
+        j[c] = j[c].astype(str).str.strip().str.lower().isin(["true", "1", "1.0"])
+    for c in ("entry", "stop", "target", "atr", "rr", "zone_str", "cal_shift", "cal_extra", "cal_tscale",
+              "pnl_r", "mae_atr", "mfe_atr"):
+        j[c] = pd.to_numeric(j[c], errors="coerce")
+    for c in ("key", "signal_time", "market", "timeframe", "action", "grid_r", "outcome", "zone_kind",
+              "stop_source", "target_source", "fill_time", "exit_time"):
+        j[c] = j[c].fillna("").astype(str)
+    return j[IJ_COLUMNS].reset_index(drop=True)
+
+
+def _ij_load(path: str) -> pd.DataFrame:
+    if os.path.exists(path):
+        try:
+            j = _ij_types(pd.read_csv(path))
+            return j
+        except Exception as e:
+            print(f"   ⚠️  could not read intraday journal {path} ({e}) - starting a new one")
+    return _ij_types(pd.DataFrame(columns=IJ_COLUMNS))
+
+
+def _ij_save(j: pd.DataFrame, path: str):
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    try:
+        j.sort_values("signal_time")[IJ_COLUMNS].to_csv(path, index=False)
+        print(f"   💾 Intraday journal saved: {path} ({len(j)} rows)")
+    except OSError as e:
+        print(f"   ⚠️  could not write {path}: {e}")
+
+
+def _ij_record(j: pd.DataFrame, market: str, tf: str, signal_time, side: str, pick: dict, atr: float,
+               chosen: bool, params) -> pd.DataFrame:
+    """Add (or refresh, while still pending) the row for this pick. Levels are the baseline ones."""
+    hm = pick.get("hourly_meta") or {}
+    key = f"{tf}|{pd.Timestamp(signal_time).isoformat()}|{side}"
+    rr = abs(pick["target"] - pick["entry"]) / abs(pick["entry"] - pick["stop"]) if pick["entry"] != pick["stop"] else np.nan
+    row = {c: np.nan for c in IJ_COLUMNS}
+    row.update({
+        "key": key, "signal_time": pd.Timestamp(signal_time).isoformat(), "market": market, "timeframe": tf,
+        "action": side, "entry": float(pick["entry"]), "stop": float(pick["stop"]), "target": float(pick["target"]),
+        "atr": float(atr), "rr": float(rr), "chosen": bool(chosen), "zone_kind": hm.get("kind", ""),
+        "zone_str": float(hm.get("zone_strength", np.nan)), "stop_source": pick.get("stop_source", ""),
+        "target_source": pick.get("target_source", ""), "applied": params is not None,
+        "cal_shift": params[0] if params else np.nan, "cal_extra": params[1] if params else np.nan,
+        "cal_tscale": params[2] if params else np.nan, "resolved": False, "filled": False,
+        "outcome": "", "fill_time": "", "exit_time": "", "grid_r": "",
+    })
+    hit = j.index[j["key"] == key]
+    if len(hit) and bool(j.loc[hit[0], "resolved"]):
+        return j                                              # already resolved: never rewrite history
+    j = j[j["key"] != key]
+    return _ij_types(pd.concat([j, pd.DataFrame([row])[IJ_COLUMNS]], ignore_index=True))
+
+
+def _ij_sim(h, l, c, long: bool, E: float, S: float, T: float, nv: int, nh: int):
+    """Limit order E live for nv bars; once filled, stop S / target T for nh more bars, else exit at the close.
+    Stop wins a tie and the fill bar cannot reach the target (same rules as the model's training simulation).
+    Returns None (never filled) or (R, fill_idx, exit_idx, kind)."""
+    n = len(h)
+    risk = abs(E - S)
+    if risk <= 0 or n == 0:
+        return None
+    fill = None
+    for i in range(min(nv, n)):
+        if (l[i] <= E) if long else (h[i] >= E):
+            fill = i
+            break
+    if fill is None:
+        return None
+    for i in range(fill, min(fill + nh + 1, n)):
+        if (l[i] <= S) if long else (h[i] >= S):
+            return -1.0, fill, i, "stopped"
+        if i > fill and ((h[i] >= T) if long else (l[i] <= T)):
+            return abs(T - E) / risk, fill, i, "target"
+    last = min(fill + nh, n - 1)
+    r = ((c[last] - E) if long else (E - c[last])) / risk
+    return float(r), fill, last, "expired"
+
+
+def _ij_resolve(j: pd.DataFrame, bars: pd.DataFrame, bar_min: int) -> int:
+    """Resolve every pending row whose whole order window is now covered by `bars` (finest CSV available)."""
+    if j.empty or bars is None or len(bars) == 0:
+        return 0
+    ts = bars["timestamp"].dt.tz_convert("UTC").reset_index(drop=True)
+    H = bars["high"].to_numpy(float); L = bars["low"].to_numpy(float); C = bars["close"].to_numpy(float)
+    last_end = ts.iloc[-1] + pd.Timedelta(minutes=bar_min)
+    done = 0
+    for ix in j.index[~j["resolved"]]:
+        tf = j.at[ix, "timeframe"]
+        tfm = IJ_TF_MIN.get(tf)
+        if tfm is None or bar_min > tfm:
+            continue                                          # cannot judge a 15m order on hourly bars
+        cfgx = H1_CFG if tf == "H1" else M15_CFG
+        t0 = pd.Timestamp(j.at[ix, "signal_time"])
+        t0 = t0.tz_localize("UTC") if t0.tzinfo is None else t0.tz_convert("UTC")
+        start = t0 + pd.Timedelta(minutes=tfm)                # the order goes live when the signal bar closes
+        end = start + pd.Timedelta(minutes=tfm * (cfgx["valid"] + cfgx["hold"] + 1))
+        if last_end < end:
+            continue
+        a = int(ts.searchsorted(start, side="left")); b = int(ts.searchsorted(end, side="left"))
+        if b - a < 2:
+            continue
+        h, l, c = H[a:b], L[a:b], C[a:b]
+        k = tfm // bar_min
+        nv, nh = cfgx["valid"] * k, cfgx["hold"] * k
+        long = j.at[ix, "action"] == "LONG"
+        E, S, T, atr = (float(j.at[ix, x]) for x in ("entry", "stop", "target", "atr"))
+        if not (atr > 0 and abs(E - S) > 0):
+            j.at[ix, "resolved"] = True; j.at[ix, "outcome"] = "invalid"; continue
+        sg = 1.0 if long else -1.0
+        dS, dT = abs(E - S), abs(T - E)
+        grid = []
+        for sh_, ex_, ts_ in IJ_GRID:
+            E1 = E - sg * sh_ * atr
+            S1 = E1 - sg * (dS + ex_ * atr)
+            T1 = E1 + sg * dT * ts_
+            res = _ij_sim(h, l, c, long, E1, S1, T1, nv, nh)
+            grid.append(None if res is None else round(res[0], 4))
+        base = _ij_sim(h, l, c, long, E, S, T, nv, nh)
+        j.at[ix, "grid_r"] = json.dumps(grid)
+        j.at[ix, "resolved"] = True
+        if base is None:
+            j.at[ix, "outcome"] = "no_fill"; j.at[ix, "filled"] = False
+        else:
+            r, fi, xi, kind = base
+            j.at[ix, "outcome"] = kind; j.at[ix, "filled"] = True; j.at[ix, "pnl_r"] = r
+            j.at[ix, "fill_time"] = ts.iloc[a + fi].isoformat(); j.at[ix, "exit_time"] = ts.iloc[a + xi].isoformat()
+            seg_h, seg_l = h[fi:xi + 1], l[fi:xi + 1]
+            j.at[ix, "mae_atr"] = (max(E - seg_l.min(), 0) if long else max(seg_h.max() - E, 0)) / atr
+            j.at[ix, "mfe_atr"] = (max(seg_h.max() - E, 0) if long else max(E - seg_l.min(), 0)) / atr
+        done += 1
+    return done
+
+
+def _ij_pool(own: pd.DataFrame, own_path: str) -> pd.DataFrame:
+    """This market's journal (in memory) plus every other market's journal on disk."""
+    parts = [own]
+    for p in Path(JOURNAL_DIR).glob("*_intraday_journal.csv"):
+        if os.path.abspath(str(p)) != os.path.abspath(own_path):
+            parts.append(_ij_load(str(p)))
+    parts = [x for x in parts if len(x)]
+    return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=IJ_COLUMNS)
+
+
+def _ij_fit(pool: pd.DataFrame, tf: str) -> dict:
+    """Best (entry shift, extra stop, target scale) for one timeframe, accepted only if it also wins on the later 30%."""
+    r = pool[(pool["timeframe"] == tf) & pool["resolved"] & (pool["outcome"] != "invalid") & (pool["grid_r"] != "")]
+    r = r.sort_values("signal_time")
+    n = len(r)
+    out = {"tf": tf, "n": n, "accepted": False, "params": None}
+    if n < IJ_MIN_TRADES:
+        out["reason"] = f"needs {IJ_MIN_TRADES} resolved picks, has {n}"
+        return out
+    M = np.array([[np.nan if v is None else float(v) for v in json.loads(g)] for g in r["grid_r"]], dtype=float)
+    M0 = np.nan_to_num(M, nan=0.0)                             # an unfilled order earns 0 R
+    cut = int(n * IJ_TRAIN_FRACTION)
+    tr, te = M0[:cut], M0[cut:]
+    pen = np.array([IJ_COMPLEXITY_PENALTY * ((s_ != 0) + (e_ != 0) + (t_ != 1)) for s_, e_, t_ in IJ_GRID])
+    k = int(np.argmax(tr.mean(axis=0) - pen))
+    out["train_gain"] = float(tr[:, k].mean() - tr[:, IJ_BASE].mean())
+    out["test_gain"] = float(te[:, k].mean() - te[:, IJ_BASE].mean())
+    out["base_r"] = float(M0[:, IJ_BASE].mean())
+    if k != IJ_BASE and out["train_gain"] > 0 and out["test_gain"] >= IJ_MIN_IMPROVEMENT:
+        out.update(accepted=True, params=IJ_GRID[k])
+    else:
+        out["reason"] = (f"best tweak {IJ_GRID[k]} gains {out['train_gain']:+.3f}R in training and "
+                         f"{out['test_gain']:+.3f}R on held-out picks - baseline kept")
+    return out
+
+
+def _ij_apply(entry: float, stop: float, target: float, long: bool, atr: float, params):
+    sg = 1.0 if long else -1.0
+    shift, extra, ts_ = params
+    dS, dT = abs(entry - stop), abs(target - entry)
+    e1 = entry - sg * shift * atr
+    return e1, e1 - sg * (dS + extra * atr), e1 + sg * dT * ts_
+
+
+def _ij_summary(pool: pd.DataFrame):
+    res = pool[pool["resolved"] & (pool["outcome"] != "invalid")]
+    for tf in ("H1", "M15"):
+        g = res[res["timeframe"] == tf]
+        if g.empty:
+            continue
+        f = g[g["filled"]]
+        win = f"{(f['pnl_r'] > 0).mean():.0%}" if len(f) else "-"
+        avg = f"{f['pnl_r'].mean():+.2f}R" if len(f) else "-"
+        print(f"   {tf}: {len(g)} resolved | filled {len(f)} | stopped {(g['outcome'] == 'stopped').sum()} | "
+              f"target {(g['outcome'] == 'target').sum()} | win {win} | avg {avg}")
+
+
 META_FEATURES = [
     'prob_up', 'prob_down', 'prob_cons', 'confidence', 'side_sign',
     'zone_pos', 'vol20', 'rsi', 'market_structure', 'analog_updown',
@@ -3231,6 +3552,7 @@ def run_single_index(csv_path: str, index_name: str, dxy_df=None):
     df_live = df_all[df_all['Target'].isna()].reset_index(drop=True)
 
     d_P = prep_daily(df_all)     # df_model is a prefix of df_all, so daily bar indexes line up
+    d_P["basis"] = _daily_basis(d_P, hourly_df if HAS_HOURLY else None)
 
     print(f"\n✅ Features created ({len(feature_columns)} total) | "
           f"Training rows: {len(df_model)} | Live rows: {len(df_live)}")
@@ -3379,13 +3701,76 @@ def run_single_index(csv_path: str, index_name: str, dxy_df=None):
         if HAS_HOURLY and HOURLY_OPT_ENABLED:
             d_i = int(df_all.index[df_all['Date'] == row['Date'].iloc[0]][0])
             ctx = daily_ctx_at(daily_base_ctx(row), 0, probs, side, dP=d_P, di=d_i)
+            long_ = side == 'LONG'
+            _bnd = _all_tf_bounds([(h1_P, len(hourly_df) - 1, _cfg(h1_P)["zone_max_age"]),
+                                   (m15_P if HAS_M15 else None, (len(m15_df) - 1) if HAS_M15 else 0,
+                                    _cfg(m15_P)["zone_max_age"] if HAS_M15 else 0),
+                                   (d_P, d_i, 60, float(d_P['basis'][d_i]) if 'basis' in d_P else 0.0)])
+
+            def _tidy(pk, Pt):
+                """Last zone-clearing pass over a pick, with R:R guards (zones from every timeframe)."""
+                a_ = float(Pt["atr"][len(Pt["c"]) - 1])
+                if a_ > 0:
+                    s2, t2 = _final_clear(pk['entry'], pk['stop'], pk['target'], long_, _bnd, a_, _cfg(Pt)["stop_buf"])
+                    if abs(s2 - pk['stop']) > 1e-12:
+                        pk['stop'] = s2; pk['stop_source'] += ' (moved past a zone)'
+                    if abs(t2 - pk['target']) > 1e-12:
+                        pk['target'] = t2; pk['target_source'] += ' (pulled back before a zone)'
+                return a_
+
             pick, _ = pick_live_trade(h1_P, len(hourly_df) - 1, side, ctx, h1_model)
+            atr_h1 = _tidy(pick, h1_P)
+            pick15 = None; atr_m15 = 0.0
             if HAS_M15:
                 pick15, _ = pick_live_trade(m15_P, len(m15_df) - 1, side, ctx, m15_model)
+                atr_m15 = _tidy(pick15, m15_P)
                 chosen = choose_pick(pick, h1_model, pick15, m15_model)
                 print(f"   Entry search: H1 EV {pick['score']:+.3f} vs M15 EV {pick15['score']:+.3f} "
                       f"→ using {chosen['hourly_meta']['timeframe']}")
-                pick = chosen
+            else:
+                chosen = pick
+            chosen_tf = chosen['hourly_meta']['timeframe']
+
+            # ---- intraday journal: resolve old picks, learn, record today's, then tune the chosen pick ----
+            ij_params = None
+            if USE_JOURNAL and IJ_ENABLED:
+                print("\n" + "-" * 60)
+                print(f"📓 INTRADAY JOURNAL — {index_name}")
+                print("-" * 60)
+                ij_path = _ij_path(index_name)
+                ij = _ij_load(ij_path)
+                bars_j, bar_min_j = (m15_df, 15) if HAS_M15 else (hourly_df, 60)
+                n_res = _ij_resolve(ij, bars_j, bar_min_j)
+                pool = _ij_pool(ij, ij_path)
+                print(f"   Resolved {n_res} earlier pick(s) | this market {len(ij)} rows | pooled {len(pool)} rows")
+                _ij_summary(pool)
+                fits = {tf_: _ij_fit(pool, tf_) for tf_ in ("H1", "M15")}
+                for tf_, f_ in fits.items():
+                    if f_["accepted"]:
+                        sh_, ex_, ts_ = f_["params"]
+                        print(f"   {tf_} tweak ACTIVE: entry {sh_:.2f} ATR deeper, stop +{ex_:.2f} ATR, target x{ts_:.2f} "
+                              f"(held-out gain {f_['test_gain']:+.3f}R over {f_['n']} picks)")
+                    else:
+                        print(f"   {tf_} tweak not applied ({f_.get('reason', 'n/a')})")
+                ij_params = fits[chosen_tf]["params"] if fits[chosen_tf]["accepted"] else None
+                ij = _ij_record(ij, index_name, "H1", hourly_df['timestamp'].iloc[-1], side, pick, atr_h1,
+                                chosen_tf == "H1", ij_params if chosen_tf == "H1" else None)
+                if pick15 is not None:
+                    ij = _ij_record(ij, index_name, "M15", m15_df['timestamp'].iloc[-1], side, pick15, atr_m15,
+                                    chosen_tf == "M15", ij_params if chosen_tf == "M15" else None)
+                _ij_save(ij, ij_path)
+            pick = chosen
+            if ij_params is not None:
+                a_c = atr_m15 if chosen_tf == "M15" else atr_h1
+                e1, s1, t1 = _ij_apply(pick['entry'], pick['stop'], pick['target'], long_, a_c, ij_params)
+                _Pc = m15_P if chosen_tf == "M15" else h1_P
+                s2, t2 = _final_clear(e1, s1, t1, long_, _bnd, a_c, _cfg(_Pc)["stop_buf"])
+                pick['entry'], pick['stop'], pick['target'] = e1, s2, t2
+                pick['stop_source'] += f" +{ij_params[1]:.2f} ATR (journal)"
+                pick['target_source'] += f" x{ij_params[2]:.2f} (journal)"
+                pick['entry_type'] += f" (entry {ij_params[0]:.2f} ATR deeper, journal)" if ij_params[0] else ""
+                pick['hourly_meta']['entry_price'] = e1
+                pick['hourly_meta']['stop_reference'] = s2
             entry, stop_loss, take_profit = pick['entry'], pick['stop'], pick['target']
             entry_type, stop_src, target_src = pick['entry_type'], pick['stop_source'], pick['target_source']
             zone_strength = pick['score']
