@@ -443,15 +443,15 @@
     "trade": {
       "action": "SHORT",
       "entry": 7422.38,
-      "stop_loss": 7430.46,
-      "take_profit": 7409.26,
-      "risk": 8.08,
-      "reward": 13.12,
-      "risk_reward": 1.62,
+      "stop_loss": 7515.12,
+      "take_profit": 7223.85,
+      "risk": 92.74,
+      "reward": 198.53,
+      "risk_reward": 2.14,
       "conviction": "Low",
       "entry_type": "H1 SWEEP mid limit (heuristic; zone strength 0.43; relaxed filters L2; valid 10 H1 bars)",
-      "stop_source": "beyond zone (clear of other zones)",
-      "target_source": "just before the opposing daily zone",
+      "stop_source": "beyond the daily zone (clear of other zones)",
+      "target_source": "H1 swing low #2",
       "entry_zone": {
         "top": 7422.75,
         "bottom": 7422.0,
@@ -913,16 +913,16 @@
     "date": "2026-12-02",
     "trade": {
       "action": "SHORT",
-      "entry": 27514.75,
+      "entry": 27523.75,
       "stop_loss": 27691.07,
-      "take_profit": 27214.24,
-      "risk": 176.32,
-      "reward": 300.51,
-      "risk_reward": 1.7,
+      "take_profit": 26948.49,
+      "risk": 167.32,
+      "reward": 575.26,
+      "risk_reward": 3.44,
       "conviction": "Low",
-      "entry_type": "H1 IFVG edge limit (heuristic; zone strength 0.55; valid 10 H1 bars)",
+      "entry_type": "H1 IFVG mid limit (heuristic; zone strength 0.55; valid 10 H1 bars)",
       "stop_source": "beyond the daily zone (clear of other zones)",
-      "target_source": "H1 swing low #3 (equal-level liquidity) (pulled back before a zone)",
+      "target_source": "just before the opposing daily zone (pulled back before a zone)",
       "entry_zone": {
         "top": 27532.75,
         "bottom": 27514.75,
@@ -935,11 +935,11 @@
   },
   "DJI": {
     "bias": "UP",
-    "confidence": 0.3877079983312612,
+    "confidence": 0.38770799833126124,
     "probabilities": {
-      "UP": 0.3877079983312612,
-      "DOWN": 0.2656035052221008,
-      "CONSOLIDATION": 0.3466884964466381
+      "UP": 0.38770799833126124,
+      "DOWN": 0.2656035052221007,
+      "CONSOLIDATION": 0.34668849644663796
     },
     "signals": [
       "Bull Breaker",
@@ -1370,10 +1370,10 @@
       "action": "LONG",
       "entry": 50809.0,
       "stop_loss": 50377.97,
-      "take_profit": 51684.45,
+      "take_profit": 52432.42,
       "risk": 431.03,
-      "reward": 875.45,
-      "risk_reward": 2.03,
+      "reward": 1623.42,
+      "risk_reward": 3.77,
       "conviction": "Low",
       "entry_type": "H1 OB mid limit (heuristic; zone strength 0.57; relaxed filters L1; valid 10 H1 bars)",
       "stop_source": "beyond zone (clear of other zones)",
@@ -1392,9 +1392,9 @@
     "bias": "CONSOLIDATION",
     "confidence": 0.5236322115616431,
     "probabilities": {
-      "UP": 0.22335216018390128,
-      "DOWN": 0.2530156282544555,
-      "CONSOLIDATION": 0.5236322115616431
+      "UP": 0.22335216018390136,
+      "DOWN": 0.25301562825445545,
+      "CONSOLIDATION": 0.5236322115616433
     },
     "signals": [
       "Bull Breaker",
@@ -1856,14 +1856,14 @@
       "action": "SHORT",
       "entry": 3697.15,
       "stop_loss": 3725.26,
-      "take_profit": 3595.32,
+      "take_profit": 3501.85,
       "risk": 28.11,
-      "reward": 101.83,
-      "risk_reward": 3.62,
+      "reward": 195.3,
+      "risk_reward": 6.95,
       "conviction": "Medium",
-      "entry_type": "M15 OB mid limit (model; P(fill)=0.13, EV=-0.05R; zone strength 0.50; valid 16 15m bars)",
+      "entry_type": "M15 OB mid limit (model; P(fill)=0.12, EV=-0.06R; zone strength 0.50; valid 16 15m bars)",
       "stop_source": "beyond zone (clear of other zones)",
-      "target_source": "M15 swing low #3",
+      "target_source": "just before the opposing daily zone",
       "entry_zone": {
         "top": 3704.5,
         "bottom": 3689.8,
@@ -2754,23 +2754,23 @@
     "date": "2026-12-02",
     "trade": {
       "action": "LONG",
-      "entry": 1.42108,
-      "stop_loss": 1.41841,
-      "take_profit": 1.4275,
-      "risk": 0.00267,
-      "reward": 0.00642,
-      "risk_reward": 2.4,
+      "entry": 1.42522,
+      "stop_loss": 1.42333,
+      "take_profit": 1.43102,
+      "risk": 0.00189,
+      "reward": 0.0058,
+      "risk_reward": 3.07,
       "conviction": "Low",
-      "entry_type": "H1 FVG edge limit (heuristic; zone strength 0.63; valid 10 H1 bars)",
-      "stop_source": "beyond recent H1 swing low (clear of other zones)",
-      "target_source": "H1 swing high #1 (pulled back before a zone)",
+      "entry_type": "M15 IFVG edge limit (model; P(fill)=0.52, EV=+0.03R; zone strength 0.50; valid 16 15m bars)",
+      "stop_source": "beyond zone (clear of other zones) (moved past a zone)",
+      "target_source": "just before the opposing daily zone (pulled back before a zone)",
       "entry_zone": {
-        "top": 1.42108,
-        "bottom": 1.42053,
-        "kind": "fvg",
+        "top": 1.42522,
+        "bottom": 1.42507,
+        "kind": "ifvg",
         "dir": "bull",
-        "timeframe": "H1",
-        "strength": 0.6262257951300606
+        "timeframe": "M15",
+        "strength": 0.5
       }
     }
   },
@@ -3218,15 +3218,15 @@
     "trade": {
       "action": "LONG",
       "entry": 0.8306,
-      "stop_loss": 0.82836,
+      "stop_loss": 0.82764,
       "take_profit": 0.84118,
-      "risk": 0.00224,
+      "risk": 0.00296,
       "reward": 0.01058,
-      "risk_reward": 4.73,
+      "risk_reward": 3.58,
       "conviction": "Low",
-      "entry_type": "H1 IFVG edge limit (model; P(fill)=0.83, EV=+0.32R; zone strength 0.55; valid 10 H1 bars)",
-      "stop_source": "beyond recent H1 swing low (clear of other zones)",
-      "target_source": "H1 swing high #2 (pulled back before a zone)",
+      "entry_type": "H1 IFVG edge limit (heuristic; zone strength 0.55; valid 10 H1 bars)",
+      "stop_source": "beyond the daily zone (clear of other zones)",
+      "target_source": "H1 swing high #1 (pulled back before a zone)",
       "entry_zone": {
         "top": 0.8306,
         "bottom": 0.83022,
@@ -3239,11 +3239,11 @@
   },
   "BTCUSD": {
     "bias": "DOWN",
-    "confidence": 0.39483961694528147,
+    "confidence": 0.3948396169452814,
     "probabilities": {
-      "UP": 0.28590864855996656,
-      "DOWN": 0.39483961694528147,
-      "CONSOLIDATION": 0.3192517344947519
+      "UP": 0.28590864855996667,
+      "DOWN": 0.3948396169452814,
+      "CONSOLIDATION": 0.31925173449475186
     },
     "signals": [
       "Bull Breaker",
@@ -3625,14 +3625,14 @@
     "trade": {
       "action": "SHORT",
       "entry": 60458.01,
-      "stop_loss": 61737.19,
+      "stop_loss": 61315.78,
       "take_profit": 58613.48,
-      "risk": 1279.18,
+      "risk": 857.77,
       "reward": 1844.53,
-      "risk_reward": 1.44,
+      "risk_reward": 2.15,
       "conviction": "Low",
-      "entry_type": "H1 OB edge limit (heuristic; zone strength 0.52; valid 10 H1 bars)",
-      "stop_source": "beyond zone (clear of other zones) (moved past a zone)",
+      "entry_type": "H1 OB edge limit (heuristic; zone strength 0.52; relaxed filters L1; valid 10 H1 bars)",
+      "stop_source": "beyond zone (clear of other zones)",
       "target_source": "just before the opposing daily zone",
       "entry_zone": {
         "top": 60642.85,
@@ -3640,7 +3640,7 @@
         "kind": "ob",
         "dir": "bear",
         "timeframe": "H1",
-        "strength": 0.5209543431274859
+        "strength": 0.520954343127486
       }
     }
   }
