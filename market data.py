@@ -184,13 +184,15 @@ IFVG_WINDOW = 60
 BREAKER_WINDOW = 30
 MAX_ENTRY_DIST_ATR = 1.5     # entry may be at most this far from the current close
 MIN_RISK_ATR = 0.4
-MAX_RISK_ATR = 3.0
+MAX_RISK_ATR = 2.5
 STOP_BUF_ATR = 0.35          # breathing room beyond the zone / swing the stop hides behind
 TARGET_BUF_ATR = 0.05
 MIN_RR = 1.5                 # swing profile: nothing under 1.5R at the strict level (was 1.0)
-MAX_RR = 8.0                 # allow the bigger moves (was 4.0)
+MAX_RR = 5.0                 # allow bigger moves (was 4.0)
 SWING_MAX_TARGETS = 3        # targets tried per entry/stop (nearest tiny ones are skipped by MIN_RR, so this reaches further)
-SWING_REWARD_BONUS = 0.03    # live pick: EV + this * reward in ATR, so equal-EV setups prefer the bigger move
+SWING_REWARD_BONUS = 0.015   # live pick: EV + this * reward in ATR (capped at 4), so equal-EV setups lean to the bigger move
+SWING_MAX_RISK_DAILY_ATR = 0.5     # a pick may never risk more than this many DAILY ATRs ...
+SWING_MAX_REWARD_DAILY_ATR = 1.0   # ... nor target more than this many (bigger than intraday scalps, still not a multi-day trade)
 TOP_ZONES = 5                # nearest N valid zones per decision bar
 VALID_BARS = 10              # limit order lifetime
 HOLD_BARS = 36               # max bars in trade after fill (~1.5 days; was 16)
@@ -242,7 +244,7 @@ H1_CFG = {"tf": "H1", "unit": "H1 bars", "zone_max_age": ZONE_MAX_AGE, "swing_lb
           "stop_buf": STOP_BUF_ATR, "cols": FEATURE_COLUMNS,
           "w_range": 48, "mom_a": 3, "mom_b": 12, "w_recent": 12,
           "relax": [(MAX_ENTRY_DIST_ATR, MIN_RISK_ATR, MAX_RISK_ATR, MIN_RR, MAX_RR),
-                    (3.0, 0.35, 3.5, 1.0, 8.0), (6.0, 0.30, 4.5, 0.5, 10.0)]}
+                    (3.0, 0.35, 3.5, 1.0, 6.0), (6.0, 0.30, 4.5, 0.5, 10.0)]}
 
 M15_CFG = {"tf": "M15", "unit": "15m bars", "zone_max_age": 320, "swing_lb": 192,       # ~3.3 days / 2 days
            "valid": 16, "hold": 64,                                                     # 4h to fill, 16h to resolve
@@ -250,7 +252,7 @@ M15_CFG = {"tf": "M15", "unit": "15m bars", "zone_max_age": 320, "swing_lb": 192
            "min_rows": 1200, "min_val_groups": 120, "min_fills": 200, "leaf": 30,
            "stop_buf": 0.50, "cols": M15_FEATURE_COLUMNS,                               # more breathing room
            "w_range": 96, "mom_a": 4, "mom_b": 16, "w_recent": 16,
-           "relax": [(2.0, 0.6, 3.5, 1.5, 8.0), (4.0, 0.5, 4.0, 1.0, 8.0), (8.0, 0.4, 5.0, 0.5, 10.0)]}
+           "relax": [(2.0, 0.6, 3.0, 1.5, 5.0), (4.0, 0.5, 4.0, 1.0, 6.0), (8.0, 0.4, 5.0, 0.5, 10.0)]}
 
 
 def _cfg(P: dict) -> dict:
@@ -1059,6 +1061,32 @@ def _all_tf_bounds(Ps) -> list:
     return out
 
 
+def _cap_to_daily_range(pk: dict, long: bool, c_t: float, d_atr, bmul: float, bounds: list, atr: float, sbuf: float) -> list:
+    """Keeps a pick sane relative to how far the market really moves in a day: entry on the right side of price,
+    risk <= SWING_MAX_RISK_DAILY_ATR and reward <= SWING_MAX_REWARD_DAILY_ATR daily ATRs. Returns notes."""
+    notes = []
+    E, S, T = pk["entry"], pk["stop"], pk["target"]
+    if long and E > c_t:
+        E = c_t; notes.append("entry moved to market")
+    elif (not long) and E < c_t:
+        E = c_t; notes.append("entry moved to market")
+    if d_atr is not None and np.isfinite(d_atr) and d_atr > 0:
+        da = float(d_atr) * (bmul if bmul > 0 else 1.0)
+        cap_r, cap_t = SWING_MAX_RISK_DAILY_ATR * da, SWING_MAX_REWARD_DAILY_ATR * da
+        if abs(E - S) > cap_r:
+            S2 = E - cap_r if long else E + cap_r
+            S3 = _clear_stop(S2, long, bounds, sbuf * atr) if atr > 0 else S2
+            S = S3 if abs(E - S3) <= 1.25 * cap_r else S2
+            notes.append("stop capped to the daily range")
+        if abs(T - E) > cap_t:
+            T2 = E + cap_t if long else E - cap_t
+            T3 = _clear_target(T2, E, long, bounds, ZONE_TARGET_BUF_ATR * atr) if atr > 0 else T2
+            T = T3 if (T3 is not None and abs(T3 - E) >= 1.2 * abs(E - S)) else T2
+            notes.append("target capped to the daily range")
+    pk["entry"], pk["stop"], pk["target"] = float(E), float(S), float(T)
+    return notes
+
+
 def _final_clear(entry, stop, target, long, bounds, atr, sbuf, max_risk_atr=3.5, min_rr=1.3, max_zone_atr=1.5):
     """Last pass over a finished pick, with guards so it can never wreck the risk/reward:
     - only SMALL zones (<= max_zone_atr ATR tall) are cleared: a big zone cannot be 'engulfed' by a stop;
@@ -1400,7 +1428,7 @@ def pick_live_trade(P: dict, t: int, side: str, ctx: dict, model: dict):
         X = np.vstack([c["x"] for c in cands])
         if model.get("accepted"):
             ev, p_fill = _ev(model["fill"], model["r"], pd.DataFrame(X, columns=list(cfg["cols"])))
-            k = int(np.argmax(ev + SWING_REWARD_BONUS * np.minimum(X[:, COL["reward_atr"]], 8.0)))
+            k = int(np.argmax(ev + SWING_REWARD_BONUS * np.minimum(X[:, COL["reward_atr"]], 4.0)))
             score, pf, evk = float(ev[k]), float(p_fill[k]), float(ev[k])
             tag = "model"
         else:
@@ -3843,6 +3871,18 @@ def run_single_index(csv_path: str, index_name: str, dxy_df=None):
                 pick['entry_type'] += f" (entry {ij_params[0]:.2f} ATR deeper, journal)" if ij_params[0] else ""
                 pick['hourly_meta']['entry_price'] = e1
                 pick['hourly_meta']['stop_reference'] = s2
+            _Pf = m15_P if chosen_tf == "M15" else h1_P
+            _af = atr_m15 if chosen_tf == "M15" else atr_h1
+            _notes = _cap_to_daily_range(pick, long_, float(_Pf["c"][len(_Pf["c"]) - 1]), ctx.get("d_atr"),
+                                         float(ctx.get("bmul", 1.0)), _bnd, _af, _cfg(_Pf)["stop_buf"])
+            if _notes:
+                print(f"   ⚠️  [{index_name}] pick adjusted: {', '.join(_notes)}")
+                pick['hourly_meta']['entry_price'] = pick['entry']
+                pick['hourly_meta']['stop_reference'] = pick['stop']
+                if any('stop' in n_ for n_ in _notes):
+                    pick['stop_source'] += ' (capped to the daily range)'
+                if any('target' in n_ for n_ in _notes):
+                    pick['target_source'] += ' (capped to the daily range)'
             entry, stop_loss, take_profit = pick['entry'], pick['stop'], pick['target']
             entry_type, stop_src, target_src = pick['entry_type'], pick['stop_source'], pick['target_source']
             zone_strength = pick['score']
