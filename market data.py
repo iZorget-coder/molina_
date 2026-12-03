@@ -667,6 +667,7 @@ def _daily_basis(dP: dict, hourly_df, window: int = 20, max_frac: float = 0.05) 
     days is the offset added to daily levels before they are compared with, or used on, an intraday chart."""
     n = len(dP["c"])
     out = np.zeros(n)
+    dP["basis_mul"] = np.zeros(n)
     if hourly_df is None or len(hourly_df) == 0:
         return out
     h = hourly_df
@@ -686,7 +687,17 @@ def _daily_basis(dP: dict, hourly_df, window: int = 20, max_frac: float = 0.05) 
         return np.zeros(n)
     last_close = float(dP["c"][-1])
     if last_close > 0 and abs(out[-1]) / last_close > max_frac:
-        print(f"   ⚠️  daily / intraday offset {out[-1]:+.2f} is over {max_frac:.0%} of price - ignored")
+        # a big gap usually means a different instrument (e.g. Nasdaq Composite vs Nasdaq 100): if the RATIO between the
+        # two charts is steady, scale daily levels by it instead of adding a fixed offset
+        ratio = (m.reindex(dd.index) / dd).replace([np.inf, -np.inf], np.nan)
+        rl = ratio.dropna().tail(window)
+        if len(rl) >= 5 and float(rl.median()) > 0 and (float(rl.max()) - float(rl.min())) / float(rl.median()) < 0.015:
+            mul = (ratio.rolling(window, min_periods=5).median().ffill().fillna(1.0) - 1.0).to_numpy()
+            dP["basis_mul"] = np.where(np.isfinite(mul), mul, 0.0)
+            print(f"   Daily→intraday price ratio (latest): x{1.0 + dP['basis_mul'][-1]:.4f} "
+                  f"(different price series; daily levels are scaled by it)")
+            return np.zeros(n)
+        print(f"   ⚠️  daily / intraday offset {out[-1]:+.2f} is over {max_frac:.0%} of price and not steady - ignored")
         return np.zeros(n)
     print(f"   Daily→intraday price offset (latest): {out[-1]:+.4f} ({out[-1] / last_close:+.3%} of price)")
     return out
@@ -702,6 +713,7 @@ def _daily_zone_lists(dP: dict, di: int, side: str, shifted: bool = False):
         return memo[key]
     long = side == "LONG"
     sh0 = float(dP["basis"][di]) if (shifted and "basis" in dP and 0 <= di < len(dP["basis"])) else 0.0
+    bm0 = 1.0 + (float(dP["basis_mul"][di]) if (shifted and "basis_mul" in dP and 0 <= di < len(dP["basis_mul"])) else 0.0)
     al, op = [], []
     hh, ll = dP["h"], dP["l"]
     for k in range(max(0, di - DAILY_ZONE_MAX_AGE), di + 1):
@@ -710,7 +722,7 @@ def _daily_zone_lists(dP: dict, di: int, side: str, shifted: bool = False):
                 continue
             sh_, sl_ = hh[z["known"] + 1:di + 1], ll[z["known"] + 1:di + 1]
             touches = int(((sl_ <= z["top"]) & (sh_ >= z["bottom"])).sum()) if len(sh_) else 0
-            info = {"kind": z["kind"], "top": z["top"] + sh0, "bottom": z["bottom"] + sh0, "touches": min(touches, 10),
+            info = {"kind": z["kind"], "top": z["top"] * bm0 + sh0, "bottom": z["bottom"] * bm0 + sh0, "touches": min(touches, 10),
                     "age": di - z["known"], "disp": z.get("disp", 0.0), "str": z.get("str", 0.5)}
             (al if (z["dir"] == "bull") == long else op).append(info)
     memo[key] = (al, op)
@@ -803,9 +815,10 @@ def daily_ctx_at(B: dict, i: int, probs: dict, side: str, dP: dict = None, di: i
         ranges = [(B["fvg_bear_bot"][i], B["fvg_bear_top"][i]), (B["ob_bear_bot"][i], B["ob_bear_top"][i])]
     dz_al, dz_op = _daily_zone_lists(dP, di, side, shifted=True) if dP is not None and di is not None else ([], [])
     bsh = float(dP["basis"][di]) if (dP is not None and di is not None and "basis" in dP and 0 <= di < len(dP["basis"])) else 0.0
-    ranges = [(b + bsh, tp + bsh) for b, tp in ranges]
+    bmul = 1.0 + (float(dP["basis_mul"][di]) if (dP is not None and di is not None and "basis_mul" in dP and 0 <= di < len(dP["basis_mul"])) else 0.0)
+    ranges = [(b * bmul + bsh, tp * bmul + bsh) for b, tp in ranges]
     return {
-        "dz_al": dz_al, "dz_op": dz_op, "bsh": bsh,
+        "dz_al": dz_al, "dz_op": dz_op, "bsh": bsh, "bmul": bmul,
         "prob_up": float(probs.get("UP", 0.33)), "prob_down": float(probs.get("DOWN", 0.33)),
         "prob_cons": float(probs.get("CONSOLIDATION", 0.34)),
         "dealing_pos": nz(B["dealing_pos"][i]) if not np.isnan(B["dealing_pos"][i]) else 0.5,
@@ -1034,6 +1047,7 @@ def _all_tf_bounds(Ps) -> list:
     for item in Ps:
         P, t, age = item[:3]
         sh = float(item[3]) if len(item) > 3 else 0.0       # daily zones are moved onto the intraday price basis
+        bm = float(item[4]) if len(item) > 4 else 1.0
         if P is None:
             continue
         for k in range(max(0, t - age), t + 1):
@@ -1041,7 +1055,7 @@ def _all_tf_bounds(Ps) -> list:
                 if z["kind"] == "sweep" or (z["inv"] is not None and z["inv"] <= t):
                     continue
                 if z["top"] > z["bottom"]:
-                    out.append((float(z["bottom"]) + sh, float(z["top"]) + sh))
+                    out.append((float(z["bottom"]) * bm + sh, float(z["top"]) * bm + sh))
     return out
 
 
@@ -1143,7 +1157,7 @@ def _candidates(P: dict, t: int, side: str, ctx: dict, level: int = 0) -> list:
                 # previous-day high / low (daily basis) is a natural swing target for a trade with the daily bias
                 pd_lvl = (ctx.get("pdh", 0.0) if long else ctx.get("pdl", 0.0))
                 if pd_lvl and pd_lvl > 0:
-                    pd_lvl += ctx.get("bsh", 0.0)
+                    pd_lvl = pd_lvl * ctx.get("bmul", 1.0) + ctx.get("bsh", 0.0)
                     if (pd_lvl > E + 0.1 * atr) if long else (pd_lvl < E - 0.1 * atr):
                         tl.append((pd_lvl, False))
                 tl.sort(key=lambda x: x[0] if long else -x[0])
@@ -1532,6 +1546,52 @@ def load_hourly_csv(csv_path: str):
         return h
     except Exception:
         return None
+
+
+def _extend_hourly_with_m15(h: pd.DataFrame, m15: pd.DataFrame, name: str = "") -> pd.DataFrame:
+    """If the hourly CSV is stale (the TradingView extract didn't run) but the 15-minute CSV is current, build the missing
+    hourly bars from the 15m bars in memory (the CSV is not touched). The 15m price level is matched to the hourly one
+    over their overlap, so a different price source can't leave a jump."""
+    try:
+        if h is None or m15 is None or len(h) == 0 or len(m15) == 0:
+            return h
+        last_h = h["timestamp"].iloc[-1]
+        last_m = m15["timestamp"].iloc[-1]
+        if last_m - last_h <= pd.Timedelta(minutes=90):
+            return h
+        m = m15.set_index("timestamp")[["open", "high", "low", "close"]].copy()
+        g = m.resample("1h", label="left", closed="left")
+        r = pd.DataFrame({"open": g["open"].first(), "high": g["high"].max(), "low": g["low"].min(),
+                          "close": g["close"].last(), "n": g["close"].count()}).dropna()
+        r = r[(r["n"] >= 3) & (r.index + pd.Timedelta(hours=1) <= last_m + pd.Timedelta(minutes=15))]
+        ov = r[(r.index <= last_h)].join(h.set_index("timestamp")["close"].rename("h_close"), how="inner").tail(300)
+        if len(ov) >= 20:
+            ratio = (ov["h_close"] / ov["close"]).replace([np.inf, -np.inf], np.nan).dropna()
+            k = float(ratio.median())
+            if not (np.isfinite(k) and k > 0 and (ratio.quantile(0.9) - ratio.quantile(0.1)) / k < 0.01):
+                print(f"   ⚠️  [{name}] hourly CSV is stale but the 15m prices don't line up with it - not extended")
+                return h
+        else:
+            k = 1.0
+            if len(h) and abs(float(r['close'].iloc[0]) / float(h['close'].iloc[-1]) - 1.0) > 0.02:
+                print(f"   ⚠️  [{name}] hourly CSV is stale and has no overlap with the 15m data - not extended")
+                return h
+        new = r[r.index > last_h].copy()
+        if new.empty:
+            return h
+        for c in ("open", "high", "low", "close"):
+            new[c] = new[c] * k
+        out = pd.DataFrame({"timestamp": new.index, "open": new["open"].to_numpy(), "high": new["high"].to_numpy(),
+                            "low": new["low"].to_numpy(), "close": new["close"].to_numpy(), "volume": 0.0})
+        out["hour_utc"] = out["timestamp"].dt.hour
+        out["date_utc"] = out["timestamp"].dt.date
+        ext = pd.concat([h, out], ignore_index=True).sort_values("timestamp").reset_index(drop=True)
+        print(f"   ℹ️  [{name}] hourly CSV ended {last_h:%Y-%m-%d %H:%M}; added {len(out)} hourly bars built from the 15m data "
+              f"(price match x{k:.4f})")
+        return ext
+    except Exception as e:
+        print(f"   ⚠️  [{name}] could not extend the hourly data from 15m: {e}")
+        return h
 
 
 def _session_from_hour(hour: int) -> str:
@@ -3068,6 +3128,8 @@ def run_single_index(csv_path: str, index_name: str, dxy_df=None):
 
     m15_df = load_hourly_csv(M15_CONFIGS.get(index_name, "")) if M15_CONFIGS.get(index_name) else None
     HAS_M15 = M15_MODEL_ENABLED and m15_df is not None and len(m15_df) >= M15_MIN_BARS
+    if HAS_HOURLY and m15_df is not None:
+        hourly_df = _extend_hourly_with_m15(hourly_df, m15_df, index_name)
 
     h1_P = None
     m15_P = None
@@ -3714,7 +3776,8 @@ def run_single_index(csv_path: str, index_name: str, dxy_df=None):
             _bnd = _all_tf_bounds([(h1_P, len(hourly_df) - 1, _cfg(h1_P)["zone_max_age"]),
                                    (m15_P if HAS_M15 else None, (len(m15_df) - 1) if HAS_M15 else 0,
                                     _cfg(m15_P)["zone_max_age"] if HAS_M15 else 0),
-                                   (d_P, d_i, 60, float(d_P['basis'][d_i]) if 'basis' in d_P else 0.0)])
+                                   (d_P, d_i, 60, float(d_P['basis'][d_i]) if 'basis' in d_P else 0.0,
+                                    1.0 + (float(d_P['basis_mul'][d_i]) if 'basis_mul' in d_P else 0.0))])
 
             def _tidy(pk, Pt):
                 """Last zone-clearing pass over a pick, with R:R guards (zones from every timeframe)."""
