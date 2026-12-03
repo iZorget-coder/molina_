@@ -184,14 +184,16 @@ IFVG_WINDOW = 60
 BREAKER_WINDOW = 30
 MAX_ENTRY_DIST_ATR = 1.5     # entry may be at most this far from the current close
 MIN_RISK_ATR = 0.4
-MAX_RISK_ATR = 2.5
+MAX_RISK_ATR = 3.0
 STOP_BUF_ATR = 0.35          # breathing room beyond the zone / swing the stop hides behind
 TARGET_BUF_ATR = 0.05
-MIN_RR = 1.0
-MAX_RR = 4.0
+MIN_RR = 1.5                 # swing profile: nothing under 1.5R at the strict level (was 1.0)
+MAX_RR = 8.0                 # allow the bigger moves (was 4.0)
+SWING_MAX_TARGETS = 3        # targets tried per entry/stop (nearest tiny ones are skipped by MIN_RR, so this reaches further)
+SWING_REWARD_BONUS = 0.03    # live pick: EV + this * reward in ATR, so equal-EV setups prefer the bigger move
 TOP_ZONES = 5                # nearest N valid zones per decision bar
-VALID_BARS = 8               # limit order lifetime
-HOLD_BARS = 16               # max bars in trade after fill
+VALID_BARS = 10              # limit order lifetime
+HOLD_BARS = 36               # max bars in trade after fill (~1.5 days; was 16)
 WARMUP = 80
 SAMPLE_EVERY = 3
 MIN_ROWS = 1500
@@ -240,15 +242,15 @@ H1_CFG = {"tf": "H1", "unit": "H1 bars", "zone_max_age": ZONE_MAX_AGE, "swing_lb
           "stop_buf": STOP_BUF_ATR, "cols": FEATURE_COLUMNS,
           "w_range": 48, "mom_a": 3, "mom_b": 12, "w_recent": 12,
           "relax": [(MAX_ENTRY_DIST_ATR, MIN_RISK_ATR, MAX_RISK_ATR, MIN_RR, MAX_RR),
-                    (3.0, 0.35, 3.5, 0.8, 6.0), (6.0, 0.30, 4.5, 0.5, 10.0)]}
+                    (3.0, 0.35, 3.5, 1.0, 8.0), (6.0, 0.30, 4.5, 0.5, 10.0)]}
 
 M15_CFG = {"tf": "M15", "unit": "15m bars", "zone_max_age": 320, "swing_lb": 192,       # ~3.3 days / 2 days
-           "valid": 16, "hold": 32,                                                     # 4h to fill, 8h to resolve
+           "valid": 16, "hold": 64,                                                     # 4h to fill, 16h to resolve
            "warmup": 200, "sample_every": 4,
            "min_rows": 1200, "min_val_groups": 120, "min_fills": 200, "leaf": 30,
            "stop_buf": 0.50, "cols": M15_FEATURE_COLUMNS,                               # more breathing room
            "w_range": 96, "mom_a": 4, "mom_b": 16, "w_recent": 16,
-           "relax": [(2.0, 0.6, 3.0, 1.0, 4.0), (4.0, 0.5, 4.0, 0.8, 6.0), (8.0, 0.4, 5.0, 0.5, 10.0)]}
+           "relax": [(2.0, 0.6, 3.5, 1.5, 8.0), (4.0, 0.5, 4.0, 1.0, 8.0), (8.0, 0.4, 5.0, 0.5, 10.0)]}
 
 
 def _cfg(P: dict) -> dict:
@@ -803,7 +805,7 @@ def daily_ctx_at(B: dict, i: int, probs: dict, side: str, dP: dict = None, di: i
     bsh = float(dP["basis"][di]) if (dP is not None and di is not None and "basis" in dP and 0 <= di < len(dP["basis"])) else 0.0
     ranges = [(b + bsh, tp + bsh) for b, tp in ranges]
     return {
-        "dz_al": dz_al, "dz_op": dz_op,
+        "dz_al": dz_al, "dz_op": dz_op, "bsh": bsh,
         "prob_up": float(probs.get("UP", 0.33)), "prob_down": float(probs.get("DOWN", 0.33)),
         "prob_cons": float(probs.get("CONSOLIDATION", 0.34)),
         "dealing_pos": nz(B["dealing_pos"][i]) if not np.isnan(B["dealing_pos"][i]) else 0.5,
@@ -1043,7 +1045,7 @@ def _all_tf_bounds(Ps) -> list:
     return out
 
 
-def _final_clear(entry, stop, target, long, bounds, atr, sbuf, max_risk_atr=3.0, min_rr=1.0, max_zone_atr=1.5):
+def _final_clear(entry, stop, target, long, bounds, atr, sbuf, max_risk_atr=3.5, min_rr=1.3, max_zone_atr=1.5):
     """Last pass over a finished pick, with guards so it can never wreck the risk/reward:
     - only SMALL zones (<= max_zone_atr ATR tall) are cleared: a big zone cannot be 'engulfed' by a stop;
     - the stop moves past one zone only if the risk stays <= max_risk_atr ATR and R:R stays >= min_rr;
@@ -1138,6 +1140,12 @@ def _candidates(P: dict, t: int, side: str, ctx: dict, level: int = 0) -> list:
                     edge = oz["bottom"] if long else oz["top"]
                     if (edge > E + 0.1 * atr) if long else (edge < E - 0.1 * atr):
                         tl.append((edge, True))
+                # previous-day high / low (daily basis) is a natural swing target for a trade with the daily bias
+                pd_lvl = (ctx.get("pdh", 0.0) if long else ctx.get("pdl", 0.0))
+                if pd_lvl and pd_lvl > 0:
+                    pd_lvl += ctx.get("bsh", 0.0)
+                    if (pd_lvl > E + 0.1 * atr) if long else (pd_lvl < E - 0.1 * atr):
+                        tl.append((pd_lvl, False))
                 tl.sort(key=lambda x: x[0] if long else -x[0])
                 rank = 0
                 for p, p_dz in tl:
@@ -1158,7 +1166,7 @@ def _candidates(P: dict, t: int, side: str, ctx: dict, level: int = 0) -> list:
                                 "rr": float(rr), "e_frac": e_frac, "s_style": s_style,
                                 "rank": rank, "is_eq": is_eq, "t_dz": p_dz, "x": x})
                     rank += 1
-                    if rank >= 2:
+                    if rank >= SWING_MAX_TARGETS:
                         break
     return out
 
@@ -1348,12 +1356,13 @@ def _fallback_candidate(P: dict, t: int, side: str):
     tgt_sw = _live_swings(P, t, "sh" if long else "sl")
     tl = sorted([p for _, p in tgt_sw if (p > E + 0.3 * atr if long else p < E - 0.3 * atr)],
                 key=lambda p: p if long else -p)
-    if tl and abs(tl[0] - E) >= 0.8 * risk:
-        T, tsrc = tl[0], f"{tf} swing {'high' if long else 'low'} #1"
+    far = [p for p in tl if abs(p - E) >= 1.5 * risk]             # swing profile: first swing worth >= 1.5R
+    if far:
+        T, tsrc = far[0], f"{tf} swing {'high' if long else 'low'} (>=1.5R)"
     else:
-        T, tsrc = (E + 1.5 * risk if long else E - 1.5 * risk), "1.5R fallback"
+        T, tsrc = (E + 2.0 * risk if long else E - 2.0 * risk), "2R fallback"
     T2 = _clear_target(T, E, long, bounds, ZONE_TARGET_BUF_ATR * atr)
-    if T2 is not None and abs(T2 - E) >= 0.8 * risk:
+    if T2 is not None and abs(T2 - E) >= 1.2 * risk:
         T = T2
     cd = {"entry": float(E), "stop": float(S), "target": float(T), "rr": abs(T - E) / risk,
           "zone": z or {"kind": "none", "top": c_t, "bottom": c_t, "known": t, "formation": t},
@@ -1377,13 +1386,13 @@ def pick_live_trade(P: dict, t: int, side: str, ctx: dict, model: dict):
         X = np.vstack([c["x"] for c in cands])
         if model.get("accepted"):
             ev, p_fill = _ev(model["fill"], model["r"], pd.DataFrame(X, columns=list(cfg["cols"])))
-            k = int(np.argmax(ev))
+            k = int(np.argmax(ev + SWING_REWARD_BONUS * np.minimum(X[:, COL["reward_atr"]], 8.0)))
             score, pf, evk = float(ev[k]), float(p_fill[k]), float(ev[k])
             tag = "model"
         else:
             h = (-X[:, COL["entry_dist_atr"]] + 0.5 * X[:, COL["confluence_n"]]
                  + 0.5 * X[:, COL["in_daily_zone"]] + 0.3 * X[:, COL["trend_aligned"]]
-                 + 0.2 * X[:, COL["bos_aligned"]] - 0.3 * np.abs(X[:, COL["rr"]] - 1.5)
+                 + 0.2 * X[:, COL["bos_aligned"]] - 0.3 * np.abs(X[:, COL["rr"]] - 2.5)
                  + 1.5 * X[:, COL["zone_str"]] + 0.5 * X[:, COL["dz_str"]])
             k = int(np.argmax(h))
             score, tag = float(h[k]), "heuristic"

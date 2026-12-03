@@ -63,10 +63,21 @@ jobs:
           pip install -r requirements.txt
           # TradingView feed: optional. If tvkit can't be installed the scripts fall back to Yahoo
           # instead of the whole pipeline failing.
-          pip install tvkit \
+          # Ignore any index override on the runner and ask PyPI directly.
+          unset PIP_INDEX_URL PIP_EXTRA_INDEX_URL PIP_FIND_LINKS PIP_NO_INDEX
+          PYPI="--isolated --index-url https://pypi.org/simple"
+          pip install $PYPI --upgrade "tvkit==0.18.0" \
+            || pip install $PYPI --upgrade tvkit \
+            || pip install $PYPI --upgrade --no-cache-dir --pre tvkit \
             || pip install "git+https://github.com/lumduan/tvkit.git" \
-            || { echo "::warning::tvkit could not be installed on $(python -V) - using Yahoo fallback"; \
-                 pip index versions tvkit 2>&1 | head -5; pip download tvkit --no-deps -d /tmp/tvk -v 2>&1 | tail -15; }
+            || {
+              echo "::warning::tvkit could not be installed on $(python -V) - using Yahoo fallback"
+              echo "--- pip config / env ---"; pip config list || true; env | grep -i -E '^pip_|proxy' || true
+              echo "--- pip index versions ---"; pip index versions tvkit -v 2>&1 | tail -20 || true
+              echo "--- raw PyPI JSON ---"; curl -sS -m 20 https://pypi.org/pypi/tvkit/json | head -c 600 || true; echo
+              echo "--- pip download ---"; pip download $PYPI tvkit==0.18.0 --no-deps -d /tmp/tvk -v 2>&1 | tail -30 || true
+            }
+          python -c "import tvkit; print('tvkit OK', getattr(tvkit, '__version__', ''))" || true
 
       - name: Run Intraday Extraction
         run: python "Intraday extract.py"
