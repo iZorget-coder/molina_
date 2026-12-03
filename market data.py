@@ -184,15 +184,13 @@ IFVG_WINDOW = 60
 BREAKER_WINDOW = 30
 MAX_ENTRY_DIST_ATR = 1.5     # entry may be at most this far from the current close
 MIN_RISK_ATR = 0.4
-MAX_RISK_ATR = 2.5
+MAX_RISK_ATR = 3.0
 STOP_BUF_ATR = 0.35          # breathing room beyond the zone / swing the stop hides behind
 TARGET_BUF_ATR = 0.05
 MIN_RR = 1.5                 # swing profile: nothing under 1.5R at the strict level (was 1.0)
-MAX_RR = 5.0                 # allow bigger moves (was 4.0)
+MAX_RR = 8.0                 # allow the bigger moves (was 4.0)
 SWING_MAX_TARGETS = 3        # targets tried per entry/stop (nearest tiny ones are skipped by MIN_RR, so this reaches further)
-SWING_REWARD_BONUS = 0.015   # live pick: EV + this * reward in ATR (capped at 4), so equal-EV setups lean to the bigger move
-SWING_MAX_RISK_DAILY_ATR = 0.5     # a pick may never risk more than this many DAILY ATRs ...
-SWING_MAX_REWARD_DAILY_ATR = 1.0   # ... nor target more than this many (bigger than intraday scalps, still not a multi-day trade)
+SWING_REWARD_BONUS = 0.03    # live pick: EV + this * reward in ATR, so equal-EV setups prefer the bigger move
 TOP_ZONES = 5                # nearest N valid zones per decision bar
 VALID_BARS = 10              # limit order lifetime
 HOLD_BARS = 36               # max bars in trade after fill (~1.5 days; was 16)
@@ -244,7 +242,7 @@ H1_CFG = {"tf": "H1", "unit": "H1 bars", "zone_max_age": ZONE_MAX_AGE, "swing_lb
           "stop_buf": STOP_BUF_ATR, "cols": FEATURE_COLUMNS,
           "w_range": 48, "mom_a": 3, "mom_b": 12, "w_recent": 12,
           "relax": [(MAX_ENTRY_DIST_ATR, MIN_RISK_ATR, MAX_RISK_ATR, MIN_RR, MAX_RR),
-                    (3.0, 0.35, 3.5, 1.0, 6.0), (6.0, 0.30, 4.5, 0.5, 10.0)]}
+                    (3.0, 0.35, 3.5, 1.0, 8.0), (6.0, 0.30, 4.5, 0.5, 10.0)]}
 
 M15_CFG = {"tf": "M15", "unit": "15m bars", "zone_max_age": 320, "swing_lb": 192,       # ~3.3 days / 2 days
            "valid": 16, "hold": 64,                                                     # 4h to fill, 16h to resolve
@@ -252,7 +250,7 @@ M15_CFG = {"tf": "M15", "unit": "15m bars", "zone_max_age": 320, "swing_lb": 192
            "min_rows": 1200, "min_val_groups": 120, "min_fills": 200, "leaf": 30,
            "stop_buf": 0.50, "cols": M15_FEATURE_COLUMNS,                               # more breathing room
            "w_range": 96, "mom_a": 4, "mom_b": 16, "w_recent": 16,
-           "relax": [(2.0, 0.6, 3.0, 1.5, 5.0), (4.0, 0.5, 4.0, 1.0, 6.0), (8.0, 0.4, 5.0, 0.5, 10.0)]}
+           "relax": [(2.0, 0.6, 3.5, 1.5, 8.0), (4.0, 0.5, 4.0, 1.0, 8.0), (8.0, 0.4, 5.0, 0.5, 10.0)]}
 
 
 def _cfg(P: dict) -> dict:
@@ -669,7 +667,6 @@ def _daily_basis(dP: dict, hourly_df, window: int = 20, max_frac: float = 0.05) 
     days is the offset added to daily levels before they are compared with, or used on, an intraday chart."""
     n = len(dP["c"])
     out = np.zeros(n)
-    dP["basis_mul"] = np.zeros(n)
     if hourly_df is None or len(hourly_df) == 0:
         return out
     h = hourly_df
@@ -689,17 +686,7 @@ def _daily_basis(dP: dict, hourly_df, window: int = 20, max_frac: float = 0.05) 
         return np.zeros(n)
     last_close = float(dP["c"][-1])
     if last_close > 0 and abs(out[-1]) / last_close > max_frac:
-        # a big gap usually means a different instrument (e.g. Nasdaq Composite vs Nasdaq 100): if the RATIO between the
-        # two charts is steady, scale daily levels by it instead of adding a fixed offset
-        ratio = (m.reindex(dd.index) / dd).replace([np.inf, -np.inf], np.nan)
-        rl = ratio.dropna().tail(window)
-        if len(rl) >= 5 and float(rl.median()) > 0 and (float(rl.max()) - float(rl.min())) / float(rl.median()) < 0.015:
-            mul = (ratio.rolling(window, min_periods=5).median().ffill().fillna(1.0) - 1.0).to_numpy()
-            dP["basis_mul"] = np.where(np.isfinite(mul), mul, 0.0)
-            print(f"   Daily→intraday price ratio (latest): x{1.0 + dP['basis_mul'][-1]:.4f} "
-                  f"(different price series; daily levels are scaled by it)")
-            return np.zeros(n)
-        print(f"   ⚠️  daily / intraday offset {out[-1]:+.2f} is over {max_frac:.0%} of price and not steady - ignored")
+        print(f"   ⚠️  daily / intraday offset {out[-1]:+.2f} is over {max_frac:.0%} of price - ignored")
         return np.zeros(n)
     print(f"   Daily→intraday price offset (latest): {out[-1]:+.4f} ({out[-1] / last_close:+.3%} of price)")
     return out
@@ -715,7 +702,6 @@ def _daily_zone_lists(dP: dict, di: int, side: str, shifted: bool = False):
         return memo[key]
     long = side == "LONG"
     sh0 = float(dP["basis"][di]) if (shifted and "basis" in dP and 0 <= di < len(dP["basis"])) else 0.0
-    bm0 = 1.0 + (float(dP["basis_mul"][di]) if (shifted and "basis_mul" in dP and 0 <= di < len(dP["basis_mul"])) else 0.0)
     al, op = [], []
     hh, ll = dP["h"], dP["l"]
     for k in range(max(0, di - DAILY_ZONE_MAX_AGE), di + 1):
@@ -724,7 +710,7 @@ def _daily_zone_lists(dP: dict, di: int, side: str, shifted: bool = False):
                 continue
             sh_, sl_ = hh[z["known"] + 1:di + 1], ll[z["known"] + 1:di + 1]
             touches = int(((sl_ <= z["top"]) & (sh_ >= z["bottom"])).sum()) if len(sh_) else 0
-            info = {"kind": z["kind"], "top": z["top"] * bm0 + sh0, "bottom": z["bottom"] * bm0 + sh0, "touches": min(touches, 10),
+            info = {"kind": z["kind"], "top": z["top"] + sh0, "bottom": z["bottom"] + sh0, "touches": min(touches, 10),
                     "age": di - z["known"], "disp": z.get("disp", 0.0), "str": z.get("str", 0.5)}
             (al if (z["dir"] == "bull") == long else op).append(info)
     memo[key] = (al, op)
@@ -817,10 +803,9 @@ def daily_ctx_at(B: dict, i: int, probs: dict, side: str, dP: dict = None, di: i
         ranges = [(B["fvg_bear_bot"][i], B["fvg_bear_top"][i]), (B["ob_bear_bot"][i], B["ob_bear_top"][i])]
     dz_al, dz_op = _daily_zone_lists(dP, di, side, shifted=True) if dP is not None and di is not None else ([], [])
     bsh = float(dP["basis"][di]) if (dP is not None and di is not None and "basis" in dP and 0 <= di < len(dP["basis"])) else 0.0
-    bmul = 1.0 + (float(dP["basis_mul"][di]) if (dP is not None and di is not None and "basis_mul" in dP and 0 <= di < len(dP["basis_mul"])) else 0.0)
-    ranges = [(b * bmul + bsh, tp * bmul + bsh) for b, tp in ranges]
+    ranges = [(b + bsh, tp + bsh) for b, tp in ranges]
     return {
-        "dz_al": dz_al, "dz_op": dz_op, "bsh": bsh, "bmul": bmul,
+        "dz_al": dz_al, "dz_op": dz_op, "bsh": bsh,
         "prob_up": float(probs.get("UP", 0.33)), "prob_down": float(probs.get("DOWN", 0.33)),
         "prob_cons": float(probs.get("CONSOLIDATION", 0.34)),
         "dealing_pos": nz(B["dealing_pos"][i]) if not np.isnan(B["dealing_pos"][i]) else 0.5,
@@ -1049,7 +1034,6 @@ def _all_tf_bounds(Ps) -> list:
     for item in Ps:
         P, t, age = item[:3]
         sh = float(item[3]) if len(item) > 3 else 0.0       # daily zones are moved onto the intraday price basis
-        bm = float(item[4]) if len(item) > 4 else 1.0
         if P is None:
             continue
         for k in range(max(0, t - age), t + 1):
@@ -1057,34 +1041,8 @@ def _all_tf_bounds(Ps) -> list:
                 if z["kind"] == "sweep" or (z["inv"] is not None and z["inv"] <= t):
                     continue
                 if z["top"] > z["bottom"]:
-                    out.append((float(z["bottom"]) * bm + sh, float(z["top"]) * bm + sh))
+                    out.append((float(z["bottom"]) + sh, float(z["top"]) + sh))
     return out
-
-
-def _cap_to_daily_range(pk: dict, long: bool, c_t: float, d_atr, bmul: float, bounds: list, atr: float, sbuf: float) -> list:
-    """Keeps a pick sane relative to how far the market really moves in a day: entry on the right side of price,
-    risk <= SWING_MAX_RISK_DAILY_ATR and reward <= SWING_MAX_REWARD_DAILY_ATR daily ATRs. Returns notes."""
-    notes = []
-    E, S, T = pk["entry"], pk["stop"], pk["target"]
-    if long and E > c_t:
-        E = c_t; notes.append("entry moved to market")
-    elif (not long) and E < c_t:
-        E = c_t; notes.append("entry moved to market")
-    if d_atr is not None and np.isfinite(d_atr) and d_atr > 0:
-        da = float(d_atr) * (bmul if bmul > 0 else 1.0)
-        cap_r, cap_t = SWING_MAX_RISK_DAILY_ATR * da, SWING_MAX_REWARD_DAILY_ATR * da
-        if abs(E - S) > cap_r:
-            S2 = E - cap_r if long else E + cap_r
-            S3 = _clear_stop(S2, long, bounds, sbuf * atr) if atr > 0 else S2
-            S = S3 if abs(E - S3) <= 1.25 * cap_r else S2
-            notes.append("stop capped to the daily range")
-        if abs(T - E) > cap_t:
-            T2 = E + cap_t if long else E - cap_t
-            T3 = _clear_target(T2, E, long, bounds, ZONE_TARGET_BUF_ATR * atr) if atr > 0 else T2
-            T = T3 if (T3 is not None and abs(T3 - E) >= 1.2 * abs(E - S)) else T2
-            notes.append("target capped to the daily range")
-    pk["entry"], pk["stop"], pk["target"] = float(E), float(S), float(T)
-    return notes
 
 
 def _final_clear(entry, stop, target, long, bounds, atr, sbuf, max_risk_atr=3.5, min_rr=1.3, max_zone_atr=1.5):
@@ -1185,7 +1143,7 @@ def _candidates(P: dict, t: int, side: str, ctx: dict, level: int = 0) -> list:
                 # previous-day high / low (daily basis) is a natural swing target for a trade with the daily bias
                 pd_lvl = (ctx.get("pdh", 0.0) if long else ctx.get("pdl", 0.0))
                 if pd_lvl and pd_lvl > 0:
-                    pd_lvl = pd_lvl * ctx.get("bmul", 1.0) + ctx.get("bsh", 0.0)
+                    pd_lvl += ctx.get("bsh", 0.0)
                     if (pd_lvl > E + 0.1 * atr) if long else (pd_lvl < E - 0.1 * atr):
                         tl.append((pd_lvl, False))
                 tl.sort(key=lambda x: x[0] if long else -x[0])
@@ -1428,7 +1386,7 @@ def pick_live_trade(P: dict, t: int, side: str, ctx: dict, model: dict):
         X = np.vstack([c["x"] for c in cands])
         if model.get("accepted"):
             ev, p_fill = _ev(model["fill"], model["r"], pd.DataFrame(X, columns=list(cfg["cols"])))
-            k = int(np.argmax(ev + SWING_REWARD_BONUS * np.minimum(X[:, COL["reward_atr"]], 4.0)))
+            k = int(np.argmax(ev + SWING_REWARD_BONUS * np.minimum(X[:, COL["reward_atr"]], 8.0)))
             score, pf, evk = float(ev[k]), float(p_fill[k]), float(ev[k])
             tag = "model"
         else:
@@ -1574,52 +1532,6 @@ def load_hourly_csv(csv_path: str):
         return h
     except Exception:
         return None
-
-
-def _extend_hourly_with_m15(h: pd.DataFrame, m15: pd.DataFrame, name: str = "") -> pd.DataFrame:
-    """If the hourly CSV is stale (the TradingView extract didn't run) but the 15-minute CSV is current, build the missing
-    hourly bars from the 15m bars in memory (the CSV is not touched). The 15m price level is matched to the hourly one
-    over their overlap, so a different price source can't leave a jump."""
-    try:
-        if h is None or m15 is None or len(h) == 0 or len(m15) == 0:
-            return h
-        last_h = h["timestamp"].iloc[-1]
-        last_m = m15["timestamp"].iloc[-1]
-        if last_m - last_h <= pd.Timedelta(minutes=90):
-            return h
-        m = m15.set_index("timestamp")[["open", "high", "low", "close"]].copy()
-        g = m.resample("1h", label="left", closed="left")
-        r = pd.DataFrame({"open": g["open"].first(), "high": g["high"].max(), "low": g["low"].min(),
-                          "close": g["close"].last(), "n": g["close"].count()}).dropna()
-        r = r[(r["n"] >= 3) & (r.index + pd.Timedelta(hours=1) <= last_m + pd.Timedelta(minutes=15))]
-        ov = r[(r.index <= last_h)].join(h.set_index("timestamp")["close"].rename("h_close"), how="inner").tail(300)
-        if len(ov) >= 20:
-            ratio = (ov["h_close"] / ov["close"]).replace([np.inf, -np.inf], np.nan).dropna()
-            k = float(ratio.median())
-            if not (np.isfinite(k) and k > 0 and (ratio.quantile(0.9) - ratio.quantile(0.1)) / k < 0.01):
-                print(f"   ⚠️  [{name}] hourly CSV is stale but the 15m prices don't line up with it - not extended")
-                return h
-        else:
-            k = 1.0
-            if len(h) and abs(float(r['close'].iloc[0]) / float(h['close'].iloc[-1]) - 1.0) > 0.02:
-                print(f"   ⚠️  [{name}] hourly CSV is stale and has no overlap with the 15m data - not extended")
-                return h
-        new = r[r.index > last_h].copy()
-        if new.empty:
-            return h
-        for c in ("open", "high", "low", "close"):
-            new[c] = new[c] * k
-        out = pd.DataFrame({"timestamp": new.index, "open": new["open"].to_numpy(), "high": new["high"].to_numpy(),
-                            "low": new["low"].to_numpy(), "close": new["close"].to_numpy(), "volume": 0.0})
-        out["hour_utc"] = out["timestamp"].dt.hour
-        out["date_utc"] = out["timestamp"].dt.date
-        ext = pd.concat([h, out], ignore_index=True).sort_values("timestamp").reset_index(drop=True)
-        print(f"   ℹ️  [{name}] hourly CSV ended {last_h:%Y-%m-%d %H:%M}; added {len(out)} hourly bars built from the 15m data "
-              f"(price match x{k:.4f})")
-        return ext
-    except Exception as e:
-        print(f"   ⚠️  [{name}] could not extend the hourly data from 15m: {e}")
-        return h
 
 
 def _session_from_hour(hour: int) -> str:
@@ -3156,8 +3068,6 @@ def run_single_index(csv_path: str, index_name: str, dxy_df=None):
 
     m15_df = load_hourly_csv(M15_CONFIGS.get(index_name, "")) if M15_CONFIGS.get(index_name) else None
     HAS_M15 = M15_MODEL_ENABLED and m15_df is not None and len(m15_df) >= M15_MIN_BARS
-    if HAS_HOURLY and m15_df is not None:
-        hourly_df = _extend_hourly_with_m15(hourly_df, m15_df, index_name)
 
     h1_P = None
     m15_P = None
@@ -3804,8 +3714,7 @@ def run_single_index(csv_path: str, index_name: str, dxy_df=None):
             _bnd = _all_tf_bounds([(h1_P, len(hourly_df) - 1, _cfg(h1_P)["zone_max_age"]),
                                    (m15_P if HAS_M15 else None, (len(m15_df) - 1) if HAS_M15 else 0,
                                     _cfg(m15_P)["zone_max_age"] if HAS_M15 else 0),
-                                   (d_P, d_i, 60, float(d_P['basis'][d_i]) if 'basis' in d_P else 0.0,
-                                    1.0 + (float(d_P['basis_mul'][d_i]) if 'basis_mul' in d_P else 0.0))])
+                                   (d_P, d_i, 60, float(d_P['basis'][d_i]) if 'basis' in d_P else 0.0)])
 
             def _tidy(pk, Pt):
                 """Last zone-clearing pass over a pick, with R:R guards (zones from every timeframe)."""
@@ -3871,18 +3780,6 @@ def run_single_index(csv_path: str, index_name: str, dxy_df=None):
                 pick['entry_type'] += f" (entry {ij_params[0]:.2f} ATR deeper, journal)" if ij_params[0] else ""
                 pick['hourly_meta']['entry_price'] = e1
                 pick['hourly_meta']['stop_reference'] = s2
-            _Pf = m15_P if chosen_tf == "M15" else h1_P
-            _af = atr_m15 if chosen_tf == "M15" else atr_h1
-            _notes = _cap_to_daily_range(pick, long_, float(_Pf["c"][len(_Pf["c"]) - 1]), ctx.get("d_atr"),
-                                         float(ctx.get("bmul", 1.0)), _bnd, _af, _cfg(_Pf)["stop_buf"])
-            if _notes:
-                print(f"   ⚠️  [{index_name}] pick adjusted: {', '.join(_notes)}")
-                pick['hourly_meta']['entry_price'] = pick['entry']
-                pick['hourly_meta']['stop_reference'] = pick['stop']
-                if any('stop' in n_ for n_ in _notes):
-                    pick['stop_source'] += ' (capped to the daily range)'
-                if any('target' in n_ for n_ in _notes):
-                    pick['target_source'] += ' (capped to the daily range)'
             entry, stop_loss, take_profit = pick['entry'], pick['stop'], pick['target']
             entry_type, stop_src, target_src = pick['entry_type'], pick['stop_source'], pick['target_source']
             zone_strength = pick['score']
