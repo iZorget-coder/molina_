@@ -141,7 +141,7 @@ STOP_BUFFER_PCT            = 0.0005
 STOP_BUFFER_WIDE_PCT       = 0.0015
 MIN_STOP_ATR               = 0.5
 TARGET_CONF_MIN            = 0.55
-MIN_TARGET_RR              = 1.5
+MIN_TARGET_RR              = 3.0
 
 KILL_ZONES_UTC = {
     "London KZ":     (7, 10),
@@ -187,7 +187,7 @@ MIN_RISK_ATR = 0.4
 MAX_RISK_ATR = 3.0
 STOP_BUF_ATR = 0.35          # breathing room beyond the zone / swing the stop hides behind
 TARGET_BUF_ATR = 0.05
-MIN_RR = 1.5                 # swing profile: nothing under 1.5R at the strict level (was 1.0)
+MIN_RR = 3.0                 # target at least 1:3 risk:reward at the strict level (was 1.0)
 MAX_RR = 8.0                 # allow the bigger moves (was 4.0)
 SWING_MAX_TARGETS = 3        # targets tried per entry/stop (nearest tiny ones are skipped by MIN_RR, so this reaches further)
 SWING_REWARD_BONUS = 0.03    # live pick: EV + this * reward in ATR, so equal-EV setups prefer the bigger move
@@ -242,7 +242,7 @@ H1_CFG = {"tf": "H1", "unit": "H1 bars", "zone_max_age": ZONE_MAX_AGE, "swing_lb
           "stop_buf": STOP_BUF_ATR, "cols": FEATURE_COLUMNS,
           "w_range": 48, "mom_a": 3, "mom_b": 12, "w_recent": 12,
           "relax": [(MAX_ENTRY_DIST_ATR, MIN_RISK_ATR, MAX_RISK_ATR, MIN_RR, MAX_RR),
-                    (3.0, 0.35, 3.5, 1.0, 8.0), (6.0, 0.30, 4.5, 0.5, 10.0)]}
+                    (3.0, 0.35, 3.5, 2.0, 8.0), (6.0, 0.30, 4.5, 1.0, 10.0)]}
 
 M15_CFG = {"tf": "M15", "unit": "15m bars", "zone_max_age": 320, "swing_lb": 192,       # ~3.3 days / 2 days
            "valid": 16, "hold": 64,                                                     # 4h to fill, 16h to resolve
@@ -250,7 +250,7 @@ M15_CFG = {"tf": "M15", "unit": "15m bars", "zone_max_age": 320, "swing_lb": 192
            "min_rows": 1200, "min_val_groups": 120, "min_fills": 200, "leaf": 30,
            "stop_buf": 0.50, "cols": M15_FEATURE_COLUMNS,                               # more breathing room
            "w_range": 96, "mom_a": 4, "mom_b": 16, "w_recent": 16,
-           "relax": [(2.0, 0.6, 3.5, 1.5, 8.0), (4.0, 0.5, 4.0, 1.0, 8.0), (8.0, 0.4, 5.0, 0.5, 10.0)]}
+           "relax": [(2.0, 0.6, 3.5, 3.0, 8.0), (4.0, 0.5, 4.0, 2.0, 8.0), (8.0, 0.4, 5.0, 1.0, 10.0)]}
 
 
 def _cfg(P: dict) -> dict:
@@ -1045,7 +1045,7 @@ def _all_tf_bounds(Ps) -> list:
     return out
 
 
-def _final_clear(entry, stop, target, long, bounds, atr, sbuf, max_risk_atr=3.5, min_rr=1.3, max_zone_atr=1.5):
+def _final_clear(entry, stop, target, long, bounds, atr, sbuf, max_risk_atr=3.5, min_rr=2.5, max_zone_atr=1.5):
     """Last pass over a finished pick, with guards so it can never wreck the risk/reward:
     - only SMALL zones (<= max_zone_atr ATR tall) are cleared: a big zone cannot be 'engulfed' by a stop;
     - the stop moves past one zone only if the risk stays <= max_risk_atr ATR and R:R stays >= min_rr;
@@ -1356,13 +1356,13 @@ def _fallback_candidate(P: dict, t: int, side: str):
     tgt_sw = _live_swings(P, t, "sh" if long else "sl")
     tl = sorted([p for _, p in tgt_sw if (p > E + 0.3 * atr if long else p < E - 0.3 * atr)],
                 key=lambda p: p if long else -p)
-    far = [p for p in tl if abs(p - E) >= 1.5 * risk]             # swing profile: first swing worth >= 1.5R
+    far = [p for p in tl if abs(p - E) >= 3.0 * risk]             # first swing worth >= 3R
     if far:
-        T, tsrc = far[0], f"{tf} swing {'high' if long else 'low'} (>=1.5R)"
+        T, tsrc = far[0], f"{tf} swing {'high' if long else 'low'} (>=3R)"
     else:
-        T, tsrc = (E + 2.0 * risk if long else E - 2.0 * risk), "2R fallback"
+        T, tsrc = (E + 3.0 * risk if long else E - 3.0 * risk), "3R fallback"
     T2 = _clear_target(T, E, long, bounds, ZONE_TARGET_BUF_ATR * atr)
-    if T2 is not None and abs(T2 - E) >= 1.2 * risk:
+    if T2 is not None and abs(T2 - E) >= 2.5 * risk:
         T = T2
     cd = {"entry": float(E), "stop": float(S), "target": float(T), "rr": abs(T - E) / risk,
           "zone": z or {"kind": "none", "top": c_t, "bottom": c_t, "known": t, "formation": t},
@@ -1392,7 +1392,7 @@ def pick_live_trade(P: dict, t: int, side: str, ctx: dict, model: dict):
         else:
             h = (-X[:, COL["entry_dist_atr"]] + 0.5 * X[:, COL["confluence_n"]]
                  + 0.5 * X[:, COL["in_daily_zone"]] + 0.3 * X[:, COL["trend_aligned"]]
-                 + 0.2 * X[:, COL["bos_aligned"]] - 0.3 * np.abs(X[:, COL["rr"]] - 2.5)
+                 + 0.2 * X[:, COL["bos_aligned"]] - 0.3 * np.abs(X[:, COL["rr"]] - 3.5)
                  + 1.5 * X[:, COL["zone_str"]] + 0.5 * X[:, COL["dz_str"]])
             k = int(np.argmax(h))
             score, tag = float(h[k]), "heuristic"
@@ -2242,7 +2242,7 @@ def _pick_structural_target(side: str, entry: float, stop: float,
             dol_valid.sort(key=lambda x: (x[2], x[0]))
             lvl, src, rank = dol_valid[0]
             return {"price": float(lvl), "source": f"{src} (DOL rank {rank})", "zone": None}
-        return {"price": float(entry + 2.0 * risk), "source": "2R fallback", "zone": None}
+        return {"price": float(entry + 3.0 * risk), "source": "3R fallback", "zone": None}
     else:
         bullish = [z for z in rich if z["direction"] == "bull"
                    and z["top"] < entry and z["top"] <= min_target_price]
@@ -2257,7 +2257,7 @@ def _pick_structural_target(side: str, entry: float, stop: float,
             dol_valid.sort(key=lambda x: (x[2], -x[0]))
             lvl, src, rank = dol_valid[0]
             return {"price": float(lvl), "source": f"{src} (DOL rank {rank})", "zone": None}
-        return {"price": float(entry - 2.0 * risk), "source": "2R fallback", "zone": None}
+        return {"price": float(entry - 3.0 * risk), "source": "3R fallback", "zone": None}
 
 
 def _heuristic_best_zone(hourly: pd.DataFrame, side: str, at_idx: int,
