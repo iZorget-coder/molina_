@@ -734,11 +734,24 @@
 .session__since { margin: 0; font-size: 12px; line-height: 1.5; color: var(--text-muted, #8b95ad); }
 
 /* phones: one line of chips that scrolls sideways instead of stacking into a tall block */
+/* phones: one line of chips, shrunk to fit the card width instead of scrolling sideways */
 @media (max-width: 560px) {
   .session { margin-bottom: -10px; }
-  .session__steps { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -2px; padding: 0 2px 2px; scrollbar-width: none; }
-  .session__steps::-webkit-scrollbar { display: none; }
-  .session__step { flex: none; }
+  .session__steps { flex-wrap: nowrap; overflow: hidden; margin: 0; padding: 0; gap: 4px; }
+  .session__step {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 10px;
+    gap: 4px;
+    padding: 3px 7px 3px 6px;
+  }
+  .session__step.is-current { flex: 0 1 auto; font-size: 10.5px; padding: 4px 8px 4px 7px; }
+  .session__step.is-current .session__at::before { margin: 0 3px 0 1px; }
+  .session__at { font-size: 9.5px; }
+  .session__bias,
+  .session__pct { font-size: inherit; }
 }
 
 @media (max-width: 600px) {
