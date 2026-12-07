@@ -3,6 +3,12 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    # Data commits (CSV refreshes from the live-candle jobs, forecasts, journals) must not rebuild the site.
+    # A push that touches any other file still deploys.
+    paths-ignore:
+      - '**.csv'
+      - 'predictions*.json'
+      - 'journal/**'
   workflow_dispatch:
 
 permissions:

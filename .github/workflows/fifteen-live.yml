@@ -1,8 +1,10 @@
 name: Fifteen-Minute Live Candles
 
-# Triggered every 15 minutes by cron-job.org (same way as the hourly pipeline).
-# Only fetches the latest 15-minute candles and writes them to Firestore (live_fifteen/latest).
-# No training, no CSV changes, nothing committed to git.
+# Triggered every 15 minutes by cron-job.org.
+# 1. Fetches the latest 15-minute candles and writes them to Firestore (live_fifteen/latest) for the chart.
+# 2. Appends the new completed 15-minute bars to every *_15m.csv and commits them, so the intraday forecast
+#    runs (intraday-slots.yml) always train on up-to-date 15-minute data.
+# No training happens here and the daily CSVs are left alone.
 on:
   workflow_dispatch:
 
@@ -14,9 +16,9 @@ concurrency:
 jobs:
   live-candles:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
-      contents: read
+      contents: write
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -30,8 +32,8 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install pandas yfinance firebase-admin
-          # TradingView feed: optional. Try PyPI, then the project's GitHub repo; if both fail the script
-          # falls back to Yahoo instead of the whole run failing.
+          # TradingView feed: optional. Try PyPI, then the project's GitHub repo; if both fail the scripts
+          # fall back to Yahoo instead of the whole run failing.
           pip install tvkit \
             || pip install "git+https://github.com/lumduan/tvkit.git" \
             || { echo "::warning::tvkit could not be installed on $(python -V) - using Yahoo fallback"; \
@@ -41,3 +43,32 @@ jobs:
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: python live_fifteen.py
+
+      - name: Update the 15-minute CSVs (all markets)
+        # a failure here must not stop the chart candles above from being published
+        continue-on-error: true
+        run: python update_daily_csvs.py --15m-only
+
+      - name: Commit refreshed CSVs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -- "*_15m.csv"
+          if git diff --staged --quiet; then
+            echo "Nothing to commit"
+            exit 0
+          fi
+          git commit -m "Update 15m CSVs $(date -u +%Y-%m-%dT%H:%MZ)"
+          # main moves often (other live runs, forecasts): rebase on top and push, retry if needed.
+          # Anything a rebase drops is re-fetched by the next run, which appends from the last bar in the file.
+          for attempt in 1 2 3 4 5; do
+            if git pull --rebase --autostash -X theirs origin main && git push origin HEAD:main; then
+              echo "Pushed on attempt $attempt"
+              exit 0
+            fi
+            echo "Push attempt $attempt failed, retrying..."
+            git rebase --abort 2>/dev/null || true
+            sleep $((attempt * 5))
+          done
+          echo "Could not push after 5 attempts"
+          exit 1

@@ -3,6 +3,7 @@ import pandas as pd
 import os
 import asyncio
 import threading
+import sys
 import time
 from datetime import datetime, timezone, timedelta
 
@@ -608,6 +609,11 @@ if __name__ == "__main__":
     print("=== 15-minute ===")
     for daily_file, (yahoo_ticker, csv_15m, tv_symbol) in FIFTEEN_MAP.items():
         update_15m_csv(csv_15m, yahoo_ticker, tv_symbol)
+
+    # --15m-only: used by fifteen-live.yml every 15 minutes. Daily candles only change once a day.
+    if "--15m-only" in sys.argv:
+        print("\n(--15m-only: daily files left alone)")
+        sys.exit(0)
 
     print("\n=== Daily ===")
     for daily_file, (yahoo_ticker, hourly_file, tv_symbol) in TICKER_MAP.items():
