@@ -735,30 +735,33 @@
 
 /* phones: one line of chips, first chip on the left edge and the current chip on the right edge */
 @media (max-width: 560px) {
-  .session { margin-bottom: -10px; width: 100%; }
+  .session {
+    grid-column: 1 / -1;   /* in case .prediction is a grid at this width */
+    width: 100%;
+    min-width: 0;
+    margin-bottom: -10px;
+  }
   .session__steps {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
-    overflow: hidden;
+    width: 100%;
+    min-width: 0;
+    overflow: visible;    /* stop clipping; let the chips use the whole row */
     margin: 0;
     padding: 0;
     gap: 4px;
-    width: 100%;
   }
   .session__step {
     flex: 0 0 auto;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
     font-size: 10px;
     gap: 4px;
     padding: 3px 7px 3px 6px;
+    white-space: nowrap;   /* keep each chip on one line */
   }
   .session__step.is-current {
-    flex: 0 0 auto;
-    justify-content: flex-start;
     font-size: 10.5px;
     padding: 4px 10px 4px 7px;
   }
