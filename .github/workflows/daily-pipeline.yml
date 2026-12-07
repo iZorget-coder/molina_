@@ -55,7 +55,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.13'
 
       - name: Install dependencies
         run: |
@@ -78,7 +78,11 @@ jobs:
               echo "--- pip download ---"; pip download $PYPI tvkit==0.18.0 --no-deps -d /tmp/tvk -v 2>&1 | tail -30 || true
             }
           python -c "import tvkit; print('tvkit OK', getattr(tvkit, '__version__', ''))" || true
-
+      - name: Why can't tvkit install?
+        run: |
+          python -V
+          pip download tvkit==0.18.0 --no-deps -d /tmp/tv --isolated \
+            --index-url https://pypi.org/simple -v 2>&1 | tail -30 || true
       - name: Run Intraday Extraction
         run: python "Intraday extract.py"
 

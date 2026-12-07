@@ -36,7 +36,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.13'
 
       - name: Install dependencies
         run: |
@@ -48,7 +48,11 @@ jobs:
           pip install $PYPI --upgrade "tvkit==0.18.0" \
             || pip install $PYPI --upgrade tvkit \
             || echo "::warning::tvkit could not be installed on $(python -V) - using Yahoo / 15m fallback"
-
+      - name: Why can't tvkit install?
+        run: |
+          python -V
+          pip download tvkit==0.18.0 --no-deps -d /tmp/tv --isolated \
+            --index-url https://pypi.org/simple -v 2>&1 | tail -30 || true
       - name: Refresh intraday data
         run: |
           python "Intraday extract.py" --live
