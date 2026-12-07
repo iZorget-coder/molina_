@@ -796,9 +796,21 @@ function chartRows(m, tf) {
 }
 
 /**
- * Walks the candles from the start of the forecast day and reports what the limit order did.
- * Same rules as the model's training simulation: the order fills when price reaches the entry,
- * the stop wins a tie, and the fill bar cannot reach the target.
+ * Walks the candles from the moment the order existed and reports what it did.
+ *
+ * The rules that keep a stop from firing without the entry having been triggered first:
+ *  - the entry is triggered only when price actually TRADES AT the entry: a candle whose range contains it,
+ *    or a gap that jumped over it. A candle that sits entirely on one side of the entry never fills the
+ *    order, however far it went (so a short whose entry is below the market is not "filled" by the market
+ *    simply being above it).
+ *  - the stop and the target are only looked at AFTER the order has filled.
+ *  - on the candle that fills the order, the stop only counts when price got to the entry BEFORE the stop.
+ *    The candle's open says which way price was travelling: opened on the stop's side of the entry means the
+ *    stop level traded first, so that candle cannot stop the trade out (unless it closes beyond the stop).
+ *  - the fill candle cannot reach the target, and the stop wins a tie on later candles (as in the model's
+ *    training simulation).
+ * `fromMs` is when the order was placed (the forecast's own time when known), candles before it are ignored,
+ * and the last candle before it is the price the order was placed at.
  */
 export function evaluateTrade(t, rows, fromMs) {
   if (!t || (t.action !== 'LONG' && t.action !== 'SHORT')) return null;
@@ -806,20 +818,31 @@ export function evaluateTrade(t, rows, fromMs) {
   const long = t.action === 'LONG';
   const risk = Math.abs(t.entry - t.stopLoss);
   if (!(risk > 0)) return null;
-  const bars = rows.filter((c) => toMs(c.time) >= fromMs);
-  if (!bars.length) return { state: 'pending' };
+  const first = rows.findIndex((c) => toMs(c.time) >= fromMs);
+  if (first < 0) return { state: 'pending' };
+  const bars = rows.slice(first);
+  let prevClose = first > 0 && Number.isFinite(rows[first - 1].close) ? rows[first - 1].close : null;
 
   const hitStop = (c) => (long ? c.low <= t.stopLoss : c.high >= t.stopLoss);
   const hitTarget = (c) => (long ? c.high >= t.takeProfit : c.low <= t.takeProfit);
   const rOf = (p) => (long ? p - t.entry : t.entry - p) / risk;
+  const beyondStop = (p) => (long ? p <= t.stopLoss : p >= t.stopLoss);
 
   let fill = null;
   let missed = null;      // the target traded before the entry did; the order stays live, so a later return to the entry still fills it
   for (const c of bars) {
+    const prev = prevClose;
+    prevClose = Number.isFinite(c.close) ? c.close : prevClose;
     if (!fill) {
-      if (long ? c.low <= t.entry : c.high >= t.entry) {
+      const inRange = c.low <= t.entry && t.entry <= c.high;
+      const gapped = prev !== null && Number.isFinite(c.open) &&
+        ((prev < t.entry && c.open > t.entry) || (prev > t.entry && c.open < t.entry));
+      if (inRange || gapped) {
         fill = { time: c.time };
-        if (hitStop(c)) return { state: 'stopped', fill, exit: { time: c.time, price: t.stopLoss }, r: -1 };
+        // did price reach the entry before the stop on this candle?
+        const openedOnStopSide = !gapped && Number.isFinite(c.open) && (long ? c.open < t.entry : c.open > t.entry);
+        const stoppedHere = hitStop(c) && (!openedOnStopSide || beyondStop(c.close));
+        if (stoppedHere) return { state: 'stopped', fill, exit: { time: c.time, price: t.stopLoss }, r: -1 };
       } else if (!missed && hitTarget(c)) {
         missed = { time: c.time, price: t.takeProfit };
       }
@@ -840,7 +863,11 @@ function tradeStatus() {
   // 15-minute candles give the most precise fill / stop / target check; hourly is the fallback
   const { rows } = chartRows(currentMarket, liveFifteen ? '15m' : '1H');
   const day = currentMarket.forecastDay ?? forecastDayIso;
-  return evaluateTrade(t, rows, Date.parse(`${day}T00:00:00Z`));
+  // the order exists from the moment the forecast was made, not from the start of the day: candles before that
+  // could not have filled it (the 03:17 forecast must not be "filled" by a move at 00:30)
+  const dayStart = Date.parse(`${day}T00:00:00Z`);
+  const madeAt = currentMarket.slot?.at instanceof Date ? currentMarket.slot.at.getTime() : NaN;
+  return evaluateTrade(t, rows, Number.isFinite(madeAt) && madeAt > dayStart ? madeAt : dayStart);
 }
 
 const signedR = (r) => `${r >= 0 ? '+' : '-'}${Math.abs(r).toFixed(1)}R`;
