@@ -45,14 +45,11 @@ jobs:
           # TradingView feed: optional (scripts fall back to Yahoo / the 15-minute data if it can't be installed)
           unset PIP_INDEX_URL PIP_EXTRA_INDEX_URL PIP_FIND_LINKS PIP_NO_INDEX
           PYPI="--isolated --index-url https://pypi.org/simple"
-          pip install $PYPI --upgrade "tvkit==0.18.0" \
-            || pip install $PYPI --upgrade tvkit \
+          pip install $PYPI --upgrade tvkit \
+            || pip install $PYPI --upgrade --no-cache-dir --pre tvkit \
+            || pip install "git+https://github.com/lumduan/tvkit.git" \
             || echo "::warning::tvkit could not be installed on $(python -V) - using Yahoo / 15m fallback"
-   
-        run: |
-          python -V
-          pip download tvkit==0.18.0 --no-deps -d /tmp/tv --isolated \
-            --index-url https://pypi.org/simple -v 2>&1 | tail -30 || true
+
       - name: Refresh intraday data
         run: |
           python "Intraday extract.py" --live

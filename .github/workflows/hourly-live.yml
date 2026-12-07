@@ -38,11 +38,7 @@ jobs:
             || pip install "git+https://github.com/lumduan/tvkit.git" \
             || { echo "::warning::tvkit could not be installed on $(python -V) - using Yahoo fallback"; \
                  pip index versions tvkit 2>&1 | head -5; pip download tvkit --no-deps -d /tmp/tvk -v 2>&1 | tail -15; }
-     
-        run: |
-          python -V
-          pip download tvkit==0.18.0 --no-deps -d /tmp/tv --isolated \
-            --index-url https://pypi.org/simple -v 2>&1 | tail -30 || true
+
       - name: Fetch hourly candles and publish to Firestore
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
