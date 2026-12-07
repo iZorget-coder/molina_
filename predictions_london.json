@@ -1,21 +1,21 @@
 {
   "XAUUSD": {
     "slot": "london",
-    "run_utc": "2026-12-07T11:48:21Z",
+    "run_utc": "2026-12-07T11:58:49Z",
     "refined": true,
     "base_probabilities": {
-      "DOWN": 0.3146764513080934,
-      "CONSOLIDATION": 0.36944543087748416,
-      "UP": 0.31587811781442293
+      "DOWN": 0.31467645130809346,
+      "CONSOLIDATION": 0.36944543087748405,
+      "UP": 0.3158781178144229
     },
     "previous": null,
     "previous_slot": null,
     "bias": "DOWN",
-    "confidence": 0.5408186400824001,
+    "confidence": 0.5408186400823997,
     "probabilities": {
-      "UP": 0.0011589871039063733,
-      "DOWN": 0.5408186400824001,
-      "CONSOLIDATION": 0.45802237281369357
+      "UP": 0.0011589871039063742,
+      "DOWN": 0.5408186400823997,
+      "CONSOLIDATION": 0.4580223728136939
     },
     "signals": [
       "Bull Breaker",
@@ -458,12 +458,12 @@
   },
   "EURUSD": {
     "slot": "london",
-    "run_utc": "2026-12-07T11:48:21Z",
+    "run_utc": "2026-12-07T11:58:49Z",
     "refined": true,
     "base_probabilities": {
-      "DOWN": 0.3598206735624983,
+      "DOWN": 0.3598206735624982,
       "CONSOLIDATION": 0.30219513778768387,
-      "UP": 0.3379841886498179
+      "UP": 0.33798418864981783
     },
     "previous": null,
     "previous_slot": null,
@@ -471,8 +471,8 @@
     "confidence": 0.9733590371665425,
     "probabilities": {
       "UP": 0.9733590371665425,
-      "DOWN": 1.3383424116085745e-05,
-      "CONSOLIDATION": 0.02662757940934145
+      "DOWN": 1.3383424116085737e-05,
+      "CONSOLIDATION": 0.026627579409341424
     },
     "signals": [
       "Bull Breaker",
@@ -909,12 +909,12 @@
   },
   "USDCAD": {
     "slot": "london",
-    "run_utc": "2026-12-07T11:48:21Z",
+    "run_utc": "2026-12-07T11:58:49Z",
     "refined": true,
     "base_probabilities": {
       "DOWN": 0.3008673218321361,
-      "CONSOLIDATION": 0.3271710939233807,
-      "UP": 0.37196158424448283
+      "CONSOLIDATION": 0.3271710939233808,
+      "UP": 0.3719615842444828
     },
     "previous": null,
     "previous_slot": null,
@@ -1166,7 +1166,7 @@
             "strength": 0.18
           },
           {
-            "kind": "fvg",
+            "kind": "breaker",
             "dir": "bear",
             "top": 1.42251,
             "bottom": 1.4216,
@@ -1276,26 +1276,26 @@
         "kind": "breaker",
         "dir": "bear",
         "timeframe": "H1",
-        "strength": 0.49220916600669645
+        "strength": 0.4922091660066965
       }
     }
   },
   "USDCHF": {
     "slot": "london",
-    "run_utc": "2026-12-07T11:48:21Z",
+    "run_utc": "2026-12-07T11:58:49Z",
     "refined": true,
     "base_probabilities": {
-      "DOWN": 0.27897719100465895,
-      "CONSOLIDATION": 0.3736056166199959,
-      "UP": 0.34741719237534463
+      "DOWN": 0.278977191004659,
+      "CONSOLIDATION": 0.373605616619996,
+      "UP": 0.3474171923753447
     },
     "previous": null,
     "previous_slot": null,
     "bias": "CONSOLIDATION",
     "confidence": 0.9120023401789561,
     "probabilities": {
-      "UP": 0.007402016730978264,
-      "DOWN": 0.08059564309006562,
+      "UP": 0.007402016730978259,
+      "DOWN": 0.08059564309006566,
       "CONSOLIDATION": 0.9120023401789561
     },
     "signals": [
@@ -1667,16 +1667,6 @@
             "strength": 0.48
           },
           {
-            "kind": "breaker",
-            "dir": "bear",
-            "top": 0.85417,
-            "bottom": 0.85333,
-            "start": "2026-12-04T13:30:00+00:00",
-            "touches": 10,
-            "age": 79,
-            "strength": 0.42
-          },
-          {
             "kind": "fvg",
             "dir": "bull",
             "top": 0.84812,
@@ -1761,27 +1751,27 @@
         "kind": "ifvg",
         "dir": "bear",
         "timeframe": "M15",
-        "strength": 0.5442332042051827
+        "strength": 0.5442332042051828
       }
     }
   },
   "BTCUSD": {
     "slot": "london",
-    "run_utc": "2026-12-07T11:48:21Z",
+    "run_utc": "2026-12-07T11:58:49Z",
     "refined": true,
     "base_probabilities": {
-      "DOWN": 0.36202701287278566,
-      "CONSOLIDATION": 0.3083519765815931,
-      "UP": 0.3296210105456211
+      "DOWN": 0.36202701287278577,
+      "CONSOLIDATION": 0.30835197658159297,
+      "UP": 0.3296210105456212
     },
     "previous": null,
     "previous_slot": null,
     "bias": "UP",
-    "confidence": 0.8957027196940781,
+    "confidence": 0.8957027196940783,
     "probabilities": {
-      "UP": 0.8957027196940781,
-      "DOWN": 1.4236441282275387e-05,
-      "CONSOLIDATION": 0.10428304386463955
+      "UP": 0.8957027196940783,
+      "DOWN": 1.4236441282275382e-05,
+      "CONSOLIDATION": 0.10428304386463952
     },
     "signals": [
       "Bull IFVG",
