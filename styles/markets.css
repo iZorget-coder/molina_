@@ -733,11 +733,10 @@
 
 .session__since { margin: 0; font-size: 12px; line-height: 1.5; color: var(--text-muted, #8b95ad); }
 
-/* phones: one line of chips that scrolls sideways instead of stacking into a tall block */
 /* phones: one line of chips, filling the card width (no sideways scroll) */
 @media (max-width: 560px) {
-  .session { margin-bottom: -10px; }
-  .session__steps { flex-wrap: nowrap; overflow: hidden; margin: 0; padding: 0; gap: 4px; }
+  .session { margin-bottom: -10px; width: 100%; }
+  .session__steps { flex-wrap: nowrap; overflow: hidden; margin: 0; padding: 0; gap: 4px; width: 100%; }
   .session__step {
     flex: 0 1 auto;
     min-width: 0;
