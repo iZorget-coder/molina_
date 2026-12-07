@@ -32,12 +32,15 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install pandas yfinance firebase-admin
-          # TradingView feed: optional. Try PyPI, then the project's GitHub repo; if both fail the scripts
-          # fall back to Yahoo instead of the whole run failing.
-          pip install tvkit \
+          # TradingView feed: install the latest tvkit from PyPI.
+          # Do NOT pin ==0.18.0 — that version does not exist on PyPI for the Python tvkit package.
+          unset PIP_INDEX_URL PIP_EXTRA_INDEX_URL PIP_FIND_LINKS PIP_NO_INDEX
+          PYPI="--isolated --index-url https://pypi.org/simple"
+          pip install $PYPI --upgrade tvkit \
             || pip install "git+https://github.com/lumduan/tvkit.git" \
-            || { echo "::warning::tvkit could not be installed on $(python -V) - using Yahoo fallback"; \
-                 pip index versions tvkit 2>&1 | head -5; pip download tvkit --no-deps -d /tmp/tvk -v 2>&1 | tail -15; }
+            || { echo "::warning::tvkit could not be installed on $(python -V) - check network / PyPI"; \
+                 pip index versions tvkit 2>&1 | head -5; }
+          python -c "import tvkit; print('tvkit OK', getattr(tvkit, '__version__', ''))" || true
 
       - name: Fetch 15-minute candles and publish to Firestore
         env:
