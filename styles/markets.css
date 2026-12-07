@@ -733,12 +733,22 @@
 
 .session__since { margin: 0; font-size: 12px; line-height: 1.5; color: var(--text-muted, #8b95ad); }
 
-/* phones: one line of chips, filling the card width (no sideways scroll) */
+/* phones: one line of chips, first chip on the left edge and the current chip on the right edge */
 @media (max-width: 560px) {
   .session { margin-bottom: -10px; width: 100%; }
-  .session__steps { flex-wrap: nowrap; overflow: hidden; margin: 0; padding: 0; gap: 4px; width: 100%; }
+  .session__steps {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+    gap: 4px;
+    width: 100%;
+  }
   .session__step {
-    flex: 0 1 auto;
+    flex: 0 0 auto;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -747,7 +757,7 @@
     padding: 3px 7px 3px 6px;
   }
   .session__step.is-current {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     justify-content: flex-start;
     font-size: 10.5px;
     padding: 4px 10px 4px 7px;
@@ -755,7 +765,6 @@
   .session__step.is-current .session__at::before { margin: 0 3px 0 1px; }
   .session__at { font-size: 9.5px; }
 }
-
 @media (max-width: 600px) {
   .prediction__head .tag {
     margin-left: 0;
