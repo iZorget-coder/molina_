@@ -282,8 +282,8 @@ function paintSession(m, has) {
   }).join('');
 
   const note = cur.key === 'dawn' ? '' : cur.refined
-    ? 'Re-read with the price action since the earlier forecast'
-    : 'Direction unchanged, levels refreshed';
+    ? 'Re-read with the price action since the earlier forecast.'
+    : 'Direction unchanged, levels refreshed.';
 
   const p = cur.previous;
   let since = '';
