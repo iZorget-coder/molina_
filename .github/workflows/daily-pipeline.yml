@@ -61,8 +61,10 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install --upgrade tvkit -i https://pypi.tuna.tsinghua.edu.cn/simple
-          python -c "import tvkit; print('tvkit OK', tvkit.__version__)"
+          # TradingView feed: optional. If tvkit can't be installed the scripts fall back to Yahoo
+          # instead of the whole pipeline failing.
+          pip install tvkit \
+            || echo "::warning::tvkit could not be installed on $(python -V) - using Yahoo fallback"
 
       - name: Run Intraday Extraction
         run: python "Intraday extract.py" --live
