@@ -36,24 +36,24 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.13'
+          python-version: '3.12'
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          # TradingView feed: optional (scripts fall back to Yahoo / the 15-minute data if it can't be installed)
+          # TradingView feed: required for the forecast. If tvkit can't be installed the extraction
+          # exits early and the CSVs are left unchanged (no Yahoo bars mixed in).
           unset PIP_INDEX_URL PIP_EXTRA_INDEX_URL PIP_FIND_LINKS PIP_NO_INDEX
           PYPI="--isolated --index-url https://pypi.org/simple"
           pip install $PYPI --upgrade tvkit \
             || pip install $PYPI --upgrade --no-cache-dir --pre tvkit \
-            || pip install "git+https://github.com/lumduan/tvkit.git" \
-            || echo "::warning::tvkit could not be installed on $(python -V) - using Yahoo / 15m fallback"
+            || echo "::warning::tvkit could not be installed on $(python -V) - check network / PyPI"
 
       - name: Refresh intraday data
         run: |
           python "Intraday extract.py" --live
-          python update_daily_csvs.py
+          python update_daily_csvs.py --15m-only
 
       - name: Run the model (${{ inputs.slot }} update)
         run: python "market data.py"

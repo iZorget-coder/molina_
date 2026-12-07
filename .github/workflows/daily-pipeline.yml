@@ -55,31 +55,29 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.13'
+          python-version: '3.12'
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          # TradingView feed: optional. If tvkit can't be installed the scripts fall back to Yahoo
-          # instead of the whole pipeline failing.
+          # TradingView feed: tvkit is required for this pipeline; if it can't be installed
+          # the scripts exit early and the existing CSVs stay untouched (no Yahoo bars mixed in).
           # Ignore any index override on the runner and ask PyPI directly.
           unset PIP_INDEX_URL PIP_EXTRA_INDEX_URL PIP_FIND_LINKS PIP_NO_INDEX
           PYPI="--isolated --index-url https://pypi.org/simple"
           pip install $PYPI --upgrade tvkit \
             || pip install $PYPI --upgrade --no-cache-dir --pre tvkit \
-            || pip install "git+https://github.com/lumduan/tvkit.git" \
             || {
-              echo "::warning::tvkit could not be installed on $(python -V) - using Yahoo fallback"
+              echo "::warning::tvkit could not be installed on $(python -V) - check network / PyPI"
               echo "--- pip config / env ---"; pip config list || true; env | grep -i -E '^pip_|proxy' || true
               echo "--- pip index versions ---"; pip index versions tvkit -v 2>&1 | tail -20 || true
               echo "--- raw PyPI JSON ---"; curl -sS -m 20 https://pypi.org/pypi/tvkit/json | head -c 600 || true; echo
-              echo "--- pip download ---"; pip download $PYPI tvkit --no-deps -d /tmp/tvk -v 2>&1 | tail -30 || true
             }
           python -c "import tvkit; print('tvkit OK', getattr(tvkit, '__version__', ''))" || true
 
       - name: Run Intraday Extraction
-        run: python "Intraday extract.py"
+        run: python "Intraday extract.py" --live
 
       - name: Update Daily CSVs (Yahoo + Hourly fallback)
         run: python update_daily_csvs.py

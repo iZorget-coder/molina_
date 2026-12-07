@@ -26,18 +26,17 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.13'
+          python-version: '3.12'
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install pandas yfinance firebase-admin
-          # TradingView feed: optional. Try PyPI, then the project's GitHub repo; if both fail the scripts
-          # fall back to Yahoo instead of the whole run failing.
+          # TradingView feed: if tvkit can't be installed, live_hourly.py falls back to Yahoo
+          # futures for the live chart only — the CSVs are untouched.
           pip install tvkit \
-            || pip install "git+https://github.com/lumduan/tvkit.git" \
-            || { echo "::warning::tvkit could not be installed on $(python -V) - using Yahoo fallback"; \
-                 pip index versions tvkit 2>&1 | head -5; pip download tvkit --no-deps -d /tmp/tvk -v 2>&1 | tail -15; }
+            || { echo "::warning::tvkit could not be installed on $(python -V) - using Yahoo fallback for the live chart"; \
+                 pip index versions tvkit 2>&1 | head -5; }
 
       - name: Fetch hourly candles and publish to Firestore
         env:
