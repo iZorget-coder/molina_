@@ -57,15 +57,11 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v6
-
       - name: Install dependencies
         run: |
-          # Use uv for tvkit: it resolves wheels and retries far more reliably than pip on CI.
-          # Pin to the version confirmed working locally (0.18.1) so the runner gets the same package.
-          uv pip install --system --upgrade "tvkit==0.18.1"
-          uv pip install --system -r requirements.txt
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install --upgrade --retries 10 --timeout 60 "tvkit==0.18.1"
           python -c "import tvkit; print('tvkit OK', tvkit.__version__)"
 
       - name: Run Intraday Extraction
@@ -90,12 +86,17 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add *.csv predictions.json
+          # the trade journals (journal/<market>_trade_journal.csv) must be committed too, otherwise every run
+          # starts from an empty journal and the model never has past trades to learn from
           if [ -d journal ]; then git add -f journal/*.csv 2>/dev/null || true; fi
           if git diff --staged --quiet; then
             echo "Nothing to commit"
             exit 0
           fi
           git commit -m "Update market data $(date -u +%Y-%m-%d)"
+          # The run takes several minutes, so someone may have pushed in the meantime.
+          # Rebase our commit on top of whatever is on main now, then push; retry if main moved again.
+          # In a rebase, "theirs" is the commit being replayed (this bot commit), so generated data wins any conflict.
           for attempt in 1 2 3 4 5; do
             if git pull --rebase --autostash -X theirs origin main && git push origin HEAD:main; then
               echo "Pushed on attempt $attempt"

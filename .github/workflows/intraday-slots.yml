@@ -38,15 +38,11 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v6
-
       - name: Install dependencies
         run: |
-          # tvkit is required for the forecast. If uv can't install it the extraction
-          # exits early and the CSVs are left unchanged (no Yahoo bars mixed in).
-          uv pip install --system --upgrade "tvkit==0.18.1"
-          uv pip install --system -r requirements.txt
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install --upgrade --retries 10 --timeout 60 "tvkit==0.18.1"
           python -c "import tvkit; print('tvkit OK', tvkit.__version__)"
 
       - name: Refresh intraday data
@@ -70,12 +66,14 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add *.csv "predictions_${RUN_SLOT}.json"
+          # the intraday trade journals: the model learns from them, so they have to survive between runs
           if [ -d journal ]; then git add -f journal/*.csv 2>/dev/null || true; fi
           if git diff --staged --quiet; then
             echo "Nothing to commit"
             exit 0
           fi
           git commit -m "Intraday update (${RUN_SLOT}) $(date -u +%Y-%m-%dT%H:%MZ)"
+          # main may have moved while this ran (daily run, another update): rebase on top and push, retry if needed.
           for attempt in 1 2 3 4 5; do
             if git pull --rebase --autostash -X theirs origin main && git push origin HEAD:main; then
               echo "Pushed on attempt $attempt"
