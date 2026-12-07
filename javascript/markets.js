@@ -809,8 +809,8 @@ function chartRows(m, tf) {
  *    stop level traded first, so that candle cannot stop the trade out (unless it closes beyond the stop).
  *  - the fill candle cannot reach the target, and the stop wins a tie on later candles (as in the model's
  *    training simulation).
- * `fromMs` is when the order was placed (the forecast's own time when known), candles before it are ignored,
- * and the last candle before it is the price the order was placed at.
+ * `fromMs` is the start of the forecast day: candles before it are ignored, and the last candle before it is
+ * the price the day opened from.
  */
 export function evaluateTrade(t, rows, fromMs) {
   if (!t || (t.action !== 'LONG' && t.action !== 'SHORT')) return null;
@@ -863,11 +863,7 @@ function tradeStatus() {
   // 15-minute candles give the most precise fill / stop / target check; hourly is the fallback
   const { rows } = chartRows(currentMarket, liveFifteen ? '15m' : '1H');
   const day = currentMarket.forecastDay ?? forecastDayIso;
-  // the order exists from the moment the forecast was made, not from the start of the day: candles before that
-  // could not have filled it (the 03:17 forecast must not be "filled" by a move at 00:30)
-  const dayStart = Date.parse(`${day}T00:00:00Z`);
-  const madeAt = currentMarket.slot?.at instanceof Date ? currentMarket.slot.at.getTime() : NaN;
-  return evaluateTrade(t, rows, Number.isFinite(madeAt) && madeAt > dayStart ? madeAt : dayStart);
+  return evaluateTrade(t, rows, Date.parse(`${day}T00:00:00Z`));
 }
 
 const signedR = (r) => `${r >= 0 ? '+' : '-'}${Math.abs(r).toFixed(1)}R`;
