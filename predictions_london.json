@@ -1,21 +1,21 @@
 {
   "XAUUSD": {
     "slot": "london",
-    "run_utc": "2026-12-07T10:34:11Z",
+    "run_utc": "2026-12-07T10:41:31Z",
     "refined": true,
     "base_probabilities": {
       "DOWN": 0.31467645130809346,
       "CONSOLIDATION": 0.36944543087748405,
-      "UP": 0.3158781178144229
+      "UP": 0.3158781178144228
     },
     "previous": null,
     "previous_slot": null,
     "bias": "CONSOLIDATION",
-    "confidence": 0.5135148051516939,
+    "confidence": 0.513514805151694,
     "probabilities": {
-      "UP": 0.0029067703222569255,
-      "DOWN": 0.4835784245260494,
-      "CONSOLIDATION": 0.5135148051516939
+      "UP": 0.002906770322256928,
+      "DOWN": 0.4835784245260491,
+      "CONSOLIDATION": 0.513514805151694
     },
     "signals": [
       "Bull Breaker",
@@ -315,6 +315,16 @@
             "strength": 0.5
           },
           {
+            "kind": "fvg",
+            "dir": "bull",
+            "top": 3790.5,
+            "bottom": 3785.1,
+            "start": "2026-12-07T05:45:00+00:00",
+            "touches": 4,
+            "age": 16,
+            "strength": 0.5
+          },
+          {
             "kind": "ifvg",
             "dir": "bear",
             "top": 3823.9,
@@ -327,11 +337,11 @@
           {
             "kind": "fvg",
             "dir": "bull",
-            "top": 3790.5,
-            "bottom": 3785.1,
-            "start": "2026-12-07T05:45:00+00:00",
-            "touches": 4,
-            "age": 16,
+            "top": 3786.7,
+            "bottom": 3779.4,
+            "start": "2026-12-04T16:30:00+00:00",
+            "touches": 10,
+            "age": 65,
             "strength": 0.5
           },
           {
@@ -342,16 +352,6 @@
             "start": "2026-12-07T00:30:00+00:00",
             "touches": 0,
             "age": 37,
-            "strength": 0.5
-          },
-          {
-            "kind": "fvg",
-            "dir": "bull",
-            "top": 3786.7,
-            "bottom": 3779.4,
-            "start": "2026-12-04T16:30:00+00:00",
-            "touches": 10,
-            "age": 65,
             "strength": 0.5
           },
           {
@@ -366,22 +366,22 @@
           },
           {
             "kind": "fvg",
-            "dir": "bear",
-            "top": 3838.6,
-            "bottom": 3836.8,
-            "start": "2026-12-07T00:15:00+00:00",
-            "touches": 0,
-            "age": 38,
-            "strength": 0.5
-          },
-          {
-            "kind": "fvg",
             "dir": "bull",
             "top": 3775.6,
             "bottom": 3766.4,
             "start": "2026-12-04T15:45:00+00:00",
             "touches": 2,
             "age": 68,
+            "strength": 0.5
+          },
+          {
+            "kind": "fvg",
+            "dir": "bear",
+            "top": 3838.6,
+            "bottom": 3836.8,
+            "start": "2026-12-07T00:15:00+00:00",
+            "touches": 0,
+            "age": 38,
             "strength": 0.5
           },
           {
@@ -458,7 +458,7 @@
   },
   "EURUSD": {
     "slot": "london",
-    "run_utc": "2026-12-07T10:34:11Z",
+    "run_utc": "2026-12-07T10:41:31Z",
     "refined": true,
     "base_probabilities": {
       "DOWN": 0.3598206735624982,
@@ -471,8 +471,8 @@
     "confidence": 0.7446403788911183,
     "probabilities": {
       "UP": 0.7446403788911183,
-      "DOWN": 0.0025336801759267965,
-      "CONSOLIDATION": 0.2528259409329548
+      "DOWN": 0.002533680175926798,
+      "CONSOLIDATION": 0.25282594093295496
     },
     "signals": [
       "Bull Breaker",
@@ -914,7 +914,7 @@
   },
   "USDCAD": {
     "slot": "london",
-    "run_utc": "2026-12-07T10:34:11Z",
+    "run_utc": "2026-12-07T10:41:31Z",
     "refined": true,
     "base_probabilities": {
       "DOWN": 0.30086732183213616,
@@ -1281,26 +1281,26 @@
         "kind": "breaker",
         "dir": "bear",
         "timeframe": "H1",
-        "strength": 0.49390003271992233
+        "strength": 0.4939000327199221
       }
     }
   },
   "USDCHF": {
     "slot": "london",
-    "run_utc": "2026-12-07T10:34:11Z",
+    "run_utc": "2026-12-07T10:41:31Z",
     "refined": true,
     "base_probabilities": {
-      "DOWN": 0.27897719100465895,
+      "DOWN": 0.278977191004659,
       "CONSOLIDATION": 0.3736056166199958,
-      "UP": 0.3474171923753447
+      "UP": 0.34741719237534463
     },
     "previous": null,
     "previous_slot": null,
     "bias": "CONSOLIDATION",
     "confidence": 0.9470894270781209,
     "probabilities": {
-      "UP": 0.02676222741187626,
-      "DOWN": 0.026148345510002783,
+      "UP": 0.026762227411876248,
+      "DOWN": 0.026148345510002773,
       "CONSOLIDATION": 0.9470894270781209
     },
     "signals": [
@@ -1757,11 +1757,11 @@
   },
   "BTCUSD": {
     "slot": "london",
-    "run_utc": "2026-12-07T10:34:11Z",
+    "run_utc": "2026-12-07T10:41:31Z",
     "refined": true,
     "base_probabilities": {
-      "DOWN": 0.36202701287278577,
-      "CONSOLIDATION": 0.3083519765815931,
+      "DOWN": 0.3620270128727857,
+      "CONSOLIDATION": 0.308351976581593,
       "UP": 0.3296210105456212
     },
     "previous": null,
