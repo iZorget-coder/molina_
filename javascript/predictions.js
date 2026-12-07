@@ -167,12 +167,12 @@ function normaliseSmc(smc) {
 /* The day's forecasts. `dawn` is the 03:17 SAST daily forecast (data.predictions). The model's three updates
    (London open, New York open, 20:00 SAST) are stored next to it as data.updates.<slot>.predictions. */
 export const SLOTS = [
-  { key: 'dawn',    label: 'Daily forecast', short: '03:17' },
+  { key: 'dawn',    label: 'Asia',           short: 'Asia' },
   { key: 'london',  label: 'London open',    short: 'London' },
   { key: 'fxny',    label: 'FX New York open', short: 'FX NY' },
   { key: 'gold',    label: 'Gold open',      short: 'Gold' },
   { key: 'newyork', label: 'New York open',  short: 'New York' },
-  { key: 'evening', label: 'Evening update', short: '20:00' },
+  { key: 'evening', label: 'Evening update', short: 'Evening' },
 ];
 const UPDATE_KEYS = SLOTS.map((s) => s.key).filter((k) => k !== 'dawn');
 const slotLabel = (k) => SLOTS.find((s) => s.key === k)?.label ?? k;
@@ -189,6 +189,8 @@ function normalisePrevious(v) {
     onTrack: typeof v.on_track === 'boolean' ? v.on_track : null,
     tradeStatus: typeof v.trade_status === 'string' ? v.trade_status : null,
     tradeR: num(v.trade_r),
+    tradeAction: v.trade_action === 'LONG' || v.trade_action === 'SHORT' ? v.trade_action : null,
+    tradeEntry: num(v.trade_entry),
   };
 }
 

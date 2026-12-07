@@ -697,10 +697,8 @@
 }
 
 
-.session { display: flex; flex-direction: column; gap: 8px; margin-bottom: -6px; min-width: 0; }
+.session { display: flex; flex-direction: column; gap: 6px; margin-bottom: -6px; min-width: 0; }
 .session[hidden] { display: none; }
-
-.session__row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
 
 /* one hue per session, kept away from the up / down / flat colours so it never reads as a direction */
 .session [data-slot="dawn"]    { --slot: #818cf8; }
@@ -710,52 +708,40 @@
 .session [data-slot="newyork"] { --slot: #a78bfa; }
 .session [data-slot="evening"] { --slot: #94a3b8; }
 
-.session__pill {
-  display: inline-flex; align-items: center; gap: 7px; max-width: 100%;
-  padding: 4px 10px 4px 9px;
-  border: 1px solid color-mix(in srgb, var(--slot, #818cf8) 45%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--slot, #818cf8) 13%, transparent);
-  color: var(--text, #f1f4fb);
-  font-size: 12px; font-weight: 600; line-height: 1.3; white-space: nowrap;
-}
-.session__dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--slot, #818cf8); }
-.session__at { font-weight: 500; color: var(--text-muted, #8b95ad); font-variant-numeric: tabular-nums; }
-.session__at::before { content: "·"; margin: 0 5px 0 1px; }
-.session__note { font-size: 12px; color: var(--text-muted, #8b95ad); min-width: 0; }
-
-/* all of today's forecasts; the one on screen is filled */
-.session__steps {
-  display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none;
-}
+/* every forecast of the day; the one on screen is the full, filled tag */
+.session__steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .session__step {
-  display: inline-flex; align-items: center; gap: 6px;
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
   padding: 3px 9px 3px 8px;
-  border: 1px solid var(--border, #1c2742); border-radius: 8px;
-  background: transparent; color: var(--text-muted, #8b95ad);
+  border: 1px solid var(--border, #1c2742); border-radius: 999px;
+  color: var(--text-muted, #8b95ad);
   font-size: 11px; line-height: 1.4; white-space: nowrap;
 }
-.session__step .session__dot { width: 6px; height: 6px; opacity: .55; }
+.session__dot { width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--slot, #818cf8); opacity: .55; }
+.session__bias { font-variant-numeric: tabular-nums; }
+
 .session__step.is-current {
-  border-color: color-mix(in srgb, var(--slot, #818cf8) 55%, transparent);
+  padding: 4px 11px 4px 9px;
+  border-color: color-mix(in srgb, var(--slot, #818cf8) 45%, transparent);
   background: color-mix(in srgb, var(--slot, #818cf8) 13%, transparent);
-  color: var(--text, #f1f4fb); font-weight: 600;
+  color: var(--text, #f1f4fb); font-size: 12px; font-weight: 600;
 }
-.session__step.is-current .session__dot { opacity: 1; }
-.session__time { color: var(--text-muted, #8b95ad); font-weight: 500; font-variant-numeric: tabular-nums; }
+.session__step.is-current .session__dot { width: 7px; height: 7px; opacity: 1; }
+.session__at { font-weight: 500; color: var(--text-muted, #8b95ad); font-variant-numeric: tabular-nums; }
+.session__at::before { content: "·"; margin: 0 5px 0 1px; }
 
 .session__since { margin: 0; font-size: 12px; line-height: 1.5; color: var(--text-muted, #8b95ad); }
 
-/* phones: the pill keeps its own line, the steps scroll sideways instead of stacking into a tall block */
+/* phones: one line of chips that scrolls sideways instead of stacking into a tall block */
 @media (max-width: 560px) {
   .session { margin-bottom: -10px; }
-  .session__note { flex-basis: 100%; }
-  .session__steps {
-    flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
-    margin: 0 -2px; padding: 0 2px 2px; scrollbar-width: none;
-  }
+  .session__steps { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -2px; padding: 0 2px 2px; scrollbar-width: none; }
   .session__steps::-webkit-scrollbar { display: none; }
   .session__step { flex: none; }
+  /* the title right below already states the direction and confidence of the forecast on screen */
+  .session__step.is-current .session__bias { display: none; }
+  /* the other chips keep just the name and the arrow */
+  .session__step:not(.is-current) .session__pct { display: none; }
 }
 
 @media (max-width: 600px) {

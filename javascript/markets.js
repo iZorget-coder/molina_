@@ -216,10 +216,37 @@ function paintPrediction(symbol, m, live) {
 }
 
 /* ---------- Which forecast of the day is showing ----------
-   A pill at the top of the prediction card names the session (Daily forecast / London open / ...) and the time
-   it was made. When the day has more than one forecast, a row of small steps shows all of them and marks the
-   one on screen. Styles: session-badge.css. */
+   One row at the top of the prediction card: every forecast made today as a small chip, the one on screen drawn
+   as the full tag (session name + its open time in SAST). Styles: session-badge.css. */
 const TL_ICON = { UP: '▲', DOWN: '▼', CONSOLIDATION: '◆' };
+
+// Where each session opens (local wall-clock in that city); shown to the viewer in SAST. Asia = the 03:17 SAST
+// daily run and the evening update = 20:00 SAST are already SAST times.
+const SESSION_OPEN = {
+  london:  { tz: 'Europe/London',    h: 8, m: 0 },
+  fxny:    { tz: 'America/New_York', h: 8, m: 0 },
+  gold:    { tz: 'America/New_York', h: 8, m: 20 },
+  newyork: { tz: 'America/New_York', h: 9, m: 30 },
+};
+const SESSION_FIXED = { dawn: '03:17', evening: '20:00' };
+const SAST = 'Africa/Johannesburg';
+
+/** "10:00" for the London open etc., in SAST, for the day of `ref` (follows each city's own daylight saving). */
+function openTimeSast(key, ref) {
+  if (SESSION_FIXED[key]) return SESSION_FIXED[key];
+  const o = SESSION_OPEN[key];
+  if (!o) return '';
+  try {
+    const day = (ref instanceof Date ? ref : new Date());
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: o.tz, year: 'numeric', month: '2-digit', day: '2-digit' })
+      .formatToParts(day).map((x) => [x.type, x.value]));
+    const guess = Date.UTC(+parts.year, +parts.month - 1, +parts.day, o.h, o.m);
+    const wall = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: o.tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' })
+      .formatToParts(new Date(guess)).map((x) => [x.type, x.value]));
+    const offset = Date.UTC(+wall.year, +wall.month - 1, +wall.day, +wall.hour, +wall.minute) - guess;
+    return new Intl.DateTimeFormat('en-GB', { timeZone: SAST, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(guess - offset));
+  } catch { return ''; }
+}
 
 function paintSession(m, has) {
   const card = $('pred-title')?.closest('.prediction');
@@ -237,47 +264,45 @@ function paintSession(m, has) {
   }
   el.hidden = false;
 
-  const clock = (d) => (d instanceof Date ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
   const cur = m.slot;
-  const when = clock(cur.at);
-  const isDawn = cur.key === 'dawn';
-  const note = isDawn
-    ? ''
-    : cur.refined
-      ? 'Re-read with the price action since the daily forecast'
-      : 'Direction unchanged, levels refreshed';
-
-  const steps = m.timeline ?? [];
-  const stepHtml = steps.length < 2 ? '' : `<ol class="session__steps" aria-label="Forecasts today">${steps.map((t) => {
+  const steps = (m.timeline && m.timeline.length ? m.timeline : [{ slot: cur.key, label: cur.label, short: cur.label, bias: null, confidence: null, at: cur.at }]);
+  const pct = (t) => (t.confidence !== null && t.confidence !== undefined ? ` ${t.confidence}%` : '');
+  const chips = steps.map((t) => {
     const on = t.slot === cur.key;
-    const at = clock(t.at);
-    return `<li class="session__step${on ? ' is-current' : ''}" data-slot="${t.slot}"${on ? ' aria-current="true"' : ''}>` +
-      `<i class="session__dot" aria-hidden="true"></i><span class="session__name">${t.short}</span>` +
-      `<span class="session__bias">${TL_ICON[t.bias] ?? ''}${t.confidence !== null && t.confidence !== undefined ? ` ${t.confidence}%` : ''}</span>` +
-      `${at && t.slot !== 'dawn' ? `<span class="session__time">${at}</span>` : ''}</li>`;
-  }).join('')}</ol>`;
+    const time = openTimeSast(t.slot, t.at ?? cur.at);
+    const bias = `${TL_ICON[t.bias] ?? ''}<span class="session__pct">${pct(t)}</span>`;
+    const title = `${t.label}${time ? ` · ${time} SAST` : ''}`;
+    return on
+      ? `<li class="session__step is-current" data-slot="${t.slot}" aria-current="true" title="${title}">` +
+          `<i class="session__dot" aria-hidden="true"></i><span class="session__name">${t.label}</span>` +
+          `${time ? `<span class="session__at">${time} SAST</span>` : ''}<span class="session__bias">${bias}</span></li>`
+      : `<li class="session__step" data-slot="${t.slot}" title="${title}">` +
+          `<i class="session__dot" aria-hidden="true"></i><span class="session__name">${t.short}</span>` +
+          `<span class="session__bias">${bias}</span></li>`;
+  }).join('');
+
+  const note = cur.key === 'dawn' ? '' : cur.refined
+    ? 'Re-read with the price action since the earlier forecast'
+    : 'Direction unchanged, levels refreshed';
 
   const p = cur.previous;
   let since = '';
   if (p) {
     const mv = typeof p.movePct === 'number' ? `${p.movePct > 0 ? '+' : ''}${p.movePct.toFixed(2)}%` : null;
-    const r = typeof p.tradeR === 'number' ? ` (${p.tradeR > 0 ? '+' : ''}${p.tradeR.toFixed(2)}R)` : '';
-    since = `<p class="session__since">Since the last forecast: price ${mv ?? '—'}${p.onTrack === null || p.onTrack === undefined ? '' : p.onTrack ? ', on track' : ', against it'}` +
-            `${p.tradeStatus && p.tradeStatus !== 'no trade' ? ` · trade ${p.tradeStatus}${r}` : ''}</p>`;
+    // the trade part is the live status of the trade in the Trade setup card (syncSessionTrade), never a second opinion
+    since = `<p class="session__since">Since the last forecast: price ${mv ?? '—'}` +
+            `${p.onTrack === null || p.onTrack === undefined ? '' : p.onTrack ? ', on track' : ', against it'}<span id="session-trade"></span></p>`;
   }
 
   el.innerHTML =
-    `<div class="session__row">` +
-      `<span class="session__pill" data-slot="${cur.key}" role="status" aria-label="${cur.label}${when ? ` made at ${when}` : ''}">` +
-        `<i class="session__dot" aria-hidden="true"></i>${cur.label}${when ? `<span class="session__at">${when}</span>` : ''}` +
-      `</span>` +
-      `${note ? `<span class="session__note">${note}</span>` : ''}` +
-    `</div>${stepHtml}${since}`;
+    `<ol class="session__steps" aria-label="Forecasts today">${chips}</ol>` +
+    `${note ? `<p class="session__since">${note}</p>` : ''}${since}`;
+  syncSessionTrade();
 
-  // phones scroll the steps sideways: bring the one on screen into view (the page itself is not scrolled)
+  // phones scroll the chips sideways: bring the one on screen into view (the page itself is not scrolled)
   const strip = el.querySelector('.session__steps');
   const on = strip?.querySelector('.is-current');
-  if (strip && on) strip.scrollLeft = Math.max(0, on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2);
+  if (strip && on) strip.scrollLeft = Math.max(0, on.offsetLeft + on.offsetWidth - strip.clientWidth + 4);   // only scrolls when the tag would be cut off
 }
 
 /* ---------- Risk / reward calculator (modal) ---------- */
@@ -894,23 +919,40 @@ function tradeStatus() {
 
 const signedR = (r) => `${r >= 0 ? '+' : '-'}${Math.abs(r).toFixed(1)}R`;
 
+/** One source of truth for the trade's status: the Trade setup card and the session line both use it. */
+function tradeStatusText(st) {
+  if (!st) return null;
+  return {
+    pending: { long: 'Waiting for the first hourly candle of the forecast day', short: 'waiting for the first candle' },
+    waiting: { long: `Limit order waiting · price ${fmt(st.price)}, ${distance(currentSymbol, st.away)} from entry`, short: 'limit order waiting' },
+    open:    { long: `Filled · open ${signedR(st.r)} · price ${fmt(st.price)}`, short: `filled, open ${signedR(st.r)}` },
+    target:  { long: `Target reached · ${signedR(st.r)}`, short: `target reached ${signedR(st.r)}` },
+    stopped: { long: 'Stopped out · -1.0R', short: 'stopped out -1.0R' },
+    missed:  { long: 'Missed so far · target traded before the entry filled (order still live)', short: 'missed so far (order still live)' },
+  }[st.state] ?? null;
+}
+
 function paintTradeStatus() {
   const el = $('setup-status');
+  if (el) {
+    const st = tradeStatus();
+    const txt = tradeStatusText(st);
+    if (!st || !txt) el.hidden = true;
+    else {
+      el.dataset.tone = { target: 'up', stopped: 'down', open: st.r >= 0 ? 'up' : 'down' }[st.state] || 'flat';
+      el.textContent = txt.long;
+      el.hidden = false;
+    }
+  }
+  syncSessionTrade();
+}
+
+/** The trade part of the session line, always the same status the Trade setup card shows. */
+function syncSessionTrade() {
+  const el = $('session-trade');
   if (!el) return;
-  const st = tradeStatus();
-  if (!st) { el.hidden = true; return; }
-  const text = {
-    pending: () => 'Waiting for the first hourly candle of the forecast day',
-    waiting: () => `Limit order waiting · price ${fmt(st.price)}, ${distance(currentSymbol, st.away)} from entry`,
-    open: () => `Filled · open ${signedR(st.r)} · price ${fmt(st.price)}`,
-    target: () => `Target reached · ${signedR(st.r)}`,
-    stopped: () => 'Stopped out · -1.0R',
-    missed: () => 'Missed so far · target traded before the entry filled (order still live)',
-  }[st.state]();
-  const tone = { target: 'up', stopped: 'down', open: st.r >= 0 ? 'up' : 'down' }[st.state] || 'flat';
-  el.dataset.tone = tone;
-  el.textContent = text;
-  el.hidden = false;
+  const txt = tradeStatusText(tradeStatus());
+  el.textContent = txt ? ` · trade ${txt.short}` : '';
 }
 
 /* ==========================================================

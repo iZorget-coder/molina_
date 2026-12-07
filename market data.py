@@ -3095,7 +3095,7 @@ if RUN_SLOT not in SLOT_ORDER:
 SLOT_LABEL = {"dawn": "Daily forecast", "london": "London open", "fxny": "FX New York open",
               "gold": "Gold open", "newyork": "New York open", "evening": "Evening update"}
 # slots that only concern some markets (everything else runs for every market)
-SLOT_MARKETS = {"fxny": {"EUR/USD", "USD/CAD", "USD/CHF"}, "gold": {"GOLD (XAUUSD)"}}
+SLOT_MARKETS = {}   # every slot forecasts every market (a slot name only says WHEN the run happens)
 SLOT_NOW = pd.Timestamp(os.environ.get("SLOT_NOW_UTC") or pd.Timestamp.utcnow())
 SLOT_NOW = (SLOT_NOW.tz_convert("UTC").tz_localize(None) if SLOT_NOW.tzinfo is not None else SLOT_NOW)
 RUN_UTC_ISO = SLOT_NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -3282,26 +3282,52 @@ def prior_outcome(prev: dict, bars: pd.DataFrame, bar_min: int):
             long = tr["action"] == "LONG"
             E, S, T_ = float(tr["entry"]), float(tr["stop_loss"]), float(tr["take_profit"])
             risk = abs(E - S)
-            H_ = after["high"].to_numpy(float); L_ = after["low"].to_numpy(float); C_ = after["close"].to_numpy(float)
-            tsa = after["timestamp"].tolist()
-            filled = False; status = "waiting for entry"
+            # Same rules as the markets page (evaluateTrade in markets.js), so both always agree:
+            #  - the window is the whole forecast day (from 00:00 UTC of the day the forecast was made), not just
+            #    the bars after the forecast was generated
+            #  - the entry only fills when price TRADES at it (a bar whose range contains it, or a gap over it);
+            #    a bar sitting entirely on one side of the entry never fills the order
+            #  - stop / target are only looked at after the fill; the fill bar cannot reach the target; on the fill
+            #    bar the stop only counts if price got to the entry first (judged by where the bar opened)
+            day0 = run.normalize()
+            win = bars[ts >= day0]
+            pre = bars[ts < day0]
+            ref = float(pre["close"].iloc[-1]) if len(pre) else None
+            O_ = win["open"].to_numpy(float); H_ = win["high"].to_numpy(float)
+            L_ = win["low"].to_numpy(float); C_ = win["close"].to_numpy(float)
+            tsa = win["timestamp"].tolist()
+            hit_s = (lambda i: L_[i] <= S) if long else (lambda i: H_[i] >= S)
+            hit_t = (lambda i: H_[i] >= T_) if long else (lambda i: L_[i] <= T_)
+            filled = False; status = "waiting for entry"; prev_c = ref
             for i in range(len(H_)):
+                prior_close = prev_c; prev_c = C_[i]
                 if not filled:
-                    if (L_[i] <= E) if long else (H_[i] >= E):
+                    in_range = L_[i] <= E <= H_[i]
+                    gapped = prior_close is not None and ((prior_close < E < O_[i]) or (prior_close > E > O_[i]))
+                    if in_range or gapped:
                         filled = True; fill_time = tsa[i].isoformat(); status = "in trade"
-                    elif (H_[i] >= T_) if long else (L_[i] <= T_):
-                        status = "missed (target hit before entry)"; break
+                        stop_side_open = (not gapped) and ((O_[i] < E) if long else (O_[i] > E))
+                        beyond = (C_[i] <= S) if long else (C_[i] >= S)
+                        if hit_s(i) and (not stop_side_open or beyond):
+                            status, r_now = "stopped", -1.0; break
+                    elif hit_t(i):
+                        status = "missed (target hit before entry)"
+                        # the order is still live: a later return to the entry fills it (as on the page)
+                        continue
                     else:
                         continue
-                if (L_[i] <= S) if long else (H_[i] >= S):
+                    continue
+                if hit_s(i):
                     status, r_now = "stopped", -1.0; break
-                if i > 0 and ((H_[i] >= T_) if long else (L_[i] <= T_)):
+                if hit_t(i):
                     status, r_now = "target hit", abs(T_ - E) / risk; break
             if status == "in trade" and risk > 0:
                 r_now = ((C_[-1] - E) if long else (E - C_[-1])) / risk
         return {"slot": prev.get("slot"), "bias": bias, "price_then": px0, "price_now": px1,
                 "move_pct": round(move, 3), "on_track": bool(on_track), "trade_status": status,
-                "trade_r": None if r_now is None else round(float(r_now), 2), "fill_time": fill_time}
+                "trade_r": None if r_now is None else round(float(r_now), 2), "fill_time": fill_time,
+                "trade_action": tr.get("action") if tr.get("action") in ("LONG", "SHORT") else None,
+                "trade_entry": tr.get("entry") if tr.get("action") in ("LONG", "SHORT") else None}
     except Exception as e:
         print(f"   ⚠️  could not evaluate the earlier forecast: {e}")
         return None
@@ -3930,7 +3956,9 @@ def run_single_index(csv_path: str, index_name: str, dxy_df=None):
                   ((hourly_df, 60), (m15_df, 15)) if b is not None and len(b)]
         newest = max(newest).tz_convert("UTC").tz_localize(None) if newest else None
         if newest is None or SLOT_NOW - newest > pd.Timedelta(hours=UPDATE_FRESH_HOURS):
-            slot_state.update(omit=True, reason=f"price data is not fresh (newest bar ends {newest})")
+            # not skipped: the market has not traded yet today (e.g. US indices at London open), so the
+            # forecast stays the daily one, but it is still published for this slot with fresh trade levels
+            slot_state.update(reason=f"no new price action yet today (newest bar ends {newest})")
             return probs
         if upd_model.get("model") is None:
             slot_state["reason"] = upd_model.get("reason", "no update model")
@@ -4533,6 +4561,7 @@ for csv_path, index_name in INDEX_CONFIGS:
                 "refined":    bool(si.get('refined')),
                 "base_probabilities": ({k: float(v) for k, v in (si.get('base_probs') or {}).items()}
                                         if RUN_SLOT != "dawn" else None),
+                "slot_note":  si.get('reason') or None,
                 "previous":   si.get('previous'),
                 "previous_slot": si.get('prev_slot'),
                 "bias":       res['predicted_state'],
