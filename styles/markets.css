@@ -697,6 +697,7 @@
 }
 
 
+/* ---------- Which forecast of the day is showing (top of the prediction card) ---------- */
 .session { display: flex; flex-direction: column; gap: 6px; margin-bottom: -6px; min-width: 0; }
 .session[hidden] { display: none; }
 
