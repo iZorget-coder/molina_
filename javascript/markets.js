@@ -160,12 +160,16 @@ function paintPrediction(symbol, m, live) {
   );
 
   const conviction = m?.trade?.conviction;
+  const updated = has && m.slot && m.slot.key !== 'dawn'
+    ? ` · ${m.slot.label}${m.slot.refined ? '' : ' (levels refreshed)'}`
+    : '';
   setText(
     'pred-sub',
     has
-      ? `Forecast for ${formatLong(m.forecastDay ?? live.forecastDay)} · daily model${conviction ? ` · ${conviction} conviction` : ''}`
+      ? `Forecast for ${formatLong(m.forecastDay ?? live.forecastDay)} · daily model${updated}${conviction ? ` · ${conviction} conviction` : ''}`
       : 'Waiting for the next daily run'
   );
+  paintForecastTimeline(m, has);
 
   const tag = $('pred-tag');
   if (tag) {
@@ -212,6 +216,42 @@ function paintPrediction(symbol, m, live) {
       probs.innerHTML = '';
     }
   }
+}
+
+/* ---------- The day's forecasts (only more than one when "update forecasts through the day" is on) ---------- */
+const TL_ICON = { UP: '▲', DOWN: '▼', CONSOLIDATION: '◆' };
+
+function paintForecastTimeline(m, has) {
+  const sub = $('pred-sub');
+  if (!sub) return;
+  let el = $('pred-timeline');
+  const steps = has ? (m?.timeline ?? []) : [];
+  if (steps.length < 2) {                       // updates off, or none yet: nothing extra on the page
+    if (el) el.hidden = true;
+    return;
+  }
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'pred-timeline';
+    el.style.cssText = 'margin-top:8px;font-size:12px;line-height:1.6;color:var(--muted,#8b95ad)';
+    sub.insertAdjacentElement('afterend', el);
+  }
+  el.hidden = false;
+  const clock = (d) => (d instanceof Date ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
+  const chips = steps.map((t, i) => {
+    const last = i === steps.length - 1;
+    const text = `${t.short}${clock(t.at) && t.slot !== 'dawn' ? ` ${clock(t.at)}` : ''} ${TL_ICON[t.bias] ?? ''} ${t.bias ?? '—'}${t.confidence !== null ? ` ${t.confidence}%` : ''}`;
+    return `<span style="${last ? 'color:var(--text,#e8ecf6);font-weight:600' : ''}">${text}</span>`;
+  }).join(' → ');
+  const p = m.slot?.previous;
+  let note = '';
+  if (p) {
+    const mv = typeof p.movePct === 'number' ? `${p.movePct > 0 ? '+' : ''}${p.movePct.toFixed(2)}%` : null;
+    const r = typeof p.tradeR === 'number' ? ` (${p.tradeR > 0 ? '+' : ''}${p.tradeR.toFixed(2)}R)` : '';
+    note = `<div>Since the last forecast: price ${mv ?? '—'}, ${p.onTrack === null ? '' : p.onTrack ? 'on track' : 'against it'}` +
+           `${p.tradeStatus && p.tradeStatus !== 'no trade' ? ` · trade ${p.tradeStatus}${r}` : ''}</div>`;
+  }
+  el.innerHTML = `<div>${chips}</div>${note}`;
 }
 
 /* ---------- Risk / reward calculator (modal) ---------- */

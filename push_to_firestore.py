@@ -12,9 +12,17 @@ firebase_admin.initialize_app(cred)
 
 db = firestore.client()
 
+# Which run produced the file: "dawn" (the 03:17 SAST daily forecast, predictions.json) or an intraday
+# update ("london" / "newyork" / "evening", predictions_<slot>.json).
+SLOT = os.environ.get("RUN_SLOT", "dawn").strip().lower()
+if SLOT not in ("dawn", "london", "newyork", "evening"):
+    raise SystemExit(f"[error] unknown RUN_SLOT '{SLOT}'")
+PRED_FILE = "predictions.json" if SLOT == "dawn" else f"predictions_{SLOT}.json"
+
 # Load the predictions produced by market data.py
-with open("predictions.json", "r") as f:
+with open(PRED_FILE, "r") as f:
     predictions = json.load(f)
+print(f"[info] slot '{SLOT}' - read {PRED_FILE} ({len(predictions)} markets)")
 
 DAILY_FILES = {
     "SPX":    "SP500_1d_data.csv",
@@ -125,13 +133,17 @@ def _check_order(symbol, name, candles, key):
     print(f"[ok] {symbol} {name}: {len(candles)} candles, {candles[0][key]} -> {candles[-1][key]}")
 
 
-for symbol in predictions:
-    predictions[symbol]["candles"] = daily_candles(symbol, 100)
-    predictions[symbol]["candlesH1"] = hourly_candles(symbol, 50)
-    _check_order(symbol, "daily",  predictions[symbol]["candles"],   "date")
-    _check_order(symbol, "hourly", predictions[symbol]["candlesH1"], "time")
+if SLOT == "dawn":
+    for symbol in predictions:
+        predictions[symbol]["candles"] = daily_candles(symbol, 100)
+        predictions[symbol]["candlesH1"] = hourly_candles(symbol, 50)
+        _check_order(symbol, "daily",  predictions[symbol]["candles"],   "date")
+        _check_order(symbol, "hourly", predictions[symbol]["candlesH1"], "time")
 
 if not predictions:
+    if SLOT != "dawn":
+        print(f"[info] the {SLOT} update has no fresh markets (weekend / stale data) - nothing to push")
+        raise SystemExit(0)
     raise SystemExit("[error] predictions.json is empty - the model produced no markets, nothing to push")
 
 # Bitcoin trades on weekends, so its latest daily date can be later than the other markets'.
@@ -140,11 +152,21 @@ _weekday_dates = [p["date"] for k, p in predictions.items() if k != "BTCUSD" and
 data_date = max(_weekday_dates) if _weekday_dates else next(iter(predictions.values()))["date"]
 
 doc_ref = db.collection("daily_predictions").document(data_date)
-doc_ref.set({
-    "predictions": predictions,
-    "generated_at": firestore.SERVER_TIMESTAMP,
-})
+if SLOT == "dawn":
+    # merge=True: re-running the daily forecast must never wipe the intraday updates already stored on this day
+    doc_ref.set({
+        "predictions": predictions,
+        "generated_at": firestore.SERVER_TIMESTAMP,
+    }, merge=True)
+else:
+    # an intraday update lives next to the daily forecast: daily_predictions/<day>.updates.<slot>
+    # (the daily "predictions" map and its generated_at are left exactly as the 03:17 run wrote them)
+    if not doc_ref.get().exists:
+        raise SystemExit(f"[error] daily_predictions/{data_date} does not exist yet - the daily run has to come first")
+    doc_ref.set({
+        "updates": {SLOT: {"predictions": predictions, "generated_at": firestore.SERVER_TIMESTAMP}},
+    }, merge=True)
 
-print(f"Wrote daily_predictions/{data_date}")
+print(f"Wrote daily_predictions/{data_date}" + ("" if SLOT == "dawn" else f" (updates.{SLOT})"))
 print(f"Daily candles: {[len(v.get('candles', [])) for v in predictions.values()]}")
 print(f"Hourly candles: {[len(v.get('candlesH1', [])) for v in predictions.values()]}")

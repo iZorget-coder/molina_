@@ -1,0 +1,89 @@
+name: Intraday Forecast Update
+
+# Re-reads the day after the 03:17 SAST forecast: London open, New York open and 20:00 SAST.
+# Triggered from cron-job.org (workflow_dispatch) with the input  slot = london | newyork | evening
+on:
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "Which update to run"
+        required: true
+        type: choice
+        options:
+          - london
+          - newyork
+          - evening
+
+# One update at a time (a slow London run must not collide with the New York one). Runs queue, never cancel.
+concurrency:
+  group: intraday-forecast-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:
+      RUN_SLOT: ${{ inputs.slot }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          # TradingView feed: optional (scripts fall back to Yahoo / the 15-minute data if it can't be installed)
+          unset PIP_INDEX_URL PIP_EXTRA_INDEX_URL PIP_FIND_LINKS PIP_NO_INDEX
+          PYPI="--isolated --index-url https://pypi.org/simple"
+          pip install $PYPI --upgrade "tvkit==0.18.0" \
+            || pip install $PYPI --upgrade tvkit \
+            || echo "::warning::tvkit could not be installed on $(python -V) - using Yahoo / 15m fallback"
+
+      - name: Refresh intraday data
+        run: |
+          python "Intraday extract.py"
+          python update_daily_csvs.py
+
+      - name: Run the model (${{ inputs.slot }} update)
+        run: python "market data.py"
+
+      - name: Show what this update produced
+        run: cat "predictions_${RUN_SLOT}.json"
+
+      - name: Push the update to Firestore
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: python push_to_firestore.py
+
+      - name: Commit updated CSVs, update file and journals
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add *.csv "predictions_${RUN_SLOT}.json"
+          # the intraday trade journals: the model learns from them, so they have to survive between runs
+          if [ -d journal ]; then git add -f journal/*.csv 2>/dev/null || true; fi
+          if git diff --staged --quiet; then
+            echo "Nothing to commit"
+            exit 0
+          fi
+          git commit -m "Intraday update (${RUN_SLOT}) $(date -u +%Y-%m-%dT%H:%MZ)"
+          # main may have moved while this ran (daily run, another update): rebase on top and push, retry if needed.
+          for attempt in 1 2 3 4 5; do
+            if git pull --rebase --autostash -X theirs origin main && git push origin HEAD:main; then
+              echo "Pushed on attempt $attempt"
+              exit 0
+            fi
+            echo "Push attempt $attempt failed, retrying..."
+            git rebase --abort 2>/dev/null || true
+            sleep $((attempt * 5))
+          done
+          echo "Could not push after 5 attempts"
+          exit 1

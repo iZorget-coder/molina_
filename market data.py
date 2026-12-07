@@ -3031,6 +3031,280 @@ def _walkforward_report(journal: pd.DataFrame, index_name: str):
               np.concatenate(d['stop']), np.concatenate(d['right']))
 
 
+def _extend_hourly_with_m15(h: pd.DataFrame, m15: pd.DataFrame, name: str = "") -> pd.DataFrame:
+    """If the hourly CSV is stale (the TradingView extract didn't run) but the 15-minute CSV is current, build the missing
+    hourly bars from the 15m bars in memory (the CSV is not touched). The 15m price level is matched to the hourly one
+    over their overlap, so a different price source can't leave a jump."""
+    try:
+        if h is None or m15 is None or len(h) == 0 or len(m15) == 0:
+            return h
+        last_h = h["timestamp"].iloc[-1]
+        last_m = m15["timestamp"].iloc[-1]
+        if last_m - last_h <= pd.Timedelta(minutes=90):
+            return h
+        m = m15.set_index("timestamp")[["open", "high", "low", "close"]].copy()
+        g = m.resample("1h", label="left", closed="left")
+        r = pd.DataFrame({"open": g["open"].first(), "high": g["high"].max(), "low": g["low"].min(),
+                          "close": g["close"].last(), "n": g["close"].count()}).dropna()
+        r = r[(r["n"] >= 3) & (r.index + pd.Timedelta(hours=1) <= last_m + pd.Timedelta(minutes=15))]
+        ov = r[(r.index <= last_h)].join(h.set_index("timestamp")["close"].rename("h_close"), how="inner").tail(300)
+        if len(ov) >= 20:
+            ratio = (ov["h_close"] / ov["close"]).replace([np.inf, -np.inf], np.nan).dropna()
+            k = float(ratio.median())
+            if not (np.isfinite(k) and k > 0 and (ratio.quantile(0.9) - ratio.quantile(0.1)) / k < 0.01):
+                print(f"   ⚠️  [{name}] hourly CSV is stale but the 15m prices don't line up with it - not extended")
+                return h
+        else:
+            k = 1.0
+            if len(h) and abs(float(r['close'].iloc[0]) / float(h['close'].iloc[-1]) - 1.0) > 0.02:
+                print(f"   ⚠️  [{name}] hourly CSV is stale and has no overlap with the 15m data - not extended")
+                return h
+        new = r[r.index > last_h].copy()
+        if new.empty:
+            return h
+        for c in ("open", "high", "low", "close"):
+            new[c] = new[c] * k
+        out = pd.DataFrame({"timestamp": new.index, "open": new["open"].to_numpy(), "high": new["high"].to_numpy(),
+                            "low": new["low"].to_numpy(), "close": new["close"].to_numpy(), "volume": 0.0})
+        out["hour_utc"] = out["timestamp"].dt.hour
+        out["date_utc"] = out["timestamp"].dt.date
+        ext = pd.concat([h, out], ignore_index=True).sort_values("timestamp").reset_index(drop=True)
+        print(f"   ℹ️  [{name}] hourly CSV ended {last_h:%Y-%m-%d %H:%M}; added {len(out)} hourly bars built from the 15m data "
+              f"(price match x{k:.4f})")
+        return ext
+    except Exception as e:
+        print(f"   ⚠️  [{name}] could not extend the hourly data from 15m: {e}")
+        return h
+
+
+# ============================================
+# SEVERAL FORECASTS PER DAY  (RUN_SLOT)
+# ============================================
+# RUN_SLOT = "dawn" (default): the normal daily run (03:17 SAST). "london" / "newyork" / "evening": a re-read of the
+# SAME day with what price has done since. The base daily model is not changed. A small second-stage model, trained on
+# the hourly history, takes the daily model's probabilities plus the intraday price context at that hour (how far price
+# has travelled from the prior close in daily-range units, where it sits in today's range, where it is versus
+# yesterday's high / low) and predicts the day's final direction. It is only used if, on later held-out days, the price
+# context genuinely improves on the daily probabilities alone (UPDATE_MIN_GAIN, log-loss). Otherwise the slot only
+# refreshes the trade levels and says so.
+RUN_SLOT = os.environ.get("RUN_SLOT", "dawn").strip().lower()
+SLOT_ORDER = ["dawn", "london", "newyork", "evening"]
+if RUN_SLOT not in SLOT_ORDER:
+    print(f"⚠️  Unknown RUN_SLOT '{RUN_SLOT}' - using 'dawn'")
+    RUN_SLOT = "dawn"
+SLOT_LABEL = {"dawn": "Daily forecast", "london": "London open", "newyork": "New York open",
+              "evening": "Evening update"}
+SLOT_NOW = pd.Timestamp(os.environ.get("SLOT_NOW_UTC") or pd.Timestamp.utcnow())
+SLOT_NOW = (SLOT_NOW.tz_convert("UTC").tz_localize(None) if SLOT_NOW.tzinfo is not None else SLOT_NOW)
+RUN_UTC_ISO = SLOT_NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
+UPDATE_CUTOFF_HOURS = (7, 8, 13, 14, 15, 18)     # UTC hours the update model is trained at (covers summer / winter opens)
+UPDATE_MIN_ROWS = 400
+UPDATE_MIN_GAIN = 0.003                          # log-loss the price context must add over the daily probs alone
+UPDATE_FRESH_HOURS = 3                           # newest bar may be at most this old, else the market is skipped
+UPDATE_FEATURES = ["p_up", "p_down", "p_cons", "hour", "ret_ref", "ret_open", "rng", "pos", "aligned",
+                   "pdh_dist", "pdl_dist"]
+UPDATE_BASE_FEATURES = ["p_up", "p_down", "p_cons"]
+
+
+def _slot_file(slot: str) -> str:
+    return "predictions.json" if slot == "dawn" else f"predictions_{slot}.json"
+
+
+_SLOT_CACHE = {}
+
+
+def _load_prev_slot(market_key: str, latest_date: str):
+    """Most recent EARLIER slot's prediction for this market and forecast day (None if there is none)."""
+    for s_ in reversed(SLOT_ORDER[:SLOT_ORDER.index(RUN_SLOT)]):
+        path = _slot_file(s_)
+        if path not in _SLOT_CACHE:
+            try:
+                with open(path) as f:
+                    _SLOT_CACHE[path] = json.load(f)
+            except Exception:
+                _SLOT_CACHE[path] = {}
+        e = _SLOT_CACHE[path].get(market_key)
+        if e and str(e.get("date")) == str(latest_date) and e.get("run_utc"):
+            return s_, e
+    return None, None
+
+
+def _upd_prepare(h: pd.DataFrame) -> dict:
+    """Per-day arrays from an hourly frame (UTC timestamps, ascending)."""
+    ts = h["timestamp"].dt.tz_convert("UTC").dt.tz_localize(None)
+    d = ts.dt.normalize().to_numpy().astype("datetime64[D]")
+    hr = ts.dt.hour.to_numpy(int)
+    o = h["open"].to_numpy(float); hi = h["high"].to_numpy(float)
+    lo = h["low"].to_numpy(float); c = h["close"].to_numpy(float)
+    ud, first = np.unique(d, return_index=True)
+    last = np.r_[first[1:], len(d)]
+    dh = np.array([hi[a:b].max() for a, b in zip(first, last)])
+    dl = np.array([lo[a:b].min() for a, b in zip(first, last)])
+    rng = dh - dl
+    atr = np.full(len(ud), np.nan)
+    for k in range(5, len(ud)):
+        atr[k] = rng[max(0, k - 14):k].mean()
+    return {"d": d, "hr": hr, "o": o, "hi": hi, "lo": lo, "c": c, "ud": ud, "first": first, "last": last,
+            "dh": dh, "dl": dl, "atr": atr}
+
+
+def _upd_features(T: dict, k: int, hc: int, p3):
+    """Feature vector for day index k as seen at UTC hour hc (bars that have closed by then), or None."""
+    a, b = int(T["first"][k]), int(T["last"][k])
+    m = T["hr"][a:b] < hc
+    if not m.any() or a == 0 or k == 0:
+        return None
+    seg_h, seg_l = T["hi"][a:b][m], T["lo"][a:b][m]
+    last_hour = int(T["hr"][a:b][m][-1])
+    if last_hour < hc - UPDATE_FRESH_HOURS:
+        return None
+    if (T["ud"][k] - T["d"][a - 1]).astype(int) > 4:
+        return None
+    atr = T["atr"][k]
+    if not (np.isfinite(atr) and atr > 0):
+        return None
+    px = float(T["c"][a:b][m][-1]); op = float(T["o"][a]); ref = float(T["c"][a - 1])
+    hi_, lo_ = float(seg_h.max()), float(seg_l.min())
+    pdh, pdl = float(T["dh"][k - 1]), float(T["dl"][k - 1])
+    sgn = 1.0 if p3[2] >= p3[0] else -1.0
+    ret_ref = (px - ref) / atr
+    f = {"p_up": float(p3[2]), "p_down": float(p3[0]), "p_cons": float(p3[1]), "hour": float(hc),
+         "ret_ref": ret_ref, "ret_open": (px - op) / atr, "rng": (hi_ - lo_) / atr,
+         "pos": (px - lo_) / (hi_ - lo_) if hi_ > lo_ else 0.5, "aligned": sgn * ret_ref,
+         "pdh_dist": float(np.clip((pdh - px) / atr, -5, 5)), "pdl_dist": float(np.clip((px - pdl) / atr, -5, 5))}
+    f["ret_ref"] = float(np.clip(f["ret_ref"], -6, 6)); f["ret_open"] = float(np.clip(f["ret_open"], -6, 6))
+    f["aligned"] = float(np.clip(f["aligned"], -6, 6)); f["rng"] = float(np.clip(f["rng"], 0, 8))
+    return np.array([f[c] for c in UPDATE_FEATURES], dtype=float)
+
+
+def _proba3(clf, X) -> np.ndarray:
+    P = clf.predict_proba(X)
+    out = np.zeros((len(X), 3))
+    for j, cls in enumerate(clf.classes_):
+        out[:, int(cls)] = P[:, j]
+    return out
+
+
+def _ll3(y, P) -> float:
+    P = np.clip(P, 1e-6, 1.0); P = P / P.sum(axis=1, keepdims=True)
+    return float(-np.mean(np.log(P[np.arange(len(y)), y])))
+
+
+def train_update_model(h: pd.DataFrame, df_model: pd.DataFrame, oof, index_name: str) -> dict:
+    """Second-stage model for the intraday slots (see the block comment above)."""
+    out = {"model": None, "reason": "not trained"}
+    try:
+        T = _upd_prepare(h)
+        nd = df_model["Next_Date"].to_numpy().astype("datetime64[D]")
+        ty = df_model["Target"].to_numpy(int)
+        tgt = {}
+        for i in range(len(df_model)):
+            if np.isnat(nd[i]) or np.isnan(oof[i]).any():
+                continue
+            tgt[nd[i]] = (ty[i], oof[i])
+        X, y, dts = [], [], []
+        for k, day in enumerate(T["ud"]):
+            if day not in tgt:
+                continue
+            yy, p3 = tgt[day]
+            for hc in UPDATE_CUTOFF_HOURS:
+                f = _upd_features(T, k, hc, p3)
+                if f is not None:
+                    X.append(f); y.append(int(yy)); dts.append(day)
+        n = len(y)
+        if n < UPDATE_MIN_ROWS:
+            out["reason"] = f"only {n} intraday training rows (need {UPDATE_MIN_ROWS})"
+            print(f"   ⚠️  [{index_name}] update model skipped - {out['reason']}")
+            return out
+        X = np.array(X); y = np.array(y); dts = np.array(dts)
+        days = np.unique(dts)
+        cut = days[int(len(days) * 0.7)]
+        tr, va = dts <= cut, dts > cut
+        if va.sum() < 150 or len(np.unique(y[tr])) < 3:
+            out["reason"] = "not enough rows per split"
+            print(f"   ⚠️  [{index_name}] update model skipped - {out['reason']}")
+            return out
+        ci = [UPDATE_FEATURES.index(c) for c in UPDATE_BASE_FEATURES]
+        mk = lambda: RandomForestClassifier(n_estimators=300, max_depth=6, min_samples_leaf=30, max_features=0.6,
+                                            random_state=42, n_jobs=-1)
+        full = mk().fit(X[tr], y[tr]); base = mk().fit(X[tr][:, ci], y[tr])
+        Pf, Pb = _proba3(full, X[va]), _proba3(base, X[va][:, ci])
+        llf, llb = _ll3(y[va], Pf), _ll3(y[va], Pb)
+        accf, accb = float((Pf.argmax(1) == y[va]).mean()), float((Pb.argmax(1) == y[va]).mean())
+        print(f"   🔁 Intraday update model [{index_name}]: {n} rows | held-out days: daily probs alone "
+              f"log-loss {llb:.4f} / acc {accb:.1%} | + price context {llf:.4f} / {accf:.1%}")
+        if llb - llf < UPDATE_MIN_GAIN:
+            out["reason"] = f"price context added only {llb - llf:+.4f} log-loss (needs {UPDATE_MIN_GAIN})"
+            print(f"      not used: {out['reason']}")
+            return out
+        out.update(model=mk().fit(X, y), reason="", gain=float(llb - llf), acc=accf, acc_base=accb)
+        print(f"      ACTIVE (+{llb - llf:.4f} log-loss, accuracy {accb:.1%} -> {accf:.1%} on held-out days)")
+    except Exception as e:
+        out["reason"] = f"update model failed: {e}"
+        print(f"   ⚠️  [{index_name}] {out['reason']}")
+    return out
+
+
+def refine_probs(upd: dict, h_live: pd.DataFrame, day, probs: dict, hc: int):
+    """New probabilities for today from the daily probs + price so far. None if today's bars are missing / stale."""
+    T = _upd_prepare(h_live)
+    k = int(np.searchsorted(T["ud"], day))
+    if k >= len(T["ud"]) or T["ud"][k] != day:
+        return None
+    p3 = [probs["DOWN"], probs["CONSOLIDATION"], probs["UP"]]
+    f = _upd_features(T, k, hc, p3)
+    if f is None:
+        return None
+    P = _proba3(upd["model"], f.reshape(1, -1))[0]
+    P = P / P.sum()
+    return {"DOWN": float(P[0]), "CONSOLIDATION": float(P[1]), "UP": float(P[2])}
+
+
+def prior_outcome(prev: dict, bars: pd.DataFrame, bar_min: int):
+    """How an earlier forecast (and its trade) has played out since it was made, from the finest bars we have."""
+    try:
+        run = pd.Timestamp(prev["run_utc"]).tz_convert("UTC") if pd.Timestamp(prev["run_utc"]).tzinfo \
+            else pd.Timestamp(prev["run_utc"]).tz_localize("UTC")
+        ts = bars["timestamp"].dt.tz_convert("UTC")
+        before = bars[ts + pd.Timedelta(minutes=bar_min) <= run]
+        after = bars[ts >= run]
+        if before.empty or after.empty:
+            return None
+        px0 = float(before["close"].iloc[-1]); px1 = float(after["close"].iloc[-1])
+        move = (px1 / px0 - 1) * 100
+        bias = prev.get("bias")
+        on_track = (move > 0) if bias == "UP" else (move < 0) if bias == "DOWN" else (abs(move) < 0.3)
+        tr = prev.get("trade") or {}
+        status, r_now, fill_time = "no trade", None, None
+        if tr.get("action") in ("LONG", "SHORT") and tr.get("entry") and tr.get("stop_loss") and tr.get("take_profit"):
+            long = tr["action"] == "LONG"
+            E, S, T_ = float(tr["entry"]), float(tr["stop_loss"]), float(tr["take_profit"])
+            risk = abs(E - S)
+            H_ = after["high"].to_numpy(float); L_ = after["low"].to_numpy(float); C_ = after["close"].to_numpy(float)
+            tsa = after["timestamp"].tolist()
+            filled = False; status = "waiting for entry"
+            for i in range(len(H_)):
+                if not filled:
+                    if (L_[i] <= E) if long else (H_[i] >= E):
+                        filled = True; fill_time = tsa[i].isoformat(); status = "in trade"
+                    elif (H_[i] >= T_) if long else (L_[i] <= T_):
+                        status = "missed (target hit before entry)"; break
+                    else:
+                        continue
+                if (L_[i] <= S) if long else (H_[i] >= S):
+                    status, r_now = "stopped", -1.0; break
+                if i > 0 and ((H_[i] >= T_) if long else (L_[i] <= T_)):
+                    status, r_now = "target hit", abs(T_ - E) / risk; break
+            if status == "in trade" and risk > 0:
+                r_now = ((C_[-1] - E) if long else (E - C_[-1])) / risk
+        return {"slot": prev.get("slot"), "bias": bias, "price_then": px0, "price_now": px1,
+                "move_pct": round(move, 3), "on_track": bool(on_track), "trade_status": status,
+                "trade_r": None if r_now is None else round(float(r_now), 2), "fill_time": fill_time}
+    except Exception as e:
+        print(f"   ⚠️  could not evaluate the earlier forecast: {e}")
+        return None
+
+
 # ============================================
 # MASTER PIPELINE
 # ============================================
@@ -3068,6 +3342,9 @@ def run_single_index(csv_path: str, index_name: str, dxy_df=None):
 
     m15_df = load_hourly_csv(M15_CONFIGS.get(index_name, "")) if M15_CONFIGS.get(index_name) else None
     HAS_M15 = M15_MODEL_ENABLED and m15_df is not None and len(m15_df) >= M15_MIN_BARS
+    if RUN_SLOT != "dawn" and HAS_HOURLY and m15_df is not None:
+        # a slot run exists to use the freshest price, so a stale hourly CSV is topped up (in memory only) from 15m
+        hourly_df = _extend_hourly_with_m15(hourly_df, m15_df, index_name)
 
     h1_P = None
     m15_P = None
@@ -3628,6 +3905,41 @@ def run_single_index(csv_path: str, index_name: str, dxy_df=None):
         train_df15 = build_training_set(m15_P, daily_base, oof, index_name, dP=d_P)
         m15_model = train_model(train_df15, index_name, M15_CFG)
 
+    slot_state = {"refined": False, "omit": False, "reason": "", "base_probs": None, "previous": None,
+                  "prev_slot": None}
+    upd_model = {"model": None, "reason": "dawn run"}
+    if RUN_SLOT != "dawn":
+        print(f"\n🕒 SLOT: {SLOT_LABEL[RUN_SLOT]} ({RUN_UTC_ISO})")
+        if HAS_HOURLY:
+            try:
+                upd_model = train_update_model(hourly_df, df_model, oof, index_name)
+            except NameError:
+                upd_model = {"model": None, "reason": "daily out-of-fold probabilities not available"}
+        else:
+            upd_model = {"model": None, "reason": "no hourly data"}
+
+    def _slot_refine(probs, next_date):
+        """Refined probabilities for this slot (or the unchanged ones, with slot_state saying why)."""
+        D = np.datetime64(pd.Timestamp(next_date).date())
+        if np.datetime64(SLOT_NOW.date()) != D:
+            slot_state.update(omit=True, reason=f"daily data is for {D}, today is {SLOT_NOW.date()}")
+            return probs
+        newest = [b["timestamp"].iloc[-1] + pd.Timedelta(minutes=m_) for b, m_ in
+                  ((hourly_df, 60), (m15_df, 15)) if b is not None and len(b)]
+        newest = max(newest).tz_convert("UTC").tz_localize(None) if newest else None
+        if newest is None or SLOT_NOW - newest > pd.Timedelta(hours=UPDATE_FRESH_HOURS):
+            slot_state.update(omit=True, reason=f"price data is not fresh (newest bar ends {newest})")
+            return probs
+        if upd_model.get("model") is None:
+            slot_state["reason"] = upd_model.get("reason", "no update model")
+            return probs
+        res = refine_probs(upd_model, hourly_df, D, probs, int(SLOT_NOW.hour))
+        if res is None:
+            slot_state["reason"] = "not enough fresh bars today for the price context"
+            return probs
+        slot_state["refined"] = True
+        return res
+
     journal_state = {'cals': None, 'meta': None}
 
     def _find_row_by_date(frame, LATEST_DATE):
@@ -3855,7 +4167,19 @@ def run_single_index(csv_path: str, index_name: str, dxy_df=None):
             for c, p in zip(model1.classes_, probability)
         }
 
-        predicted_state = CLASS_NAMES[prediction]
+        slot_state["base_probs"] = dict(probs)
+        if RUN_SLOT != "dawn":
+            probs = _slot_refine(probs, _next_trading_date(row['Date'].iloc[0]))
+            if slot_state["refined"]:
+                b_ = slot_state["base_probs"]
+                print(f"\n🔁 Refined for {SLOT_LABEL[RUN_SLOT]}: UP {b_['UP']:.1%} -> {probs['UP']:.1%} | "
+                      f"DOWN {b_['DOWN']:.1%} -> {probs['DOWN']:.1%} | CONS {b_['CONSOLIDATION']:.1%} -> "
+                      f"{probs['CONSOLIDATION']:.1%}")
+            else:
+                print(f"\n🔁 {SLOT_LABEL[RUN_SLOT]}: probabilities unchanged ({slot_state['reason']})"
+                      f"{' - market skipped' if slot_state['omit'] else ' - trade levels refreshed only'}")
+        predicted_state = max(probs, key=probs.get) if (RUN_SLOT != "dawn" and slot_state["refined"]) \
+            else CLASS_NAMES[prediction]
         confidence = probs[predicted_state]
         probs_display = sharpen_probs(probs)
         confidence_display = probs_display[predicted_state]
@@ -4034,7 +4358,7 @@ def run_single_index(csv_path: str, index_name: str, dxy_df=None):
     predicted_state, probs, row, trade, baseline, adapt_info, signals = predict_for_date(LATEST_DATE)
     probs_display = sharpen_probs(probs)          # shown / exported confidence (raw probs stay internal)
 
-    if USE_JOURNAL:
+    if USE_JOURNAL and RUN_SLOT == "dawn":      # slot runs never touch the daily journal (one row per day)
         rec = adapt_info['record']
         rec['adapt_applied'] = bool(adapt_info['params'] is not None and trade['action'] != 'NO TRADE')
         if rec['adapt_applied']:
@@ -4093,7 +4417,24 @@ def run_single_index(csv_path: str, index_name: str, dxy_df=None):
                                 if pd.Timestamp(v).tzinfo is None else pd.Timestamp(v).isoformat(),
                                 float(m15_df['close'].iloc[-1]), M15_CFG["zone_max_age"])
 
+    if RUN_SLOT != "dawn" and not slot_state["omit"]:
+        mk_ = MARKET_KEY_MAP.get(index_name, index_name)
+        ps, pe = _load_prev_slot(mk_, str(LATEST_DATE))
+        if pe is not None:
+            pe = {**pe, "slot": ps}
+            bars_o, bm_o = (m15_df, 15) if HAS_M15 else (hourly_df, 60)
+            slot_state["previous"] = prior_outcome(pe, bars_o, bm_o)
+            slot_state["prev_slot"] = ps
+            po = slot_state["previous"]
+            if po:
+                r_txt = "" if po["trade_r"] is None else " (%+.2fR)" % po["trade_r"]
+                print(f"\n🧭 Earlier forecast ({SLOT_LABEL[ps]}) so far: {pe.get('bias')} | price {po['move_pct']:+.2f}% since "
+                      f"({'on track' if po['on_track'] else 'against it'}) | trade: {po['trade_status']}{r_txt}")
+        else:
+            print(f"\n🧭 No earlier forecast found for {LATEST_DATE} - nothing to compare against")
+
     return {
+        'slot_info': slot_state,
         'index_name': index_name,
         'smc': smc,
         'accuracy': accuracy,
@@ -4178,7 +4519,18 @@ for csv_path, index_name in INDEX_CONFIGS:
 
             # : collect per-market prediction for predictions.json
             market_key = MARKET_KEY_MAP.get(index_name, index_name)
+            si = res.get('slot_info') or {}
+            if si.get('omit'):
+                print(f"\n⏭️  {index_name}: skipped for the {SLOT_LABEL[RUN_SLOT]} update ({si.get('reason')})")
+                continue
             predictions[market_key] = {
+                "slot":       RUN_SLOT,
+                "run_utc":    RUN_UTC_ISO,
+                "refined":    bool(si.get('refined')),
+                "base_probabilities": ({k: float(v) for k, v in (si.get('base_probs') or {}).items()}
+                                        if RUN_SLOT != "dawn" else None),
+                "previous":   si.get('previous'),
+                "previous_slot": si.get('prev_slot'),
                 "bias":       res['predicted_state'],
 
                 # Probability of the predicted direction
@@ -4242,9 +4594,10 @@ else:
     print("="*80)
 
 
-with open("predictions.json", "w") as f:
+_out_file = _slot_file(RUN_SLOT)       # the 03:17 run owns predictions.json; the other slots never overwrite it
+with open(_out_file, "w") as f:
     json.dump(predictions, f, indent=2)
-print(f"\n✅ Wrote predictions.json with {len(predictions)} markets")
+print(f"\n✅ Wrote {_out_file} ({SLOT_LABEL[RUN_SLOT]}) with {len(predictions)} markets")
 print(json.dumps(predictions, indent=2))
 
 print("\n⚠️  Research tool — not financial advice.")

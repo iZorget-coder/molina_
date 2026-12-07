@@ -21,6 +21,7 @@ import {
 } from './profile.js';
 
 import { renderSettingsAiUsage } from './ai-usage.js';
+import { getPredictionMode, loadPredictionMode, setPredictionMode } from './predictions.js';
 
 
 const SILENT_DELETE_ERRORS = new Set([
@@ -33,6 +34,39 @@ const SILENT_DELETE_ERRORS = new Set([
 export async function bindSettings() {
 
   renderSettingsAiUsage();
+
+  // --------------------------------------------------
+  // FORECAST UPDATES THROUGH THE DAY (1 forecast vs 4)
+  // --------------------------------------------------
+
+  const multiPred = document.querySelector('[data-multi-pred]');
+
+  if (multiPred) {
+
+    multiPred.checked = getPredictionMode();
+
+    loadPredictionMode()
+      .then(on => { multiPred.checked = on; })
+      .catch(() => {});
+
+    multiPred.addEventListener('change', async () => {
+
+      const wanted = multiPred.checked;
+      multiPred.disabled = true;
+
+      try {
+        await setPredictionMode(wanted);
+      } catch (err) {
+        console.error('Could not save the forecast setting:', err);
+        multiPred.checked = !wanted;
+        alert('Could not save your setting. Please try again.');
+      } finally {
+        multiPred.disabled = false;
+      }
+
+    });
+
+  }
 
 
 

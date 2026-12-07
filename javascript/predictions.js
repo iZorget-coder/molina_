@@ -1,4 +1,4 @@
-import { collection, query, orderBy, limit, getDocs, getDocFromServer, doc, onSnapshot } from 'firebase/firestore';
+import { collection, query, orderBy, limit, getDocs, getDocFromServer, getDoc, setDoc, doc, onSnapshot } from 'firebase/firestore';
 import { auth, onAuthStateChanged, db } from './firebase.js';
 
 /* ---------- The markets the app supports ----------
@@ -164,9 +164,69 @@ function normaliseSmc(smc) {
 }
 
 
-function normalise(docId, data, olderPredictions) {
-  const raw = data.predictions || {};
+/* The day's forecasts. `dawn` is the 03:17 SAST daily forecast (data.predictions). The model's three updates
+   (London open, New York open, 20:00 SAST) are stored next to it as data.updates.<slot>.predictions. */
+export const SLOTS = [
+  { key: 'dawn',    label: 'Daily forecast', short: '03:17' },
+  { key: 'london',  label: 'London open',    short: 'London' },
+  { key: 'newyork', label: 'New York open',  short: 'New York' },
+  { key: 'evening', label: 'Evening update', short: '20:00' },
+];
+const UPDATE_KEYS = SLOTS.map((s) => s.key).filter((k) => k !== 'dawn');
+const slotLabel = (k) => SLOTS.find((s) => s.key === k)?.label ?? k;
+const slotShort = (k) => SLOTS.find((s) => s.key === k)?.short ?? k;
+const toDate = (ts) => (ts?.toDate ? ts.toDate() : null);
+
+function normalisePrevious(v) {
+  if (!v || typeof v !== 'object') return null;
+  const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
+  return {
+    slot: typeof v.slot === 'string' ? v.slot : null,
+    bias: typeof v.bias === 'string' ? v.bias : null,
+    movePct: num(v.move_pct),
+    onTrack: typeof v.on_track === 'boolean' ? v.on_track : null,
+    tradeStatus: typeof v.trade_status === 'string' ? v.trade_status : null,
+    tradeR: num(v.trade_r),
+  };
+}
+
+function normalise(docId, data, olderPredictions, multi = false) {
+  const base = data.predictions || {};
+  const updates = data.updates && typeof data.updates === 'object' ? data.updates : {};
+  const raw = {};            // what each market shows: the daily forecast, or its newest update when `multi` is on
+  const slotOf = {};
   const bySymbol = {};
+
+  for (const m of MARKETS) {
+    let p = base[m.symbol];
+    const timeline = [];
+    if (p) {
+      timeline.push({
+        slot: 'dawn', label: slotLabel('dawn'), short: slotShort('dawn'), bias: p.bias ?? null,
+        confidence: typeof p.confidence === 'number' ? Math.round(p.confidence * 100) : null,
+        at: toDate(data.generated_at), refined: false,
+      });
+    }
+    let slot = { key: 'dawn', label: slotLabel('dawn'), at: toDate(data.generated_at), refined: false, previous: null };
+    if (multi && p) {
+      for (const k of UPDATE_KEYS) {
+        const u = updates[k]?.predictions?.[m.symbol];
+        if (!u || typeof u !== 'object') continue;
+        const at = toDate(updates[k].generated_at);
+        timeline.push({
+          slot: k, label: slotLabel(k), short: slotShort(k), bias: u.bias ?? null,
+          confidence: typeof u.confidence === 'number' ? Math.round(u.confidence * 100) : null,
+          at, refined: Boolean(u.refined),
+        });
+        // newest update wins; the daily candles, close and date stay the daily run's
+        p = { ...p, bias: u.bias, confidence: u.confidence, probabilities: u.probabilities, trade: u.trade,
+              smc: u.smc ?? p.smc };
+        slot = { key: k, label: slotLabel(k), at, refined: Boolean(u.refined), previous: normalisePrevious(u.previous) };
+      }
+    }
+    raw[m.symbol] = p;
+    slotOf[m.symbol] = { slot, timeline };
+  }
 
   for (const m of MARKETS) {
     const p = raw[m.symbol];
@@ -215,6 +275,8 @@ function normalise(docId, data, olderPredictions) {
   trade: normaliseTrade(p?.trade),
   signals: Array.isArray(p?.signals) ? p.signals : [],
   smc: normaliseSmc(p?.smc),
+  slot: slotOf[m.symbol].slot,            // which forecast of the day is showing ('dawn' | 'london' | 'newyork' | 'evening')
+  timeline: slotOf[m.symbol].timeline,    // every forecast of the day so far (only the daily one when updates are off)
   candles: Array.isArray(p?.candles) ? p.candles : [],
   candlesH1: Array.isArray(p?.candlesH1) ? p.candlesH1 : [],
   change,
@@ -260,34 +322,85 @@ const authReady = new Promise((resolve) => {
 });
 
 const CACHE_MS = 10 * 60 * 1000;
-let cached = null;
+let cachedRaw = null;
 let cachedAt = 0;
 let inflight = null;
 
+/* ---------- Forecast mode: one forecast a day, or the 03:17 forecast + three updates ----------
+   The model produces every update regardless; this only decides what the user sees. Stored per user in
+   users/<uid>.predictionUpdates and mirrored in localStorage so pages know instantly (and offline). */
+const MODE_KEY = 'molina:predictionUpdates';
+const MODE_DEFAULT = false;       // new users start on the single daily forecast
+
+export function getPredictionMode() {
+  try {
+    const v = localStorage.getItem(MODE_KEY);
+    return v === null ? MODE_DEFAULT : v === '1';
+  } catch { return MODE_DEFAULT; }
+}
+
+function storeMode(on) {
+  try { localStorage.setItem(MODE_KEY, on ? '1' : '0'); } catch { /* storage unavailable */ }
+}
+
+/** The saved setting from Firestore (also refreshes the local copy). Falls back to the local copy. */
+export async function loadPredictionMode() {
+  const user = await authReady;
+  if (!user) return getPredictionMode();
+  try {
+    const snap = await getDoc(doc(db, 'users', user.uid));
+    const v = snap.exists() ? snap.data()?.predictionUpdates : undefined;
+    if (typeof v === 'boolean') { storeMode(v); return v; }
+  } catch (err) {
+    console.debug('Could not read the forecast setting', err);
+  }
+  return getPredictionMode();
+}
+
+/** Save the setting. Throws (and restores the old value) if it could not be saved. */
+export async function setPredictionMode(on) {
+  const before = getPredictionMode();
+  storeMode(on);
+  const user = auth.currentUser;
+  if (!user) return;
+  try {
+    await setDoc(doc(db, 'users', user.uid), { predictionUpdates: Boolean(on) }, { merge: true });
+  } catch (err) {
+    storeMode(before);
+    throw err;
+  }
+}
+
+let modeLoaded = null;
+const loadModeOnce = () => (modeLoaded ??= loadPredictionMode().catch(() => getPredictionMode()));
+
+const shape = (r) => (r ? normalise(r.id, r.data, r.older, getPredictionMode()) : null);
+
 export function fetchLatestPredictions({ force = false } = {}) {
-  if (cached && !force && Date.now() - cachedAt < CACHE_MS) return Promise.resolve(cached);
-  if (inflight) return inflight;
+  if (cachedRaw && !force && Date.now() - cachedAt < CACHE_MS) return Promise.resolve(shape(cachedRaw));
 
-  inflight = (async () => {
-    await authReady;
+  if (!inflight) {
+    inflight = (async () => {
+      await authReady;
+      await loadModeOnce();
 
-    const q = query(collection(db, 'daily_predictions'), orderBy('generated_at', 'desc'), limit(5));
-    const snap = await getDocs(q);
-    if (snap.empty) return null;
+      const q = query(collection(db, 'daily_predictions'), orderBy('generated_at', 'desc'), limit(5));
+      const snap = await getDocs(q);
+      if (snap.empty) return null;
 
-    const [latest, ...older] = snap.docs;
-    cached = normalise(
-      latest.id,
-      latest.data(),
-      older.map((d) => d.data().predictions || {})
-    );
-    cachedAt = Date.now();
-    return cached;
-  })().finally(() => {
-    inflight = null;
-  });
-
-  return inflight;
+      const [latest, ...older] = snap.docs;
+      cachedRaw = {
+        id: latest.id,
+        data: latest.data(),
+        older: older.map((d) => d.data().predictions || {}),
+      };
+      cachedAt = Date.now();
+      return cachedRaw;
+    })().finally(() => {
+      inflight = null;
+    });
+  }
+  return inflight.then(shape);
 }
 
 /* ---------- Live hourly candles ---------- */

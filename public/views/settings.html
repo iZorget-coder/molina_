@@ -6,7 +6,7 @@
     <p>Manage your account, forecasts and notifications.</p>
   </div>
 
-  
+
   <!-- Account -->
 <section class="settings-card" aria-labelledby="set-account">
   <h2 id="set-account">Account</h2>
@@ -62,6 +62,21 @@
     </div>
   </section>
 
+  <!-- Forecast updates -->
+  <section class="settings-card" aria-labelledby="set-updates">
+    <h2 id="set-updates">Forecast Updates</h2>
+    <div class="settings-toggle settings-toggle--first">
+      <div class="settings-toggle__text">
+        <strong>Update forecasts through the day</strong>
+        <p>Off: one forecast a day (03:17 SAST). On: the model re-reads each market at the London open, the New York open and 20:00 SAST, using how price has played out since the first forecast.</p>
+      </div>
+      <label class="settings-switch">
+        <input type="checkbox" data-multi-pred aria-label="Update forecasts through the day">
+        <span class="settings-switch__track"></span>
+      </label>
+    </div>
+  </section>
+
   <!-- AI chat usage -->
 <section class="settings-card" aria-labelledby="set-usage">
   <div class="settings-card__head">
@@ -86,19 +101,19 @@
 </section>
 
   <!-- Notification preferences -->
- 
+
 
   <!-- Theme -->
   <section class="settings-card" aria-labelledby="set-theme">
     <h2 id="set-theme">Theme</h2>
     <div class="theme-grid" role="radiogroup" aria-labelledby="set-theme">
-      
+
       <label class="theme-opt">
         <input type="radio" name="theme" value="dark" checked>
         <span class="theme-opt__dot"></span>
         <span>Dark</span>
       </label>
-      
+
     </div>
   </section>
 
