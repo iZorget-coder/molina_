@@ -169,6 +169,8 @@ function normaliseSmc(smc) {
 export const SLOTS = [
   { key: 'dawn',    label: 'Daily forecast', short: '03:17' },
   { key: 'london',  label: 'London open',    short: 'London' },
+  { key: 'fxny',    label: 'FX New York open', short: 'FX NY' },
+  { key: 'gold',    label: 'Gold open',      short: 'Gold' },
   { key: 'newyork', label: 'New York open',  short: 'New York' },
   { key: 'evening', label: 'Evening update', short: '20:00' },
 ];

@@ -15,7 +15,7 @@ db = firestore.client()
 # Which run produced the file: "dawn" (the 03:17 SAST daily forecast, predictions.json) or an intraday
 # update ("london" / "newyork" / "evening", predictions_<slot>.json).
 SLOT = os.environ.get("RUN_SLOT", "dawn").strip().lower()
-if SLOT not in ("dawn", "london", "newyork", "evening"):
+if SLOT not in ("dawn", "london", "fxny", "gold", "newyork", "evening"):
     raise SystemExit(f"[error] unknown RUN_SLOT '{SLOT}'")
 PRED_FILE = "predictions.json" if SLOT == "dawn" else f"predictions_{SLOT}.json"
 

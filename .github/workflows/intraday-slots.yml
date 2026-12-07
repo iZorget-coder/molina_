@@ -11,6 +11,8 @@ on:
         type: choice
         options:
           - london
+          - fxny
+          - gold
           - newyork
           - evening
 

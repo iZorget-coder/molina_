@@ -3088,16 +3088,18 @@ def _extend_hourly_with_m15(h: pd.DataFrame, m15: pd.DataFrame, name: str = "") 
 # context genuinely improves on the daily probabilities alone (UPDATE_MIN_GAIN, log-loss). Otherwise the slot only
 # refreshes the trade levels and says so.
 RUN_SLOT = os.environ.get("RUN_SLOT", "dawn").strip().lower()
-SLOT_ORDER = ["dawn", "london", "newyork", "evening"]
+SLOT_ORDER = ["dawn", "london", "fxny", "gold", "newyork", "evening"]
 if RUN_SLOT not in SLOT_ORDER:
     print(f"⚠️  Unknown RUN_SLOT '{RUN_SLOT}' - using 'dawn'")
     RUN_SLOT = "dawn"
-SLOT_LABEL = {"dawn": "Daily forecast", "london": "London open", "newyork": "New York open",
-              "evening": "Evening update"}
+SLOT_LABEL = {"dawn": "Daily forecast", "london": "London open", "fxny": "FX New York open",
+              "gold": "Gold open", "newyork": "New York open", "evening": "Evening update"}
+# slots that only concern some markets (everything else runs for every market)
+SLOT_MARKETS = {"fxny": {"EUR/USD", "USD/CAD", "USD/CHF"}, "gold": {"GOLD (XAUUSD)"}}
 SLOT_NOW = pd.Timestamp(os.environ.get("SLOT_NOW_UTC") or pd.Timestamp.utcnow())
 SLOT_NOW = (SLOT_NOW.tz_convert("UTC").tz_localize(None) if SLOT_NOW.tzinfo is not None else SLOT_NOW)
 RUN_UTC_ISO = SLOT_NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
-UPDATE_CUTOFF_HOURS = (7, 8, 13, 14, 15, 18)     # UTC hours the update model is trained at (covers summer / winter opens)
+UPDATE_CUTOFF_HOURS = (7, 8, 12, 13, 14, 15, 18)     # UTC hours the update model is trained at (covers summer / winter opens)
 UPDATE_MIN_ROWS = 400
 UPDATE_MIN_GAIN = 0.003                          # log-loss the price context must add over the daily probs alone
 UPDATE_FRESH_HOURS = 3                           # newest bar may be at most this old, else the market is skipped
@@ -4512,6 +4514,8 @@ results_list = []   # ← renamed from `results` so the new dict can use that na
 predictions = {}    # ← NEW: per-market prediction dict
 
 for csv_path, index_name in INDEX_CONFIGS:
+    if RUN_SLOT in SLOT_MARKETS and index_name not in SLOT_MARKETS[RUN_SLOT]:
+        continue                      # this slot is only for some markets (FX New York open, gold open)
     try:
         res = run_single_index(csv_path, index_name, dxy_df=dxy_df)
         if res is not None:
