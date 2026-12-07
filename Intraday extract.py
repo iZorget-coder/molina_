@@ -19,9 +19,15 @@ INSTRUMENTS = {
     "nasdaq_idx":  ("^IXIC",  "NASDAQ100_index_H1.csv", "CME_MINI:NQ1!",  "USATECH"),
     "dow_idx":     ("^DJI",   "DOW_index_H1.csv",       "CBOT_MINI:YM1!", "USA30"),
     "gold":        ("GC=F",   "XAUUSD_H1.csv",          "OANDA:XAUUSD",   "XAUUSD"),
+    # FX pairs and Bitcoin: same TradingView symbols the 15-minute updater uses. Their hourly files were not
+    # refreshed by anything before, which is why they went stale (the model has to rebuild them from the 15m data).
+    "eurusd":      ("EURUSD=X", "EURUSD_H1.csv", "OANDA:EURUSD",    "EURUSD"),
+    "usdcad":      ("CAD=X",    "USDCAD_H1.csv", "OANDA:USDCAD",    "USDCAD"),
+    "usdchf":      ("CHF=X",    "USDCHF_H1.csv", "OANDA:USDCHF",    "USDCHF"),
+    "btcusd":      ("BTC-USD",  "BTCUSD_H1.csv", "BINANCE:BTCUSDT", "BTCUSD"),
 }
 
-TO_DOWNLOAD = ["sp500_idx", "nasdaq_idx", "dow_idx", "gold"]
+TO_DOWNLOAD = ["sp500_idx", "nasdaq_idx", "dow_idx", "gold", "eurusd", "usdcad", "usdchf", "btcusd"]
 
 START = date(2021, 11, 11)
 END   = date.today()
@@ -32,6 +38,11 @@ YAHOO_LOOKBACK_DAYS = 729
 # Re-fetch the last N days from TradingView so the newest bars overwrite
 # anything that was written while a bar was still forming.
 TV_OVERLAP_DAYS = 2
+
+# LIVE mode (python "Intraday extract.py" --live, or INTRADAY_LIVE=1): used by hourly-live.yml and the forecast
+# runs so TODAY's completed hourly bars are fetched too. Without it the script only ever fetches completed days
+# (up to yesterday) and treats a CSV that already holds yesterday's bars as "up to date".
+LIVE = ("--live" in sys.argv) or os.environ.get("INTRADAY_LIVE") == "1"
 
 # Serial writes; the CSV merge is simpler with 1 worker.
 MAX_WORKERS = 1
@@ -274,6 +285,8 @@ def download(yahoo_ticker: str, outfile: str,
 
     tag    = csv_symbol_tag or yahoo_ticker
     target = safe_end()
+    # TradingView window: through the end of today in LIVE mode (end date is exclusive), else completed days only
+    tv_end = (datetime.now(timezone.utc).date() + timedelta(days=1)) if LIVE else target
 
     # ── 0. LOAD EXISTING CSV ─────────────────────────────────
     existing_df = None
@@ -307,7 +320,7 @@ def download(yahoo_ticker: str, outfile: str,
     resume_from = start
     if existing_df is not None:
         latest = existing_df["timestamp"].max()
-        if latest.date() >= target:
+        if latest.date() >= target and not LIVE:
             print(f"  ✅ [{yahoo_ticker}] already up to date "
                   f"(last bar {latest}), skipping", flush=True)
             return _fill_source(existing_df)
@@ -322,7 +335,13 @@ def download(yahoo_ticker: str, outfile: str,
     new_df = pd.DataFrame()
     if tv_symbol:
         new_df = _ensure_datetime(
-            fetch_from_tradingview(tv_symbol, resume_from, target, tag))
+            fetch_from_tradingview(tv_symbol, resume_from, tv_end, tag))
+        if LIVE and new_df is not None and not new_df.empty:
+            # never store the hour that is still forming; the next run fetches it again once it has closed
+            closed = new_df["timestamp"] + pd.Timedelta(hours=1) <= pd.Timestamp.now(tz="UTC")
+            if (~closed).any():
+                print(f"  ⏳ [{yahoo_ticker}] dropping {int((~closed).sum())} still-forming bar(s)", flush=True)
+            new_df = new_df[closed].reset_index(drop=True)
 
     # ── 2. FALLBACK: Yahoo, only for what TV didn't cover ────
     known_ts   = _latest_ts(existing_df, new_df)

@@ -51,7 +51,7 @@ jobs:
 
       - name: Refresh intraday data
         run: |
-          python "Intraday extract.py"
+          python "Intraday extract.py" --live
           python update_daily_csvs.py
 
       - name: Run the model (${{ inputs.slot }} update)

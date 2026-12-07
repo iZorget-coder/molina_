@@ -47,7 +47,7 @@ jobs:
       - name: Update the hourly CSVs (all markets)
         # a failure here must not stop the chart candles above from being published
         continue-on-error: true
-        run: python "Intraday extract.py"
+        run: python "Intraday extract.py" --live
 
       - name: Commit refreshed CSVs
         run: |
