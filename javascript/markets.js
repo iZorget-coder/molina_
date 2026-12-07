@@ -160,16 +160,13 @@ function paintPrediction(symbol, m, live) {
   );
 
   const conviction = m?.trade?.conviction;
-  const updated = has && m.slot && m.slot.key !== 'dawn'
-    ? ` · ${m.slot.label}${m.slot.refined ? '' : ' (levels refreshed)'}`
-    : '';
   setText(
     'pred-sub',
     has
-      ? `Forecast for ${formatLong(m.forecastDay ?? live.forecastDay)} · daily model${updated}${conviction ? ` · ${conviction} conviction` : ''}`
+      ? `Forecast for ${formatLong(m.forecastDay ?? live.forecastDay)} · daily model${conviction ? ` · ${conviction} conviction` : ''}`
       : 'Waiting for the next daily run'
   );
-  paintForecastTimeline(m, has);
+  paintSession(m, has);
 
   const tag = $('pred-tag');
   if (tag) {
@@ -218,40 +215,69 @@ function paintPrediction(symbol, m, live) {
   }
 }
 
-/* ---------- The day's forecasts (only more than one when "update forecasts through the day" is on) ---------- */
+/* ---------- Which forecast of the day is showing ----------
+   A pill at the top of the prediction card names the session (Daily forecast / London open / ...) and the time
+   it was made. When the day has more than one forecast, a row of small steps shows all of them and marks the
+   one on screen. Styles: session-badge.css. */
 const TL_ICON = { UP: '▲', DOWN: '▼', CONSOLIDATION: '◆' };
 
-function paintForecastTimeline(m, has) {
-  const sub = $('pred-sub');
-  if (!sub) return;
-  let el = $('pred-timeline');
-  const steps = has ? (m?.timeline ?? []) : [];
-  if (steps.length < 2) {                       // updates off, or none yet: nothing extra on the page
+function paintSession(m, has) {
+  const card = $('pred-title')?.closest('.prediction');
+  if (!card) return;
+  let el = $('pred-session');
+  if (!has || !m?.slot) {
     if (el) el.hidden = true;
     return;
   }
   if (!el) {
     el = document.createElement('div');
-    el.id = 'pred-timeline';
-    el.style.cssText = 'margin-top:8px;font-size:12px;line-height:1.6;color:var(--muted,#8b95ad)';
-    sub.insertAdjacentElement('afterend', el);
+    el.id = 'pred-session';
+    el.className = 'session';
+    card.insertBefore(el, card.firstChild);
   }
   el.hidden = false;
+
   const clock = (d) => (d instanceof Date ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
-  const chips = steps.map((t, i) => {
-    const last = i === steps.length - 1;
-    const text = `${t.short}${clock(t.at) && t.slot !== 'dawn' ? ` ${clock(t.at)}` : ''} ${TL_ICON[t.bias] ?? ''} ${t.bias ?? '—'}${t.confidence !== null ? ` ${t.confidence}%` : ''}`;
-    return `<span style="${last ? 'color:var(--text,#e8ecf6);font-weight:600' : ''}">${text}</span>`;
-  }).join(' → ');
-  const p = m.slot?.previous;
-  let note = '';
+  const cur = m.slot;
+  const when = clock(cur.at);
+  const isDawn = cur.key === 'dawn';
+  const note = isDawn
+    ? ''
+    : cur.refined
+      ? 'Re-read with the price action since the daily forecast'
+      : 'Direction unchanged, levels refreshed';
+
+  const steps = m.timeline ?? [];
+  const stepHtml = steps.length < 2 ? '' : `<ol class="session__steps" aria-label="Forecasts today">${steps.map((t) => {
+    const on = t.slot === cur.key;
+    const at = clock(t.at);
+    return `<li class="session__step${on ? ' is-current' : ''}" data-slot="${t.slot}"${on ? ' aria-current="true"' : ''}>` +
+      `<i class="session__dot" aria-hidden="true"></i><span class="session__name">${t.short}</span>` +
+      `<span class="session__bias">${TL_ICON[t.bias] ?? ''}${t.confidence !== null && t.confidence !== undefined ? ` ${t.confidence}%` : ''}</span>` +
+      `${at && t.slot !== 'dawn' ? `<span class="session__time">${at}</span>` : ''}</li>`;
+  }).join('')}</ol>`;
+
+  const p = cur.previous;
+  let since = '';
   if (p) {
     const mv = typeof p.movePct === 'number' ? `${p.movePct > 0 ? '+' : ''}${p.movePct.toFixed(2)}%` : null;
     const r = typeof p.tradeR === 'number' ? ` (${p.tradeR > 0 ? '+' : ''}${p.tradeR.toFixed(2)}R)` : '';
-    note = `<div>Since the last forecast: price ${mv ?? '—'}, ${p.onTrack === null ? '' : p.onTrack ? 'on track' : 'against it'}` +
-           `${p.tradeStatus && p.tradeStatus !== 'no trade' ? ` · trade ${p.tradeStatus}${r}` : ''}</div>`;
+    since = `<p class="session__since">Since the last forecast: price ${mv ?? '—'}${p.onTrack === null || p.onTrack === undefined ? '' : p.onTrack ? ', on track' : ', against it'}` +
+            `${p.tradeStatus && p.tradeStatus !== 'no trade' ? ` · trade ${p.tradeStatus}${r}` : ''}</p>`;
   }
-  el.innerHTML = `<div>${chips}</div>${note}`;
+
+  el.innerHTML =
+    `<div class="session__row">` +
+      `<span class="session__pill" data-slot="${cur.key}" role="status" aria-label="${cur.label}${when ? ` made at ${when}` : ''}">` +
+        `<i class="session__dot" aria-hidden="true"></i>${cur.label}${when ? `<span class="session__at">${when}</span>` : ''}` +
+      `</span>` +
+      `${note ? `<span class="session__note">${note}</span>` : ''}` +
+    `</div>${stepHtml}${since}`;
+
+  // phones scroll the steps sideways: bring the one on screen into view (the page itself is not scrolled)
+  const strip = el.querySelector('.session__steps');
+  const on = strip?.querySelector('.is-current');
+  if (strip && on) strip.scrollLeft = Math.max(0, on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2);
 }
 
 /* ---------- Risk / reward calculator (modal) ---------- */
