@@ -32,7 +32,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install pandas yfinance firebase-admin
-          pip install "tvkit @ git+https://github.com/lumduan/tvkit.git@main"
+          pip install --upgrade tvkit -i https://pypi.tuna.tsinghua.edu.cn/simple
           python -c "import tvkit; print('tvkit OK', tvkit.__version__)"
 
       - name: Fetch hourly candles and publish to Firestore
