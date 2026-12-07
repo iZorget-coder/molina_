@@ -922,14 +922,16 @@ const signedR = (r) => `${r >= 0 ? '+' : '-'}${Math.abs(r).toFixed(1)}R`;
 /** One source of truth for the trade's status: the Trade setup card and the session line both use it. */
 function tradeStatusText(st) {
   if (!st) return null;
-  return {
-    pending: { long: 'Waiting for the first hourly candle of the forecast day', short: 'waiting for the first candle' },
-    waiting: { long: `Limit order waiting · price ${fmt(st.price)}, ${distance(currentSymbol, st.away)} from entry`, short: 'limit order waiting' },
-    open:    { long: `Filled · open ${signedR(st.r)} · price ${fmt(st.price)}`, short: `filled, open ${signedR(st.r)}` },
-    target:  { long: `Target reached · ${signedR(st.r)}`, short: `target reached ${signedR(st.r)}` },
-    stopped: { long: 'Stopped out · -1.0R', short: 'stopped out -1.0R' },
-    missed:  { long: 'Missed so far · target traded before the entry filled (order still live)', short: 'missed so far (order still live)' },
-  }[st.state] ?? null;
+  // each state builds its own text only when it is the current one (they read fields other states do not have)
+  const by = {
+    pending: () => ({ long: 'Waiting for the first hourly candle of the forecast day', short: 'waiting for the first candle' }),
+    waiting: () => ({ long: `Limit order waiting · price ${fmt(st.price)}, ${distance(currentSymbol, st.away)} from entry`, short: 'limit order waiting' }),
+    open:    () => ({ long: `Filled · open ${signedR(st.r)} · price ${fmt(st.price)}`, short: `filled, open ${signedR(st.r)}` }),
+    target:  () => ({ long: `Target reached · ${signedR(st.r)}`, short: `target reached ${signedR(st.r)}` }),
+    stopped: () => ({ long: 'Stopped out · -1.0R', short: 'stopped out -1.0R' }),
+    missed:  () => ({ long: 'Missed so far · target traded before the entry filled (order still live)', short: 'missed so far (order still live)' }),
+  };
+  return by[st.state]?.() ?? null;
 }
 
 function paintTradeStatus() {
@@ -1574,6 +1576,7 @@ export async function initMarketPage() {
     paintHeader(symbol, m);
     paintPrediction(symbol, m, live);
     paintTrade(symbol, m);
+    paintTradeStatus();      
     paintSmc(symbol, m);
     syncSmcControls();
     bindSmcControls();
