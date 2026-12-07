@@ -48,7 +48,7 @@ jobs:
           pip install $PYPI --upgrade "tvkit==0.18.0" \
             || pip install $PYPI --upgrade tvkit \
             || echo "::warning::tvkit could not be installed on $(python -V) - using Yahoo / 15m fallback"
-      - name: Why can't tvkit install?
+   
         run: |
           python -V
           pip download tvkit==0.18.0 --no-deps -d /tmp/tv --isolated \

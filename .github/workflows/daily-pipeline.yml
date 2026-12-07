@@ -78,7 +78,7 @@ jobs:
               echo "--- pip download ---"; pip download $PYPI tvkit==0.18.0 --no-deps -d /tmp/tvk -v 2>&1 | tail -30 || true
             }
           python -c "import tvkit; print('tvkit OK', getattr(tvkit, '__version__', ''))" || true
-      - name: Why can't tvkit install?
+   
         run: |
           python -V
           pip download tvkit==0.18.0 --no-deps -d /tmp/tv --isolated \
