@@ -1,3 +1,4 @@
+/* news.css for news.html */
 .page:has(> .news-head) {
   h1,
   h2,

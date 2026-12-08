@@ -1,3 +1,4 @@
+/* ai.css for ai.html */
 .page:has(.ai-layout) {
   /* local design tokens */
   --ai-r-sm: 8px;
