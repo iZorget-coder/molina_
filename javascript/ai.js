@@ -29,12 +29,95 @@ function escapeHtml(text) {
     return div.innerHTML;
 }
 
-function formatMessage(text) {
-    return escapeHtml(text)
+// --- Message formatting: **bold**, paragraphs, line breaks and markdown tables ---
+
+// text is already HTML-escaped when it gets here
+function inlineMd(s) {
+    return s
+        .replace(/`([^`]+?)`/g, '<code>$1</code>')
         .replace(/\*\*(.+?)\*\*/gs, '<strong>$1</strong>')
-        .split(/\n{2,}/)
-        .map(p => `<p>${p.trim().replace(/\n/g, '<br>')}</p>`)
-        .join('');
+        .replace(/&lt;br\s*\/?&gt;/gi, '<br>');          // models put <br> inside table cells
+}
+
+// "| a | b \| c |" -> ['a', 'b | c']   (split on pipes that are not escaped)
+function splitRow(line) {
+    let s = line.trim();
+    if (s.startsWith('|')) s = s.slice(1);
+    if (s.endsWith('|') && !s.endsWith('\\|')) s = s.slice(0, -1);
+    const cells = [];
+    let cur = '';
+    for (let i = 0; i < s.length; i++) {
+        if (s[i] === '\\' && s[i + 1] === '|') { cur += '|'; i++; }
+        else if (s[i] === '|') { cells.push(cur.trim()); cur = ''; }
+        else cur += s[i];
+    }
+    cells.push(cur.trim());
+    return cells;
+}
+
+// |---|:---:|---:|  (must contain a pipe, so a plain "---" rule is never mistaken for one)
+const SEP_LINE = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
+const isSeparator = (line) => line !== undefined && line.includes('|') && SEP_LINE.test(line);
+const looksLikeRow = (line) => line !== undefined && line.trim() !== '' && line.includes('|');
+
+function alignOf(cell) {
+    const left = cell.startsWith(':');
+    const right = cell.endsWith(':');
+    return left && right ? 'center' : right ? 'right' : left ? 'left' : '';
+}
+
+function renderTable(header, aligns, rows) {
+    const cols = Math.max(header.length, ...rows.map(r => r.length));
+    const cell = (tag, text, i) => `<${tag}${aligns[i] ? ` class="is-${aligns[i]}"` : ''}>${inlineMd(text ?? '')}</${tag}>`;
+    const fill = (r) => Array.from({ length: cols }, (_, i) => r[i]);       // ragged rows are padded, never dropped
+    return '<div class="ai-table-wrap"><table class="ai-table"><thead><tr>' +
+        fill(header).map((t, i) => cell('th', t, i)).join('') +
+        '</tr></thead><tbody>' +
+        rows.map(r => '<tr>' + fill(r).map((t, i) => cell('td', t, i)).join('') + '</tr>').join('') +
+        '</tbody></table></div>';
+}
+
+function formatMessage(text) {
+    const lines = escapeHtml(text).replace(/\r\n?/g, '\n').split('\n');
+    const out = [];
+    let para = [];
+    const flush = () => {
+        if (para.length) out.push(`<p>${para.map(inlineMd).join('<br>')}</p>`);
+        para = [];
+    };
+
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+
+        // 1) a header row followed by a |---|---| line is a table (even with no blank line before it)
+        if (looksLikeRow(line) && isSeparator(lines[i + 1])) {
+            const header = splitRow(line);
+            const aligns = splitRow(lines[i + 1]).map(alignOf);
+            const rows = [];
+            let j = i + 2;
+            while (j < lines.length && looksLikeRow(lines[j]) && !isSeparator(lines[j])) rows.push(splitRow(lines[j++]));
+            flush();
+            out.push(renderTable(header, aligns, rows));
+            i = j - 1;
+            continue;
+        }
+
+        // 2) the model forgot the |---| line: two or more lines that start with a pipe are still a table
+        if (line.trim().startsWith('|') && lines[i + 1]?.trim().startsWith('|')) {
+            const rows = [];
+            let j = i;
+            while (j < lines.length && lines[j].trim().startsWith('|')) rows.push(splitRow(lines[j++]));
+            flush();
+            out.push(renderTable(rows[0], [], rows.slice(1)));
+            i = j - 1;
+            continue;
+        }
+
+        if (line.trim() === '') flush();
+        else para.push(line.trim());
+    }
+    flush();
+    return out.join('');
 }
 
 // --- Usage Limits ---
@@ -277,6 +360,7 @@ function buildSystemPrompt(symbol, live) {
         'Explain the forecast using ICT / Smart Money Concepts (break of structure, fair value gaps, inverse FVGs, order blocks, breaker blocks, liquidity sweeps) and tie each point to the signals and levels listed.',
         'Use only the data provided for numbers and levels. If something is missing, say so rather than inventing it.',
         'Forecasts are probabilistic. Do not give personal financial advice. Be concise and use plain language.',
+        'When a table helps, write a Markdown table with a header row and a |---|---| separator row. Never draw tables with plain text and vertical bars.',
         '',
         '--- MODEL DATA ---',
         describeMarket(symbol, live),
