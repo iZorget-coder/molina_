@@ -35,7 +35,10 @@ function escapeHtml(text) {
 function inlineMd(s) {
     return s
         .replace(/`([^`]+?)`/g, '<code>$1</code>')
+        .replace(/\*\*\*(.+?)\*\*\*/gs, '<strong><em>$1</em></strong>')
         .replace(/\*\*(.+?)\*\*/gs, '<strong>$1</strong>')
+        .replace(/(^|[^*\w])\*(?![\s*])([^*\n]+?)(?<![\s*])\*(?![*\w])/g, '$1<em>$2</em>')
+        .replace(/~~(.+?)~~/g, '<del>$1</del>')
         .replace(/&lt;br\s*\/?&gt;/gi, '<br>');          // models put <br> inside table cells
 }
 
@@ -77,6 +80,33 @@ function renderTable(header, aligns, rows) {
         '</tbody></table></div>';
 }
 
+const HEADING = /^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$/;
+const HR = /^\s{0,3}([-*_])(\s*\1){2,}\s*$/;
+const LIST_ITEM = /^(\s*)([-*+•]|\d+[.)])\s+(.*)$/;
+const QUOTE = /^\s{0,3}&gt;\s?(.*)$/;
+
+// Consecutive list lines -> nested <ul>/<ol> (nesting follows indentation)
+function renderList(items) {
+    let html = '';
+    const stack = [];
+    for (const it of items) {
+        while (stack.length && it.indent < stack[stack.length - 1].indent) {
+            html += `</li></${stack.pop().tag}>`;
+        }
+        const top = stack[stack.length - 1];
+        if (!top || it.indent > top.indent) {
+            const tag = it.ordered ? 'ol' : 'ul';
+            stack.push({ indent: it.indent, tag });
+            html += `<${tag}><li>`;
+        } else {
+            html += '</li><li>';
+        }
+        html += inlineMd(it.text);
+    }
+    while (stack.length) html += `</li></${stack.pop().tag}>`;
+    return html;
+}
+
 function formatMessage(text) {
     const lines = escapeHtml(text).replace(/\r\n?/g, '\n').split('\n');
     const out = [];
@@ -109,6 +139,44 @@ function formatMessage(text) {
             while (j < lines.length && lines[j].trim().startsWith('|')) rows.push(splitRow(lines[j++]));
             flush();
             out.push(renderTable(rows[0], [], rows.slice(1)));
+            i = j - 1;
+            continue;
+        }
+
+        // 3) headings: # / ## -> h3, ### -> h4, #### and deeper -> h5 (the chat bubble is small)
+        const h = line.match(HEADING);
+        if (h) {
+            flush();
+            const level = h[1].length <= 2 ? 3 : h[1].length === 3 ? 4 : 5;
+            out.push(`<h${level}>${inlineMd(h[2])}</h${level}>`);
+            continue;
+        }
+
+        // 4) horizontal rule (---, ***, ___)
+        if (HR.test(line)) { flush(); out.push('<hr>'); continue; }
+
+        // 5) bullet / numbered lists
+        if (LIST_ITEM.test(line)) {
+            flush();
+            const items = [];
+            let j = i;
+            while (j < lines.length && LIST_ITEM.test(lines[j])) {
+                const m = lines[j].match(LIST_ITEM);
+                items.push({ indent: m[1].replace(/\t/g, '  ').length, ordered: /\d/.test(m[2]), text: m[3] });
+                j++;
+            }
+            out.push(renderList(items));
+            i = j - 1;
+            continue;
+        }
+
+        // 6) block quotes
+        if (QUOTE.test(line)) {
+            flush();
+            const quoted = [];
+            let j = i;
+            while (j < lines.length && QUOTE.test(lines[j])) quoted.push(lines[j++].match(QUOTE)[1]);
+            out.push(`<blockquote>${quoted.map(inlineMd).join('<br>')}</blockquote>`);
             i = j - 1;
             continue;
         }
