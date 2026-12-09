@@ -1,13 +1,38 @@
 /* theme.css — Molina design tokens (OpenRouter-inspired dark theme)
    Load LAST on every page, after all other stylesheets. */
 
-/* "Space Mono" is hard-coded in a few places (chart SVG text etc.).
-   Point that name at GitHub's code-font stack so nothing else needs editing. */
+/* ---------- Code font (GitHub's stack) ----------
+   1) "Space Mono" is hard-coded in a few places (chart SVG text, etc.): point that name at the code font.
+   2) "Molina Digits" is the same font limited to digits, % and +, and sits first in --font-sans.
+      So EVERY number in the app, whatever element or JS builds it, renders in the code font,
+      while letters stay Plus Jakarta Sans. */
 @font-face {
   font-family: "Space Mono";
-  font-weight: 100 900;
+  font-weight: 100 599;
   src: local("SFMono-Regular"), local("SF Mono"), local("Menlo"), local("Consolas"),
        local("Liberation Mono"), local("DejaVu Sans Mono"), local("Roboto Mono");
+}
+@font-face {
+  font-family: "Space Mono";
+  font-weight: 600 900;
+  src: local("SFMono-Semibold"), local("SF Mono Semibold"), local("SFMono-Bold"), local("Menlo Bold"), local("Consolas Bold"),
+       local("Liberation Mono Bold"), local("DejaVu Sans Mono Bold"), local("Roboto Mono Bold");
+}
+@font-face {
+  font-family: "Molina Digits";
+  font-weight: 100 599;
+  unicode-range: U+0030-0039, U+0025, U+002B;
+  size-adjust: 102%;
+  src: local("SFMono-Regular"), local("SF Mono"), local("Menlo"), local("Consolas"),
+       local("Liberation Mono"), local("DejaVu Sans Mono"), local("Roboto Mono");
+}
+@font-face {
+  font-family: "Molina Digits";
+  font-weight: 600 900;
+  unicode-range: U+0030-0039, U+0025, U+002B;
+  size-adjust: 102%;
+  src: local("SFMono-Semibold"), local("SF Mono Semibold"), local("SFMono-Bold"), local("Menlo Bold"), local("Consolas Bold"),
+       local("Liberation Mono Bold"), local("DejaVu Sans Mono Bold"), local("Roboto Mono Bold");
 }
 
 /* "html:root" is more specific than the plain ":root" blocks left in older stylesheets,
@@ -16,7 +41,7 @@ html:root {
   color-scheme: dark;
 
   /* type */
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Molina Digits", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; /* GitHub's code stack */
 
   /* surfaces */
@@ -92,3 +117,15 @@ svg[width="14"] { width: 12px; height: 12px; }
 
 /* up / down / flat glyphs (▲ ▼ ◆) inside tags: keep them small */
 .tag, .pill, .badge, .art-dir, .add-modal__tag, .ai-tag { letter-spacing: 0; }
+
+/* ---------- Position calculator: dark text on the lime button ---------- */
+html body .rrc-open,
+html body .rrc__add,
+html body .rrc__go,
+html body .rrc__seg.is-active,
+html body .rrc__seg[aria-pressed="true"],
+html body .rrc__seg[aria-selected="true"] {
+  color: var(--on-accent) !important;
+}
+html body .rrc-open svg,
+html body .rrc__add span { color: inherit; stroke: currentColor; }
