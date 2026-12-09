@@ -8,13 +8,13 @@
   /* ---------- Shared shell ---------- */
   html, body { max-width: 100%; overflow-x: hidden; }
 
-  body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  body { padding-bottom: 0; }
+  .bottom-nav { display: none !important; }
 
-  .topbar { height: 64px; padding: 0 20px; }
+  .topbar { height: 48px; padding: 0 14px; position: sticky; top: 0; z-index: 30; }
   .topbar .brand { margin-right: 0; }
 
   /* Watchlist page has its own heading — no top bar there */
-  body[data-view="watchlist"] .topbar { display: none; }
 
   /* Bottom navigation styles now live in nav.js (self-contained). */
 
@@ -33,14 +33,19 @@
   #watchlist-count { display: none; }
 
   .page__head .btn {
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
     padding: 0;
     justify-content: center;
+    gap: 0;
     font-size: 0;
-    border-radius: 8px;
+    border-radius: 50%;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
   }
+  .page__head .btn:hover, .page__head .btn:active { background: var(--accent-bg); border-color: var(--accent); }
   .page__head .btn svg { width: 15px; height: 15px; }
 
   .chips {
@@ -241,7 +246,6 @@
 @media (max-width: 800px) {
 
   /* The market screen has its own header, so hide the Molina top bar */
-  body:has(.page > .market-head) .topbar { display: none; }
 
   .page:has(> .market-head) {
     & { padding: 18px 16px 24px; }
@@ -299,13 +303,16 @@
     .btn-ai {
       position: fixed;
       right: 16px;
-      bottom: calc(96px + env(safe-area-inset-bottom));
+      bottom: calc(20px + env(safe-area-inset-bottom));
       z-index: 40;
       width: 44px;
       height: 44px;
       margin: 0;
       padding: 0;
-      justify-content: center;
+      display: grid;
+      place-items: center;
+      gap: 0;
+      line-height: 0;
       border-radius: 50%;
       font-size: 0;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
@@ -470,12 +477,11 @@
 @media (max-width: 800px) {
 
   /* The chat has its own header; the bottom nav is the way out */
-  body:has(.ai-layout) .topbar { display: none; }
 
   .page:has(.ai-layout) {
     /* body already reserves room for the bottom nav (84px + safe area) */
     & {
-      height: calc(100dvh - 84px - env(safe-area-inset-bottom));
+      height: calc(100dvh - 48px);
       min-height: 0;
       padding: 0;
       overflow: hidden;
@@ -605,3 +611,73 @@
   white-space: nowrap;
 }
 .live-note[hidden] { display: none; }
+/* ==========================================================
+   Hamburger menu (replaces the bottom navigation on phones)
+   ========================================================== */
+.mm-btn, .mm-drawer, .mm-backdrop { display: none; }
+
+@media (max-width: 800px) {
+  .mm-btn {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    margin-left: 8px;
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mm-btn:active { background: var(--bg-hover); }
+  .mm-btn svg { width: 16px; height: 16px; }
+  .mm-btn--float { position: fixed; top: 8px; right: 12px; z-index: 60; background: var(--bg); }
+
+  .mm-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s ease;
+  }
+  .mm-drawer {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 100;
+    width: min(260px, 80vw);
+    padding: 10px 10px calc(14px + env(safe-area-inset-bottom));
+    border-left: 1px solid var(--border);
+    background: var(--bg-panel);
+    transform: translateX(100%);
+    transition: transform .2s ease;
+  }
+  body.mm-open .mm-backdrop { opacity: 1; pointer-events: auto; }
+  body.mm-open .mm-drawer { transform: none; }
+  body.mm-open { overflow: hidden; }
+
+  .mm-drawer__head { display: flex; align-items: center; justify-content: space-between; height: 38px; padding: 0 4px 0 8px; }
+  .mm-drawer__head span { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+  .mm-drawer__links { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
+  .mm-drawer__links a {
+    display: flex;
+    align-items: center;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 8px;
+    color: var(--text-light);
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+  .mm-drawer__links a:active { background: var(--bg-hover); }
+  .mm-drawer__links a.is-active { background: var(--accent-bg); color: var(--accent); }
+}

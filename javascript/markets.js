@@ -282,8 +282,8 @@ function paintSession(m, has) {
   }).join('');
 
   const note = cur.key === 'dawn' ? '' : cur.refined
-    ? 'Re-read with the price action since the earlier forecast.'
-    : 'Direction unchanged, levels refreshed.';
+    ? 'Re-read with the price action since the earlier forecast'
+    : 'Direction unchanged, levels refreshed';
 
   const p = cur.previous;
   let since = '';
@@ -357,53 +357,53 @@ function ensureCalcStyle() {
     const st = document.createElement('style');
     st.id = 'rr-calc-style';
     st.textContent = `
-      .rrc-open{display:flex;align-items:center;justify-content:center;gap:9px;width:max-content;max-width:100%;height:42px;margin:22px auto 0;padding:0 22px;border:0;border-radius:8px;background:var(--accent,#6366f1);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background .15s,transform .1s}
-      .rrc-open:hover{background:var(--accent-hover,#7477f5)}
+      .rrc-open{display:flex;align-items:center;justify-content:center;gap:9px;width:max-content;max-width:100%;height:42px;margin:22px auto 0;padding:0 22px;border:0;border-radius:8px;background:var(--accent,#c8ff00);color:var(--on-accent,#03080a);font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background .15s,transform .1s}
+      .rrc-open:hover{background:var(--accent-hover,#d4ff70)}
       .rrc-open:active{transform:translateY(1px)}
-      .rrc-open:focus-visible,.rrc__x:focus-visible,.rrc__add:focus-visible,.rrc__lot input:focus-visible{outline:2px solid var(--accent-soft,#818cf8);outline-offset:2px}
-      dialog#rr-calc{width:min(460px,calc(100vw - 24px));max-height:90vh;margin:auto;padding:0;overflow:auto;border:1px solid var(--border,#1c2742);border-radius:14px;background:var(--bg-card,#111a30);color:var(--text,#f1f4fb);box-shadow:0 24px 60px rgba(0,0,0,.55)}
+      .rrc-open:focus-visible,.rrc__x:focus-visible,.rrc__add:focus-visible,.rrc__lot input:focus-visible{outline:2px solid var(--accent-soft,#c8ff00);outline-offset:2px}
+      dialog#rr-calc{width:min(460px,calc(100vw - 24px));max-height:90vh;margin:auto;padding:0;overflow:auto;border:1px solid var(--border,#1a2124);border-radius:14px;background:var(--bg-card,#080d0f);color:var(--text,#fcfcfe);box-shadow:0 24px 60px rgba(0,0,0,.55)}
       dialog#rr-calc::backdrop{background:rgba(5,8,18,.72);backdrop-filter:blur(2px)}
       dialog#rr-calc *{box-sizing:border-box}
       html:has(dialog#rr-calc[open]),body:has(dialog#rr-calc[open]){overflow:hidden}
       dialog#rr-calc{overscroll-behavior:contain}
-      .rrc__head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;border-bottom:1px solid var(--border,#1c2742)}
+      .rrc__head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;border-bottom:1px solid var(--border,#1a2124)}
       .rrc__head h2{margin:0;font-size:17px;font-weight:600}
-      .rrc__head p{margin:2px 0 0;font-size:12px;color:var(--text-muted,#8b95ad)}
-      .rrc__x{display:grid;place-items:center;flex-shrink:0;width:34px;height:34px;border:1px solid var(--border,#1c2742);border-radius:8px;background:transparent;color:var(--text-light,#a9b2c7);font-size:20px;line-height:1;cursor:pointer;transition:background .15s,color .15s}
-      .rrc__x:hover{background:var(--bg-hover,#16213b);color:var(--text,#f1f4fb)}
+      .rrc__head p{margin:2px 0 0;font-size:12px;color:var(--text-muted,#8a8d91)}
+      .rrc__x{display:grid;place-items:center;flex-shrink:0;width:34px;height:34px;border:1px solid var(--border,#1a2124);border-radius:8px;background:transparent;color:var(--text-light,#b4b6b9);font-size:20px;line-height:1;cursor:pointer;transition:background .15s,color .15s}
+      .rrc__x:hover{background:var(--bg-hover,#0f1619);color:var(--text,#fcfcfe)}
       .rrc__body{padding:18px 22px 22px}
-      .rrc__mode{display:flex;gap:4px;margin-bottom:12px;padding:3px;border:1px solid var(--border,#1c2742);border-radius:9px;background:var(--bg,#0a0f1d)}
-      .rrc__seg{flex:1;height:30px;border:0;border-radius:6px;background:transparent;color:var(--text-muted,#8b95ad);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-      .rrc__seg[aria-pressed="true"]{background:var(--accent,#6366f1);color:#fff}
-      .rrc__hint{margin:0 0 14px;font-size:13px;line-height:1.45;color:var(--text-light,#a9b2c7)}
-      .rrc__pos{margin-bottom:12px;padding:14px;border:1px solid var(--border,#1c2742);border-radius:10px;background:var(--bg-inset,#16203a)}
+      .rrc__mode{display:flex;gap:4px;margin-bottom:12px;padding:3px;border:1px solid var(--border,#1a2124);border-radius:9px;background:var(--bg,#03080a)}
+      .rrc__seg{flex:1;height:30px;border:0;border-radius:6px;background:transparent;color:var(--text-muted,#8a8d91);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+      .rrc__seg[aria-pressed="true"]{background:var(--accent,#c8ff00);color:var(--on-accent,#03080a)}
+      .rrc__hint{margin:0 0 14px;font-size:13px;line-height:1.45;color:var(--text-light,#b4b6b9)}
+      .rrc__pos{margin-bottom:12px;padding:14px;border:1px solid var(--border,#1a2124);border-radius:10px;background:var(--bg-inset,#0c1214)}
       .rrc__lot{display:flex;align-items:center;justify-content:space-between;gap:10px}
       .rrc__name{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
-      .rrc__badge{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--accent,#6366f1);color:#fff;font-size:12px}
-      .rrc__field{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-muted,#8b95ad)}
-      .rrc__lot input{width:92px;height:34px;padding:0 10px;border:1px solid var(--border,#1c2742);border-radius:8px;background:var(--bg,#0a0f1d);color:var(--text,#f1f4fb);font:inherit;font-size:15px;font-weight:600;text-align:right}
-      .rrc__lot input:focus{border-color:var(--accent,#6366f1);outline:none}
-      .rrc__rm{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:var(--text-muted,#8b95ad);font-size:18px;line-height:1;cursor:pointer}
+      .rrc__badge{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--accent,#c8ff00);color:var(--on-accent,#03080a);font-size:12px}
+      .rrc__field{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-muted,#8a8d91)}
+      .rrc__lot input{width:92px;height:34px;padding:0 10px;border:1px solid var(--border,#1a2124);border-radius:8px;background:var(--bg,#03080a);color:var(--text,#fcfcfe);font:inherit;font-size:15px;font-weight:600;text-align:right}
+      .rrc__lot input:focus{border-color:var(--accent,#c8ff00);outline:none}
+      .rrc__rm{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:var(--text-muted,#8a8d91);font-size:18px;line-height:1;cursor:pointer}
       .rrc__rm:hover{background:var(--down-bg,rgba(239,68,68,.12));color:var(--down,#ef4444)}
-      .rrc__calc{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border,#1c2742);font-size:13px;color:var(--text-light,#a9b2c7)}
-      .rrc__calc span:nth-child(even){text-align:right;font-weight:600;font-family:'Space Mono',monospace;color:var(--text,#f1f4fb)}
-      .rrc__add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:40px;margin-bottom:18px;border:1px dashed var(--border,#2c3857);border-radius:8px;background:transparent;color:var(--accent-soft,#818cf8);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
-      .rrc__add:hover{border-color:var(--accent,#6366f1);background:rgba(99,102,241,.1)}
+      .rrc__calc{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border,#1a2124);font-size:13px;color:var(--text-light,#b4b6b9)}
+      .rrc__calc span:nth-child(even){text-align:right;font-weight:600;font-family:'Space Mono',monospace;color:var(--text,#fcfcfe)}
+      .rrc__add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:40px;margin-bottom:18px;border:1px dashed var(--border,#2a3235);border-radius:8px;background:transparent;color:var(--accent-soft,#c8ff00);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
+      .rrc__add:hover{border-color:var(--accent,#c8ff00);background:rgba(99,102,241,.1)}
       .rrc__tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
       .rrc__tile{padding:12px 14px;border:1px solid;border-radius:10px}
-      .rrc__tile small{display:block;font-size:12px;color:var(--text-light,#a9b2c7)}
+      .rrc__tile small{display:block;font-size:12px;color:var(--text-light,#b4b6b9)}
       .rrc__tile strong{display:block;margin-top:4px;font-size:20px;font-weight:700;font-family:'Space Mono',monospace;overflow-wrap:anywhere}
       .rrc__tile--risk{background:var(--down-bg,rgba(239,68,68,.12));border-color:var(--down-border,rgba(239,68,68,.4))}
       .rrc__tile--risk strong{color:var(--down,#ef4444)}
       .rrc__tile--reward{background:var(--up-bg,rgba(34,197,94,.12));border-color:var(--up-border,rgba(34,197,94,.35))}
       .rrc__tile--reward strong{color:var(--up,#22c55e)}
-      .rrc__sum{display:flex;align-items:baseline;justify-content:space-between;margin:14px 0 0;font-size:14px;color:var(--text-light,#a9b2c7)}
-      .rrc__sum strong{font-size:18px;color:var(--text,#f1f4fb)}
+      .rrc__sum{display:flex;align-items:baseline;justify-content:space-between;margin:14px 0 0;font-size:14px;color:var(--text-light,#b4b6b9)}
+      .rrc__sum strong{font-size:18px;color:var(--text,#fcfcfe)}
       .rrc__bar{display:flex;gap:4px;height:8px;margin:10px 0 0}
       .rrc__bar i{min-width:6px;border-radius:999px}
       .rrc__bar i:first-child{background:var(--down,#ef4444)}
       .rrc__bar i:last-child{background:var(--up,#22c55e)}
-      .rrc__note{margin:14px 0 0;font-size:11px;line-height:1.5;color:var(--text-muted,#8b95ad)}`;
+      .rrc__note{margin:14px 0 0;font-size:11px;line-height:1.5;color:var(--text-muted,#8a8d91)}`;
     document.head.appendChild(st);
   }
 }
@@ -1218,7 +1218,7 @@ function paintChart() {
   }
 
   if (!candles.length) {
-    svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#8b95ad" font-size="14" font-family="${CHART_FONT}">${tf === '15m' ? 'Waiting for live 15-minute data' : `No ${tfName} data`}</text>`;
+    svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#8a8d91" font-size="14" font-family="${CHART_FONT}">${tf === '15m' ? 'Waiting for live 15-minute data' : `No ${tfName} data`}</text>`;
     if (lastDateEl) lastDateEl.textContent = '';
     if ($('live-note')) $('live-note').hidden = true;
     return;
@@ -1263,7 +1263,7 @@ function paintChart() {
   const t = m?.trade;
   const levels = [
     { key: 'TP',    price: t?.takeProfit, color: '#22c55e' },
-    { key: 'Entry', price: t?.entry,      color: '#818cf8' },
+    { key: 'Entry', price: t?.entry,      color: '#c8ff00' },
     { key: 'SL',    price: t?.stopLoss,   color: '#ef4444' },
   ].filter((l) => Number.isFinite(l.price) && l.price > 0);
 
@@ -1324,8 +1324,8 @@ function paintChart() {
   ticks.forEach((price) => {
     const yPix = y(price);
     if (yPix < PAD.top - 1 || yPix > plotBottom + 1) return;
-    html += `<line x1="${PAD.left}" y1="${yPix}" x2="${plotRight}" y2="${yPix}" stroke="#1b2540" stroke-width="1"/>`;
-    html += `<text x="${PAD.left - 8}" y="${yPix + 4}" text-anchor="end" fill="#8b95ad" font-size="${CHART_FONT_SIZE}" font-family="${CHART_FONT}">${fmtTick(price)}</text>`;
+    html += `<line x1="${PAD.left}" y1="${yPix}" x2="${plotRight}" y2="${yPix}" stroke="#1a2124" stroke-width="1"/>`;
+    html += `<text x="${PAD.left - 8}" y="${yPix + 4}" text-anchor="end" fill="#8a8d91" font-size="${CHART_FONT_SIZE}" font-family="${CHART_FONT}">${fmtTick(price)}</text>`;
   });
 
   /* ----- SMC overlay: zones / lines sit behind the candles ----- */
@@ -1408,7 +1408,7 @@ function paintChart() {
       if (i < 0 || price < lo || price > hi) return;
       html += `<g><title>${label} · ${fmt(price)}</title><circle cx="${PAD.left + i * barW + barW / 2}" cy="${y(price)}" r="4.5" fill="none" stroke="${color}" stroke-width="1.6"/></g>`;
     };
-    if (st.fill) mark(st.fill.time, t.entry, '#818cf8', 'Order filled');
+    if (st.fill) mark(st.fill.time, t.entry, '#c8ff00', 'Order filled');
     if (st.exit) mark(st.exit.time, st.exit.price, st.state === 'stopped' ? '#ef4444' : '#22c55e', st.state === 'stopped' ? 'Stopped out' : st.state === 'target' ? 'Target reached' : 'Target traded before fill');
   }
 
@@ -1433,7 +1433,7 @@ function paintChart() {
     const text = `${l.key} ${fmt(l.price)}`;
     const w = Math.ceil(text.length * CHAR_W) + 10;
     const tx = TAG_RIGHT - w; // left edge of the tag box
-    html += `<rect x="${tx}" y="${l.ly - LABEL_H / 2}" width="${w}" height="${LABEL_H}" rx="3" fill="#111a30" fill-opacity="0.95" stroke="${l.color}" stroke-width="1"/>`;
+    html += `<rect x="${tx}" y="${l.ly - LABEL_H / 2}" width="${w}" height="${LABEL_H}" rx="3" fill="none" stroke="${l.color}" stroke-width="1"/>`;
     html += `<text x="${tx + w / 2}" y="${l.ly + 4}" text-anchor="middle" fill="${l.color}" font-size="${CHART_FONT_SIZE}" font-weight="600" font-family="${CHART_FONT}">${text}</text>`;
   });
 
@@ -1454,7 +1454,7 @@ function paintChart() {
     const x = PAD.left + idx * barW + barW / 2;
     const anchor = i === 0 ? 'start' : i === labelCount - 1 ? 'end' : 'middle';
     const tx = i === 0 ? PAD.left : i === labelCount - 1 ? plotRight : x;
-    html += `<text x="${tx}" y="${H - 8}" text-anchor="${anchor}" fill="#8b95ad" font-size="${CHART_FONT_SIZE}" font-family="${CHART_FONT}">${formatCandleLabel(c, currentTimeframe)}</text>`;
+    html += `<text x="${tx}" y="${H - 8}" text-anchor="${anchor}" fill="#8a8d91" font-size="${CHART_FONT_SIZE}" font-family="${CHART_FONT}">${formatCandleLabel(c, currentTimeframe)}</text>`;
   }
 
   svg.innerHTML = html;
@@ -1576,7 +1576,6 @@ export async function initMarketPage() {
     paintHeader(symbol, m);
     paintPrediction(symbol, m, live);
     paintTrade(symbol, m);
-    paintTradeStatus();      
     paintSmc(symbol, m);
     syncSmcControls();
     bindSmcControls();

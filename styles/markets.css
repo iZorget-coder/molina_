@@ -362,7 +362,7 @@
   .smc-toggle[aria-pressed="true"] .smc-toggle__track { background: var(--accent); }
   .smc-toggle[aria-pressed="true"] .smc-toggle__track i {
     transform: translateX(12px);
-    background: #fff;
+    background: var(--on-accent);
   }
 
   .smc-layers {
