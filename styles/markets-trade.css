@@ -8,8 +8,8 @@
 
   .tag--flat {
     color: var(--flat);
-    background: rgba(245, 158, 11, 0.12);
-    border-color: rgba(245, 158, 11, 0.4);
+    background: var(--flat-bg);
+    border-color: var(--flat-border);
   }
 
   .prediction__icon--down {
@@ -20,18 +20,18 @@
 
   .prediction__icon--flat {
     color: var(--flat);
-    background: rgba(245, 158, 11, 0.12);
-    border-color: rgba(245, 158, 11, 0.4);
+    background: var(--flat-bg);
+    border-color: var(--flat-border);
   }
 
   .prediction__icon--none {
     color: var(--text-muted);
-    background: #1e2842;
-    border-color: #2c3857;
+    background: var(--bg-raised);
+    border-color: var(--border-strong);
   }
 
   .bar__fill--other {
-    background: #3a4668;
+    background: var(--border-strong);
   }
 
   /* where the entry, stop and target came from */
@@ -46,7 +46,7 @@
     grid-template-columns: 52px minmax(0, 1fr);
     gap: 10px;
     padding: 4px 0;
-    font-size: 13px;
+    font-size: 12px;
     line-height: 1.4;
   }
 
@@ -59,7 +59,6 @@
     overflow-wrap: anywhere;
   }
 }
-
 
 [data-market] {
   cursor: pointer;

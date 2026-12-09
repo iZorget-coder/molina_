@@ -10,7 +10,9 @@
        local("Liberation Mono"), local("DejaVu Sans Mono"), local("Roboto Mono");
 }
 
-:root {
+/* "html:root" is more specific than the plain ":root" blocks left in older stylesheets,
+   so these tokens win no matter what order the files load in. */
+html:root {
   color-scheme: dark;
 
   /* type */
@@ -63,9 +65,9 @@
   --radius: 10px;
 }
 
-html { font-size: 15px; -webkit-font-smoothing: antialiased; text-size-adjust: 100%; }
+html:root { font-size: 15px; -webkit-font-smoothing: antialiased; text-size-adjust: 100%; }
 
-body {
+html body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
