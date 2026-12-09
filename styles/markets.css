@@ -729,44 +729,36 @@
 .session__at::before { content: "·"; margin: 0 5px 0 1px; }
 
 .session__since { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--text-muted, var(--text-muted)); }
- 
+/* phones: wrap chips onto extra rows rather than cutting the percentage off */
 @media (max-width: 560px) {
   .session { margin-bottom: -10px; }
 
   .session__steps {
-    flex-wrap: wrap;            
-    overflow: visible;         
+    flex-wrap: wrap;
+    overflow: visible;
     margin: 0;
     padding: 0 0 2px;
-    scrollbar-width: none;
   }
-  .session__steps::-webkit-scrollbar { display: none; }
 
   .session__step {
-    flex: 0 1 auto;               
-    min-width: 0;                 
-    white-space: normal;           
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    min-width: 0;
+    white-space: normal;
     row-gap: 2px;
     column-gap: 6px;
   }
 
- 
-  .session__dot { align-self: flex-start; margin-top: 3px; }
+  .session__dot { align-self: center; }
 
- 
-     and bias never get clipped */
-  .session__step.is-current {
-    padding: 4px 11px 4px 9px;
-  }
+  .session__step.is-current { padding: 4px 11px 4px 9px; }
 
- 
+  /* percentage is never hidden on phones */
   .session__pct { display: inline; }
   .session__bias { display: inline-flex; align-items: center; gap: 2px; }
-
- 
   .session__at { white-space: nowrap; }
 }
-
 @media (max-width: 600px) {
   .prediction__head .tag {
     margin-left: 0;
