@@ -388,7 +388,7 @@ function ensureCalcStyle() {
       .rrc__calc{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border,#1a2124);font-size:13px;color:var(--text-light,#b4b6b9)}
       .rrc__calc span:nth-child(even){text-align:right;font-weight:600;font-family:'Space Mono',monospace;color:var(--text,#fcfcfe)}
       .rrc__add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:40px;margin-bottom:18px;border:1px dashed var(--border,#2a3235);border-radius:8px;background:transparent;color:var(--accent-soft,#c8ff00);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
-      .rrc__add:hover{border-color:var(--accent,#c8ff00);background:rgba(99,102,241,.1)}
+      .rrc__add:hover{border-color:var(--accent,#c8ff00);background:rgba(200,255,0,.08)}
       .rrc__tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
       .rrc__tile{padding:12px 14px;border:1px solid;border-radius:10px}
       .rrc__tile small{display:block;font-size:12px;color:var(--text-light,#b4b6b9)}

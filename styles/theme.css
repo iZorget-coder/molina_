@@ -120,7 +120,6 @@ svg[width="14"] { width: 12px; height: 12px; }
 
 /* ---------- Position calculator: dark text on the lime button ---------- */
 html body .rrc-open,
-html body .rrc__add,
 html body .rrc__go,
 html body .rrc__seg.is-active,
 html body .rrc__seg[aria-pressed="true"],
@@ -128,4 +127,7 @@ html body .rrc__seg[aria-selected="true"] {
   color: var(--on-accent) !important;
 }
 html body .rrc-open svg,
-html body .rrc__add span { color: inherit; stroke: currentColor; }
+
+
+/* "+ Add position" is an outlined (ghost) button: lime text, not dark */
+html body .rrc__add { color: var(--accent) !important; }
