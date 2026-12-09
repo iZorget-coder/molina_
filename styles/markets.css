@@ -729,6 +729,7 @@
 .session__at::before { content: "·"; margin: 0 5px 0 1px; }
 
 .session__since { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--text-muted, var(--text-muted)); }
+
 /* phones: wrap chips onto extra rows rather than cutting the percentage off */
 @media (max-width: 560px) {
   .session { margin-bottom: -10px; }
