@@ -244,10 +244,15 @@ function openTimeSast(key, ref) {
     const wall = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: o.tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' })
       .formatToParts(new Date(guess)).map((x) => [x.type, x.value]));
     const offset = Date.UTC(+wall.year, +wall.month - 1, +wall.day, +wall.hour, +wall.minute) - guess;
-    return new Intl.DateTimeFormat('en-GB', { timeZone: SAST, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(guess - offset));
+
+    // Actual UTC instant of the city's open
+    const openUtc = guess - offset;
+
+    // Subtract 1 hour
+    return new Intl.DateTimeFormat('en-GB', { timeZone: SAST, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .format(new Date(openUtc - 60 * 60 * 1000));
   } catch { return ''; }
 }
-
 function paintSession(m, has) {
   const card = $('pred-title')?.closest('.prediction');
   if (!card) return;
