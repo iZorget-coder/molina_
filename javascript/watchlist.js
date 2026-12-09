@@ -383,7 +383,7 @@ function lastCloses(market, n = 5) {
 }
 
 function sparkPolyline(market) {
-  const closes = lastCloses(market, 5);
+  const closes = lastCloses(market, 10);
   if (closes.length < 2) return '';
 
   const lo = Math.min(...closes);
