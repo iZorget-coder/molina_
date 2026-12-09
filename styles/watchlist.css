@@ -1,67 +1,7 @@
 /* watchlist.css for watchlist.html */
 :root {
-
-  --bg: #090d1a;
-
-  --bg-nav: #0b1020;
-
-  --bg-card: #101830;
-
-  --bg-hover: #141e38;
-
-  --bg-inset: #16203a;
-
-  --border: #1b2540;
-
-  --track: #1f2a45;
-
-
-
-  --text: #f3f5fb;
-
-  --text-muted: #8b95ad;
-
-  --text-light: #aab3c8;
-
-
-
-  --accent: #6366f1;
-
-  --accent-hover: #7477f5;
-
-  --accent-soft: #818cf8;
-
-
-
-  --up: #22c55e;
-
-  --up-bg: rgba(34, 197, 94, 0.12);
-
-  --up-border: rgba(34, 197, 94, 0.35);
-
-
-
-  --down: #ef4444;
-
-  --down-bg: rgba(239, 68, 68, 0.12);
-
-  --down-border: rgba(239, 68, 68, 0.4);
-
-
-
-  --flat: #f59e0b;
-
-  --flat-bg: rgba(245, 158, 11, 0.12);
-
-  --flat-border: rgba(245, 158, 11, 0.4);
-
-
-
-  --topbar-h: 70px;
-
+  --topbar-h: 64px;
 }
-
-
 
 *,
 
@@ -73,8 +13,6 @@
 
 }
 
-
-
 html,
 
 body {
@@ -85,15 +23,13 @@ body {
 
 }
 
-
-
 body {
 
   min-height: 100vh;
 
-  font-family: "Space Mono", monospace;
+  font-family: var(--font-sans);
 
-  font-size: 14px;
+  font-size: 13px;
 
   line-height: 1.4;
 
@@ -105,8 +41,6 @@ body {
 
 }
 
-
-
 h1,
 
 p {
@@ -114,8 +48,6 @@ p {
   margin: 0;
 
 }
-
-
 
 a {
 
@@ -125,25 +57,19 @@ a {
 
 }
 
-
-
 button,
 
 input {
 
- font-family: "Space Mono", monospace;
+ font-family: var(--font-sans);
 
 }
-
-
 
 [hidden] {
 
   display: none !important;
 
 }
-
-
 
 /* ---------- Top bar ---------- */
 
@@ -165,8 +91,6 @@ input {
 
 }
 
-
-
 .topbar__left,
 
 .topbar__right {
@@ -176,8 +100,6 @@ input {
   align-items: center;
 
 }
-
-
 
 .brand {
 
@@ -190,8 +112,6 @@ input {
   margin-right: 34px;
 
 }
-
-
 
 .brand__logo {
 
@@ -207,23 +127,19 @@ input {
 
   background: var(--accent);
 
-  color: #fff;
+  color: var(--on-accent);
 
 }
 
-
-
 .brand__name {
 
-  font-size: 20px;
+  font-size: 18px;
 
   font-weight: 600;
 
   letter-spacing: -0.01em;
 
 }
-
-
 
 .nav {
 
@@ -233,8 +149,6 @@ input {
 
 }
 
-
-
 .nav__link {
 
   padding: 9px 14px;
@@ -243,7 +157,7 @@ input {
 
   color: var(--text-light);
 
-  font-size: 15px;
+  font-size: 14px;
 
   font-weight: 500;
 
@@ -251,25 +165,19 @@ input {
 
 }
 
-
-
 .nav__link:hover {
 
   color: var(--text);
 
 }
 
-
-
 .nav__link.is-active {
 
-  background: #19233c;
+  background: var(--bg-active);
 
   color: var(--text);
 
 }
-
-
 
 .search {
 
@@ -295,15 +203,11 @@ input {
 
 }
 
-
-
 .search:focus-within {
 
   border-color: var(--accent);
 
 }
-
-
 
 .search input {
 
@@ -319,19 +223,15 @@ input {
 
   color: var(--text);
 
-  font-size: 15px;
+  font-size: 14px;
 
 }
-
-
 
 .search input::placeholder {
 
   color: var(--text-muted);
 
 }
-
-
 
 .avatar {
 
@@ -357,8 +257,6 @@ input {
 
 }
 
-
-
 /* ---------- Buttons ---------- */
 
 .btn {
@@ -381,7 +279,7 @@ input {
 
   color: var(--text);
 
-  font-size: 16px;
+  font-size: 15px;
 
   font-weight: 600;
 
@@ -391,15 +289,11 @@ input {
 
 }
 
-
-
 .btn:hover {
 
   background: var(--bg-hover);
 
 }
-
-
 
 .btn--primary {
 
@@ -407,11 +301,9 @@ input {
 
   border-color: var(--accent);
 
-  color: #fff;
+  color: var(--on-accent);
 
 }
-
-
 
 .btn--primary:hover {
 
@@ -420,8 +312,6 @@ input {
   border-color: var(--accent-soft);
 
 }
-
-
 
 .btn-remove {
 
@@ -445,8 +335,6 @@ input {
 
 }
 
-
-
 .btn-remove:hover {
 
   background: var(--down-bg);
@@ -454,8 +342,6 @@ input {
   color: var(--down);
 
 }
-
-
 
 .view-loading,
 
@@ -469,15 +355,11 @@ input {
 
   color: var(--text-muted);
 
-  font-size: 14px;
+  font-size: 13px;
 
 }
 
-
-
 .view-error { color: var(--down); }
-
-
 
 /* ---------- Page ---------- */
 
@@ -491,8 +373,6 @@ input {
 
 }
 
-
-
 .page__head {
 
   display: flex;
@@ -505,11 +385,9 @@ input {
 
 }
 
-
-
 .page__head h1 {
 
-  font-size: 32px;
+  font-size: 28px;
 
   font-weight: 700;
 
@@ -517,19 +395,15 @@ input {
 
 }
 
-
-
 .page__head p {
 
   margin-top: 4px;
 
-  font-size: 15px;
+  font-size: 14px;
 
   color: var(--text-light);
 
 }
-
-
 
 /* ---------- Stats ---------- */
 
@@ -544,8 +418,6 @@ input {
   margin-bottom: 28px;
 
 }
-
-
 
 .stat {
 
@@ -565,8 +437,6 @@ input {
 
 }
 
-
-
 .stat__icon {
 
   display: grid;
@@ -583,11 +453,9 @@ input {
 
   border-radius: 10px;
 
-  font-size: 18px;
+  font-size: 16.5px;
 
 }
-
-
 
 .stat__icon--up   { color: var(--up);   background: var(--up-bg);   border-color: var(--up-border); }
 
@@ -595,11 +463,9 @@ input {
 
 .stat__icon--flat { color: var(--flat); background: var(--flat-bg); border-color: var(--flat-border); }
 
-
-
 .stat__num {
 
-  font-size: 26px;
+  font-size: 23px;
 
   font-weight: 700;
 
@@ -607,19 +473,15 @@ input {
 
 }
 
-
-
 .stat__label {
 
   margin-top: 2px;
 
-  font-size: 15px;
+  font-size: 14px;
 
   color: var(--text-light);
 
 }
-
-
 
 /* ---------- Filter chips ---------- */
 
@@ -634,8 +496,6 @@ input {
   margin-bottom: 26px;
 
 }
-
-
 
 .chip {
 
@@ -653,7 +513,7 @@ input {
 
   color: var(--text-light);
 
-  font-size: 15px;
+  font-size: 14px;
 
   font-weight: 500;
 
@@ -663,8 +523,6 @@ input {
 
 }
 
-
-
 .chip:hover {
 
   color: var(--text);
@@ -673,19 +531,15 @@ input {
 
 }
 
-
-
 .chip.is-active {
 
-  background: #1a1f4d;
+  background: var(--accent-bg);
 
   border-color: var(--accent);
 
   color: var(--text);
 
 }
-
-
 
 /* ---------- Table ---------- */
 
@@ -701,8 +555,6 @@ input {
 
 }
 
-
-
 .table {
 
   width: 100%;
@@ -713,13 +565,11 @@ input {
 
 }
 
-
-
 .table th {
 
   padding: 18px 0;
 
-  font-size: 13px;
+  font-size: 12.5px;
 
   font-weight: 600;
 
@@ -737,8 +587,6 @@ input {
 
 }
 
-
-
 .table td {
 
   padding: 0;
@@ -747,13 +595,11 @@ input {
 
   vertical-align: middle;
 
-  font-size: 16px;
+  font-size: 15px;
 
   border-bottom: 1px solid var(--border);
 
 }
-
-
 
 .table tbody tr:last-child td {
 
@@ -761,23 +607,17 @@ input {
 
 }
 
-
-
 .table tbody tr {
 
   transition: background 0.15s;
 
 }
 
-
-
 .table tbody tr:hover {
 
   background: var(--bg-hover);
 
 }
-
-
 
 /* Column sizing & padding */
 
@@ -795,25 +635,19 @@ input {
 
 .col-actions { width: 6%;  padding: 0 26px 0 18px !important; }
 
-
-
 .num {
 
   text-align: right !important;
 
 }
 
-
-
 .table td.col-close {
 
   font-weight: 600;
 
-  font-size: 17px;
+  font-size: 16px;
 
 }
-
-
 
 .table td.col-change {
 
@@ -821,27 +655,21 @@ input {
 
 }
 
-
-
 .market__name {
 
-  font-size: 17px;
+  font-size: 16px;
 
   font-weight: 600;
 
 }
 
-
-
 .market__type {
 
-  font-size: 14px;
+  font-size: 13px;
 
   color: var(--text-light);
 
 }
-
-
 
 /* Prediction tag */
 
@@ -855,7 +683,7 @@ input {
 
   border-radius: 5px;
 
-  font-size: 14px;
+  font-size: 13px;
 
   font-weight: 600;
 
@@ -863,15 +691,11 @@ input {
 
 }
 
-
-
 .tag--up   { color: var(--up);   background: var(--up-bg);   border-color: var(--up-border); }
 
 .tag--down { color: var(--down); background: var(--down-bg); border-color: var(--down-border); }
 
 .tag--flat { color: var(--flat); background: var(--flat-bg); border-color: var(--flat-border); }
-
-
 
 /* Confidence */
 
@@ -887,8 +711,6 @@ input {
 
 }
 
-
-
 .bar {
 
   width: 132px;
@@ -903,8 +725,6 @@ input {
 
 }
 
-
-
 .bar__fill {
 
   height: 100%;
@@ -915,8 +735,6 @@ input {
 
 }
 
-
-
 /* Market name links to the market detail page */
 
 .market__link {
@@ -924,8 +742,6 @@ input {
   transition: color 0.15s;
 
 }
-
-
 
 .table tbody tr:hover .market__link,
 
@@ -935,8 +751,6 @@ input {
 
 }
 
-
-
 /* Change colours */
 
 .up      { color: var(--up); }
@@ -944,8 +758,6 @@ input {
 .down    { color: var(--down); }
 
 .neutral { color: var(--text-light); }
-
-
 
 /* ---------- Key ---------- */
 
@@ -961,13 +773,11 @@ input {
 
   margin-top: 28px;
 
-  font-size: 14px;
+  font-size: 13px;
 
   color: var(--text-light);
 
 }
-
-
 
 .key strong {
 
@@ -976,8 +786,6 @@ input {
   font-weight: 600;
 
 }
-
-
 
 .key i {
 
@@ -989,15 +797,11 @@ input {
 
 }
 
-
-
 .key .flat-icon {
 
   color: var(--flat);
 
 }
-
-
 
 /* ---------- Responsive ---------- */
 
@@ -1009,8 +813,6 @@ input {
 
   }
 
-
-
   .stats {
 
     grid-template-columns: 1fr;
@@ -1018,8 +820,6 @@ input {
   }
 
 }
-
-
 
 @media (max-width: 800px) {
 
@@ -1031,15 +831,11 @@ input {
 
   }
 
-
-
   .topbar {
 
     padding: 0 16px;
 
   }
-
-
 
   .page {
 
@@ -1047,15 +843,11 @@ input {
 
   }
 
-
-
   .page__head h1 {
 
-    font-size: 26px;
+    font-size: 23px;
 
   }
-
-
 
   .chips,
 
@@ -1067,23 +859,17 @@ input {
 
 }
 
-
-
 /* ==========================================================
 
    Add market modal
 
    ========================================================== */
 
-
-
 body:has(.add-modal[open]) {
 
   overflow: hidden;
 
 }
-
-
 
 .add-modal {
 
@@ -1111,8 +897,6 @@ body:has(.add-modal[open]) {
 
 }
 
-
-
 .add-modal[open] {
 
   display: flex;
@@ -1123,15 +907,11 @@ body:has(.add-modal[open]) {
 
 }
 
-
-
 .add-modal::backdrop {
 
   background: rgba(4, 7, 16, 0.72);
 
 }
-
-
 
 @keyframes add-modal-in {
 
@@ -1141,15 +921,11 @@ body:has(.add-modal[open]) {
 
 }
 
-
-
 @media (prefers-reduced-motion: reduce) {
 
   .add-modal[open] { animation: none; }
 
 }
-
-
 
 .add-modal__head {
 
@@ -1167,13 +943,11 @@ body:has(.add-modal[open]) {
 
 }
 
-
-
 .add-modal__head h2 {
 
   margin: 0;
 
-  font-size: 20px;
+  font-size: 18px;
 
   font-weight: 700;
 
@@ -1181,19 +955,15 @@ body:has(.add-modal[open]) {
 
 }
 
-
-
 .add-modal__head p {
 
   margin: 2px 0 0;
 
-  font-size: 14px;
+  font-size: 13px;
 
   color: var(--text-muted);
 
 }
-
-
 
 .add-modal__close {
 
@@ -1221,8 +991,6 @@ body:has(.add-modal[open]) {
 
 }
 
-
-
 .add-modal__close:hover {
 
   background: var(--bg-inset);
@@ -1230,8 +998,6 @@ body:has(.add-modal[open]) {
   color: var(--text);
 
 }
-
-
 
 .add-modal__empty {
 
@@ -1243,13 +1009,11 @@ body:has(.add-modal[open]) {
 
   background: var(--bg-inset);
 
-  font-size: 14px;
+  font-size: 13px;
 
   color: var(--text-light);
 
 }
-
-
 
 .add-modal__list {
 
@@ -1281,8 +1045,6 @@ body:has(.add-modal[open]) {
 
 }
 
-
-
 .add-modal__row {
 
   position: relative;
@@ -1307,25 +1069,19 @@ body:has(.add-modal[open]) {
 
 }
 
-
-
 .add-modal__row:hover {
 
   background: var(--bg-inset);
 
 }
 
-
-
 .add-modal__row:has(input:checked:not(:disabled)) {
 
   border-color: var(--accent);
 
-  background: #1a1f4d;
+  background: var(--accent-bg);
 
 }
-
-
 
 .add-modal__row:has(input:focus-visible) {
 
@@ -1334,8 +1090,6 @@ body:has(.add-modal[open]) {
   outline-offset: 2px;
 
 }
-
-
 
 .add-modal__row input {
 
@@ -1355,8 +1109,6 @@ body:has(.add-modal[open]) {
 
 }
 
-
-
 .add-modal__box {
 
   display: grid;
@@ -1367,25 +1119,21 @@ body:has(.add-modal[open]) {
 
   height: 22px;
 
-  border: 1.5px solid #3a4668;
+  border: 1.5px solid var(--border-strong);
 
   border-radius: 6px;
 
-  color: #fff;
+  color: var(--on-accent);
 
   transition: background 0.15s, border-color 0.15s;
 
 }
-
-
 
 .add-modal__box svg {
 
   opacity: 0;
 
 }
-
-
 
 .add-modal__row input:checked + .add-modal__box {
 
@@ -1395,15 +1143,11 @@ body:has(.add-modal[open]) {
 
 }
 
-
-
 .add-modal__row input:checked + .add-modal__box svg {
 
   opacity: 1;
 
 }
-
-
 
 .add-modal__name {
 
@@ -1415,11 +1159,9 @@ body:has(.add-modal[open]) {
 
 }
 
-
-
 .add-modal__name strong {
 
-  font-size: 16px;
+  font-size: 15px;
 
   font-weight: 600;
 
@@ -1427,29 +1169,23 @@ body:has(.add-modal[open]) {
 
 }
 
-
-
 .add-modal__name span {
 
-  font-size: 13px;
+  font-size: 12.5px;
 
   color: var(--text-muted);
 
 }
 
-
-
 .add-modal__price {
 
-  font-size: 16px;
+  font-size: 15px;
 
   font-weight: 600;
 
   text-align: right;
 
 }
-
-
 
 .add-modal__tag,
 
@@ -1463,15 +1199,13 @@ body:has(.add-modal[open]) {
 
   border-radius: 5px;
 
-  font-size: 13px;
+  font-size: 12.5px;
 
   font-weight: 600;
 
   white-space: nowrap;
 
 }
-
-
 
 .add-modal__tag--up {
 
@@ -1483,8 +1217,6 @@ body:has(.add-modal[open]) {
 
 }
 
-
-
 .add-modal__tag--down {
 
   color: var(--down);
@@ -1494,8 +1226,6 @@ body:has(.add-modal[open]) {
   border-color: var(--down-border);
 
 }
-
-
 
 .add-modal__tag--flat {
 
@@ -1507,21 +1237,17 @@ body:has(.add-modal[open]) {
 
 }
 
-
-
 .add-modal__pill {
 
   display: none;
 
   color: var(--text-light);
 
-  background: #1e2842;
+  background: var(--bg-raised);
 
-  border-color: #2c3857;
+  border-color: var(--border-strong);
 
 }
-
-
 
 .add-modal__row:has(input:disabled) {
 
@@ -1529,23 +1255,17 @@ body:has(.add-modal[open]) {
 
 }
 
-
-
 .add-modal__row:has(input:disabled):hover {
 
   background: transparent;
 
 }
 
-
-
 .add-modal__row:has(input:disabled) input {
 
   cursor: default;
 
 }
-
-
 
 .add-modal__row:has(input:disabled) .add-modal__name,
 
@@ -1555,17 +1275,13 @@ body:has(.add-modal[open]) {
 
 }
 
-
-
 .add-modal__row:has(input:disabled) .add-modal__box {
 
-  border-color: #2a3350;
+  border-color: var(--border-strong);
 
-  background: #2a3350;
+  background: var(--border-strong);
 
 }
-
-
 
 .add-modal__row:has(input:disabled) .add-modal__box svg {
 
@@ -1573,23 +1289,17 @@ body:has(.add-modal[open]) {
 
 }
 
-
-
 .add-modal__row:has(input:disabled) .add-modal__tag {
 
   display: none;
 
 }
 
-
-
 .add-modal__row:has(input:disabled) .add-modal__pill {
 
   display: inline-block;
 
 }
-
-
 
 .add-modal__foot {
 
@@ -1609,19 +1319,15 @@ body:has(.add-modal[open]) {
 
 }
 
-
-
 .add-modal__count {
 
   margin: 0;
 
-  font-size: 14px;
+  font-size: 13px;
 
   color: var(--text-muted);
 
 }
-
-
 
 .add-modal__actions {
 
@@ -1632,8 +1338,6 @@ body:has(.add-modal[open]) {
   gap: 10px;
 
 }
-
-
 
 .add-modal__btn {
 
@@ -1653,9 +1357,9 @@ body:has(.add-modal[open]) {
 
   color: var(--text-light);
 
-  font-family: "Space Mono", monospace;
+  font-family: var(--font-sans);
 
-  font-size: 15px;
+  font-size: 14px;
 
   font-weight: 600;
 
@@ -1665,8 +1369,6 @@ body:has(.add-modal[open]) {
 
 }
 
-
-
 .add-modal__btn:hover {
 
   background: var(--bg-inset);
@@ -1675,29 +1377,23 @@ body:has(.add-modal[open]) {
 
 }
 
-
-
 .add-modal__btn--primary {
 
   border-color: transparent;
 
   background: var(--accent);
 
-  color: #fff;
+  color: var(--on-accent);
 
 }
-
-
 
 .add-modal__btn--primary:hover {
 
   background: var(--accent-hover);
 
-  color: #fff;
+  color: var(--on-accent);
 
 }
-
-
 
 .add-modal__btn:disabled {
 
@@ -1707,15 +1403,11 @@ body:has(.add-modal[open]) {
 
 }
 
-
-
 .add-modal__btn--primary:disabled:hover {
 
   background: var(--accent);
 
 }
-
-
 
 .add-modal__btn:focus-visible,
 
@@ -1727,24 +1419,18 @@ body:has(.add-modal[open]) {
 
 }
 
-
-
 #watchlist-table tbody tr[data-open-market] { cursor: pointer; }
 #watchlist-table tbody tr[data-open-market]:hover { background: rgba(255, 255, 255, 0.03); }
 #watchlist-table tbody tr[data-open-market]:focus-visible {
-  outline: 2px solid #818cf8;
+  outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
-
-
 
 @media (max-width: 560px) {
 
   .add-modal__head,
 
   .add-modal__foot { padding-left: 16px; padding-right: 16px; }
-
-
 
   .add-modal__list {
 
@@ -1758,13 +1444,9 @@ body:has(.add-modal[open]) {
 
   }
 
-
-
   .add-modal__row { grid-template-columns: 22px minmax(0, 1fr) auto; }
 
   .add-modal__price { display: none; }
-
-
 
   .add-modal__foot {
 
@@ -1774,19 +1456,15 @@ body:has(.add-modal[open]) {
 
   }
 
-
-
   .add-modal__count {
 
     min-width: 0;
 
-    font-size: 13px;
+    font-size: 12.5px;
 
     white-space: nowrap;
 
   }
-
-
 
   .add-modal__actions {
 
@@ -1796,21 +1474,15 @@ body:has(.add-modal[open]) {
 
   }
 
-
-
   .add-modal__btn {
 
     padding: 0 14px;
 
-    font-size: 14px;
+    font-size: 13px;
 
   }
 
 }
-
-
-
-
 
 /* ==========================================================
 
@@ -1818,11 +1490,7 @@ body:has(.add-modal[open]) {
 
    ========================================================== */
 
-
-
 @media (max-width: 560px) {
-
-
 
   /* Page layout */
 
@@ -1842,8 +1510,6 @@ body:has(.add-modal[open]) {
 
   }
 
-
-
   /* Page heading */
 
   .page__head {
@@ -1856,25 +1522,19 @@ body:has(.add-modal[open]) {
 
   }
 
-
-
   .page__head h1 {
 
-    font-size: 27px;
+    font-size: 24px;
 
     line-height: 1.2;
 
   }
 
-
-
   .page__head p {
 
-    font-size: 13px;
+    font-size: 12.5px;
 
   }
-
-
 
   /* Add market button */
 
@@ -1896,8 +1556,6 @@ body:has(.add-modal[open]) {
 
   }
 
-
-
   .page__head .btn svg {
 
     width: 22px;
@@ -1905,8 +1563,6 @@ body:has(.add-modal[open]) {
     height: 22px;
 
   }
-
-
 
   /* Filter chips */
 
@@ -1926,15 +1582,11 @@ body:has(.add-modal[open]) {
 
   }
 
-
-
   .chips::-webkit-scrollbar {
 
     display: none;
 
   }
-
-
 
   .chip {
 
@@ -1944,13 +1596,11 @@ body:has(.add-modal[open]) {
 
     padding: 0 18px;
 
-    font-size: 14px;
+    font-size: 13px;
 
     border-radius: 9px;
 
   }
-
-
 
   /* Transform desktop table into mobile cards */
 
@@ -1972,15 +1622,11 @@ body:has(.add-modal[open]) {
 
   }
 
-
-
   #watchlist-table thead {
 
     display: none;
 
   }
-
-
 
   #watchlist-table tbody {
 
@@ -1993,8 +1639,6 @@ body:has(.add-modal[open]) {
     width: 100%;
 
   }
-
-
 
   /* Individual market card */
 
@@ -2018,8 +1662,6 @@ body:has(.add-modal[open]) {
 
     row-gap: 16px;
 
-
-
     width: 100%;
 
     min-width: 0;
@@ -2028,29 +1670,21 @@ body:has(.add-modal[open]) {
 
     padding: 19px 18px;
 
-
-
     background: var(--bg-card);
 
     border: 1px solid var(--border);
 
     border-radius: 12px;
 
-
-
     transition: background 0.15s;
 
   }
-
-
 
   #watchlist-table tbody tr:hover {
 
     background: var(--bg-hover);
 
   }
-
-
 
   /* Reset desktop table cell styling */
 
@@ -2069,13 +1703,11 @@ body:has(.add-modal[open]) {
     border: 0;
     
 
-    font-size: 14px;
+    font-size: 13px;
 
     vertical-align: middle;
 
   }
-
-
 
   /* Market name and symbol */
 
@@ -2095,11 +1727,9 @@ body:has(.add-modal[open]) {
 
   }
 
-
-
   .market__name {
 
-    font-size: 17px;
+    font-size: 16px;
 
     font-weight: 600;
 
@@ -2107,11 +1737,9 @@ body:has(.add-modal[open]) {
 
   }
 
-
-
   .market__type {
 
-    font-size: 13px;
+    font-size: 12.5px;
 
     color: var(--text-light);
 
@@ -2119,15 +1747,13 @@ body:has(.add-modal[open]) {
 
   }
 
-
-
   /* Last closing price */
 
   #watchlist-table tbody td.col-close {
 
     grid-area: close;
 
-    font-size: 17px;
+    font-size: 16px;
 
     font-weight: 700;
 
@@ -2136,8 +1762,6 @@ body:has(.add-modal[open]) {
     white-space: nowrap;
 
   }
-
-
 
   /* Forecast badge */
 
@@ -2149,8 +1773,6 @@ body:has(.add-modal[open]) {
 
   }
 
-
-
   .tag {
 
     display: inline-block;
@@ -2159,7 +1781,7 @@ body:has(.add-modal[open]) {
 
     padding: 7px 10px;
 
-    font-size: 13px;
+    font-size: 12.5px;
 
     line-height: 1.2;
 
@@ -2169,15 +1791,13 @@ body:has(.add-modal[open]) {
 
   }
 
-
-
   /* Daily percentage change */
 
   #watchlist-table tbody td.col-change {
 
     grid-area: change;
 
-    font-size: 15px;
+    font-size: 14px;
 
     font-weight: 600;
 
@@ -2186,8 +1806,6 @@ body:has(.add-modal[open]) {
     white-space: nowrap;
 
   }
-
-
 
   /* Remove button */
 
@@ -2207,8 +1825,6 @@ body:has(.add-modal[open]) {
 
   }
 
-
-
   #watchlist-table tbody td.col-actions .btn-remove {
 
     width: 30px;
@@ -2216,8 +1832,6 @@ body:has(.add-modal[open]) {
     height: 30px;
 
   }
-
-
 
   /* Empty/loading/error states */
 
@@ -2229,21 +1843,15 @@ body:has(.add-modal[open]) {
 
     padding: 28px 12px;
 
-    font-size: 13px;
+    font-size: 12.5px;
 
   }
 
-
-
 }
-
-
 
 /* Smaller phones */
 
 @media (max-width: 380px) {
-
-
 
   .page {
 
@@ -2253,8 +1861,6 @@ body:has(.add-modal[open]) {
 
   }
 
-
-
   #watchlist-table tbody tr {
 
     padding: 17px 13px;
@@ -2263,15 +1869,11 @@ body:has(.add-modal[open]) {
 
   }
 
-
-
   .market__name {
 
-    font-size: 15px;
+    font-size: 14px;
 
   }
-
-
 
   .market__type {
 
@@ -2279,15 +1881,11 @@ body:has(.add-modal[open]) {
 
   }
 
-
-
   #watchlist-table tbody td.col-close {
 
-    font-size: 15px;
+    font-size: 14px;
 
   }
-
-
 
   .tag {
 
@@ -2297,25 +1895,17 @@ body:has(.add-modal[open]) {
 
   }
 
-
-
   #watchlist-table tbody td.col-change {
 
-    font-size: 13px;
+    font-size: 12.5px;
 
   }
 
-
-
 }
-
-
 
 /* Prevent unwanted horizontal scrolling */
 
 @media (max-width: 560px) {
-
-
 
   html,
 
@@ -2329,8 +1919,6 @@ body:has(.add-modal[open]) {
 
   }
 
-
-
   .table-wrap {
 
     width: 100%;
@@ -2343,6 +1931,16 @@ body:has(.add-modal[open]) {
 
   }
 
-
-
 }
+/* numbers in the code font */
+.table td.col-close, .table td.col-change, .table td.col-conf, .stat__num, .add-modal__price, .conf {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+/* active chip / nav, OpenRouter style: lime text on a faint lime tint */
+.chip.is-active, .nav__link.is-active {
+  background: var(--accent-bg);
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+.nav__link.is-active { border-color: transparent; }

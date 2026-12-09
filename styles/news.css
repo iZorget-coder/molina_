@@ -38,7 +38,7 @@
   }
 
   .news-head__title h1 {
-    font-size: 32px;
+    font-size: 24px;
     font-weight: 700;
     letter-spacing: -0.01em;
     line-height: 1.15;
@@ -46,7 +46,7 @@
 
   .news-head__title p {
     margin-top: 2px;
-    font-size: 16px;
+    font-size: 14px;
     color: var(--text-light);
   }
 
@@ -57,13 +57,13 @@
   }
 
   .news-filter {
-    height: 36px;
-    padding: 0 16px;
+    height: 30px;
+    padding: 0 12px;
     border: 1px solid var(--border);
     border-radius: 8px;
     background: transparent;
     color: var(--text-light);
-    font-size: 15px;
+    font-size: 13.5px;
     font-weight: 500;
     cursor: pointer;
     transition: background 0.15s, color 0.15s, border-color 0.15s;
@@ -75,8 +75,8 @@
   }
 
   .news-filter.is-active {
-    background: #1a1f4d;
-    border-color: var(--accent);
+    background: var(--accent-bg);
+    border-color: var(--accent-line);
     color: var(--text);
   }
 
@@ -111,14 +111,14 @@
   }
 
   .news-col__head h2 {
-    font-size: 21px;
+    font-size: 17.5px;
     font-weight: 700;
     letter-spacing: -0.01em;
   }
 
   .news-col__count {
     margin-left: auto;
-    font-size: 14px;
+    font-size: 13px;
     color: var(--text-muted);
   }
 
@@ -140,7 +140,7 @@
   }
 
   .story:hover {
-    border-color: var(--accent);
+    border-color: var(--accent-line);
   }
 
     .story__thumb {
@@ -174,9 +174,9 @@
   .story__tag {
     padding: 3px 9px;
     border-radius: 4px;
-    background: #1e2842;
+    background: var(--bg-raised);
     color: var(--text-light);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
     letter-spacing: 0.04em;
     line-height: 1.3;
@@ -185,7 +185,7 @@
 
   .story__title {
     margin-top: 8px;
-    font-size: 18px;
+    font-size: 15.5px;
     font-weight: 600;
     line-height: 1.3;
     text-wrap: balance;
@@ -197,7 +197,7 @@
     gap: 8px;
     margin-top: auto;
     padding-top: 10px;
-    font-size: 14px;
+    font-size: 13px;
     color: var(--text-muted);
   }
 
@@ -222,6 +222,6 @@
 
     .story { gap: 14px; padding: 14px; }
     .story__thumb { width: 84px; height: 84px; }
-    .story__title { font-size: 16px; }
+    .story__title { font-size: 14px; }
   }
 }

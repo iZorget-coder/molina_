@@ -7,21 +7,21 @@
   --bg-inset: #16203a;
   --border: #1c2742;
   --border-soft: #17213a;
-  --track: #1f2a45;
+  --track: var(--track);
 
-  --text: #f1f4fb;
-  --text-muted: #8b95ad;
-  --text-light: #a9b2c7;
+  --text: var(--text);
+  --text-muted: var(--text-muted);
+  --text-light: var(--text-light);
 
-  --accent: #6366f1;
-  --accent-hover: #7477f5;
-  --accent-soft: #818cf8;
+  --accent: var(--accent);
+  --accent-hover: var(--accent-hover);
+  --accent-soft: var(--accent);
 
-  --up: #22c55e;
+  --up: var(--up);
   --up-bg: rgba(34, 197, 94, 0.12);
   --up-border: rgba(34, 197, 94, 0.35);
 
-  --down: #ef4444;
+  --down: var(--down);
   --down-bg: rgba(239, 68, 68, 0.12);
   --down-border: rgba(239, 68, 68, 0.4);
 
@@ -97,7 +97,7 @@
   .market-head__title { min-width: 0; }
 
   .market-head__title h1 {
-    font-size: 28px;
+    font-size: 22px;
     font-weight: 700;
     line-height: 1.15;
     letter-spacing: -0.02em;
@@ -105,7 +105,7 @@
 
   .market-head__title p {
     margin-top: 2px;
-    font-size: 14px;
+    font-size: 13px;
     color: var(--text-light);
   }
 
@@ -119,14 +119,14 @@
   }
 
   .price {
-    font-size: 28px;
+    font-size: 22px;
     font-weight: 700;
     letter-spacing: -0.02em;
     white-space: nowrap;
   }
 
   .delta {
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 600;
     white-space: nowrap;
   }
@@ -148,8 +148,8 @@
     padding: 0 18px;
     border-radius: 8px;
     background: var(--accent);
-    color: #fff;
-    font-size: 15px;
+    color: var(--on-accent);
+    font-size: 13.5px;
     font-weight: 600;
     transition: background 0.15s;
   }
@@ -169,7 +169,7 @@
     border-radius: 8px;
     background: transparent;
     color: var(--text-light);
-    font-size: 15px;
+    font-size: 13.5px;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.15s, color 0.15s, border-color 0.15s;
@@ -181,8 +181,8 @@
   }
 
   .tf .chip.is-active {
-    border-color: var(--accent);
-    background: #1a1f4d;
+    border-color: var(--accent-line);
+    background: var(--accent-bg);
     color: var(--text);
   }
 
@@ -225,7 +225,7 @@
   }
 
   .card__head h2 {
-    font-size: 17px;
+    font-size: 15px;
     font-weight: 600;
   }
 
@@ -262,7 +262,7 @@
     flex-direction: column;
     justify-content: space-between;
     align-items: flex-end;
-    font-size: 12px;
+    font-size: 11.5px;
     color: var(--text-muted);
     pointer-events: none;
   }
@@ -271,7 +271,7 @@
     display: flex;
     justify-content: space-between;
     margin-top: 8px;
-    font-size: 12px;
+    font-size: 11.5px;
     color: var(--text-muted);
   }
 
@@ -298,7 +298,7 @@
     border-radius: 4px;
     background: var(--bg-inset);
     color: var(--text);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
     white-space: nowrap;
   }
@@ -323,7 +323,7 @@
     background: transparent;
     color: var(--text-light);
     font: inherit;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     flex-shrink: 0;
     cursor: pointer;
@@ -354,8 +354,8 @@
   }
 
   .smc-toggle[aria-pressed="true"] {
-    border-color: var(--accent);
-    background: #1a1f4d;
+    border-color: var(--accent-line);
+    background: var(--accent-bg);
     color: var(--text);
   }
 
@@ -380,7 +380,7 @@
     background: transparent;
     color: var(--text-muted);
     font: inherit;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.15s, color 0.15s, border-color 0.15s;
@@ -389,14 +389,14 @@
   .chip-sm:hover { color: var(--text); }
 
   .chip-sm.is-active {
-    border-color: var(--accent);
-    background: #1a1f4d;
+    border-color: var(--accent-line);
+    background: var(--accent-bg);
     color: var(--text);
   }
 
   .smc-layers__note {
     margin-left: auto;
-    font-size: 12px;
+    font-size: 11.5px;
     color: var(--text-muted);
   }
 
@@ -433,7 +433,7 @@
     border-radius: 10px;
     background: var(--up-bg);
     color: var(--up);
-    font-size: 22px;
+    font-size: 18px;
     font-weight: 700;
   }
 
@@ -443,14 +443,14 @@
   }
 
   .prediction__text h2 {
-    font-size: 20px;
+    font-size: 17px;
     font-weight: 700;
     letter-spacing: -0.01em;
   }
 
   .prediction__text p {
     margin-top: 2px;
-    font-size: 14px;
+    font-size: 13px;
   }
 
   .conf-main__row {
@@ -458,12 +458,12 @@
     align-items: baseline;
     justify-content: space-between;
     margin-bottom: 10px;
-    font-size: 15px;
+    font-size: 13.5px;
     color: var(--text-light);
   }
 
   .conf-main__row strong {
-    font-size: 26px;
+    font-size: 21px;
     font-weight: 700;
     color: var(--text);
   }
@@ -506,12 +506,12 @@
   }
 
   .probs__label {
-    font-size: 14px;
+    font-size: 13px;
     color: var(--text-light);
   }
 
   .probs__val {
-    font-size: 15px;
+    font-size: 13.5px;
     font-weight: 600;
     text-align: right;
   }
@@ -524,7 +524,7 @@
     padding: 6px 12px;
     border: 1px solid;
     border-radius: 6px;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     line-height: 1.2;
     white-space: nowrap;
@@ -533,7 +533,7 @@
   .tag--sm {
     padding: 3px 9px;
     border-radius: 5px;
-    font-size: 12px;
+    font-size: 11.5px;
   }
 
   .tag--up {
@@ -544,8 +544,8 @@
 
   .tag--neutral {
     color: var(--text-light);
-    background: #1e2842;
-    border-color: #2c3857;
+    background: var(--bg-raised);
+    border-color: var(--border-strong);
   }
 
   /* ==========================================================
@@ -569,12 +569,12 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    font-size: 15px;
+    font-size: 13.5px;
     color: var(--text-light);
   }
 
   .levels strong {
-    font-size: 20px;
+    font-size: 17px;
     font-weight: 700;
   }
 
@@ -602,18 +602,18 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    font-size: 14px;
+    font-size: 13px;
     color: var(--text-light);
   }
 
   .rr__row strong {
-    font-size: 18px;
+    font-size: 15.5px;
     font-weight: 700;
     color: var(--text);
   }
 
   .rr__row--small {
-    font-size: 13px;
+    font-size: 12px;
     color: var(--text-muted);
   }
 
@@ -637,13 +637,13 @@
      SMC signals
      ========================================================== */
   .smc h2 {
-    font-size: 18px;
+    font-size: 15.5px;
     font-weight: 700;
   }
 
   .smc__sub {
     margin-top: 2px;
-    font-size: 14px;
+    font-size: 13px;
   }
 
   .smc__grid {
@@ -660,7 +660,6 @@
   }
 
   
-
 
   .smc__grid:empty,
   .smc__wide:empty { display: none; }
@@ -696,13 +695,11 @@
   text-overflow: ellipsis;
 }
 
-
-/* ---------- Which forecast of the day is showing (top of the prediction card) ---------- */
 .session { display: flex; flex-direction: column; gap: 6px; margin-bottom: -6px; min-width: 0; }
 .session[hidden] { display: none; }
 
 /* one hue per session, kept away from the up / down / flat colours so it never reads as a direction */
-.session [data-slot="dawn"]    { --slot: #818cf8; }
+.session [data-slot="dawn"]    { --slot: var(--accent); }
 .session [data-slot="london"]  { --slot: #38bdf8; }
 .session [data-slot="fxny"]    { --slot: #2dd4bf; }
 .session [data-slot="gold"]    { --slot: #d4b483; }
@@ -715,63 +712,46 @@
   display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
   padding: 3px 9px 3px 8px;
   border: 1px solid var(--border, #1c2742); border-radius: 999px;
-  color: var(--text-muted, #8b95ad);
+  color: var(--text-muted, var(--text-muted));
   font-size: 11px; line-height: 1.4; white-space: nowrap;
 }
-.session__dot { width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--slot, #818cf8); opacity: .55; }
+.session__dot { width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--slot, var(--accent)); opacity: .55; }
 .session__bias { font-variant-numeric: tabular-nums; }
 
 .session__step.is-current {
   padding: 4px 11px 4px 9px;
-  border-color: color-mix(in srgb, var(--slot, #818cf8) 45%, transparent);
-  background: color-mix(in srgb, var(--slot, #818cf8) 13%, transparent);
-  color: var(--text, #f1f4fb); font-size: 12px; font-weight: 600;
+  border-color: color-mix(in srgb, var(--slot, var(--accent)) 45%, transparent);
+  background: color-mix(in srgb, var(--slot, var(--accent)) 13%, transparent);
+  color: var(--text, var(--text)); font-size: 11.5px; font-weight: 600;
 }
 .session__step.is-current .session__dot { width: 7px; height: 7px; opacity: 1; }
-.session__at { font-weight: 500; color: var(--text-muted, #8b95ad); font-variant-numeric: tabular-nums; }
+.session__at { font-weight: 500; color: var(--text-muted, var(--text-muted)); font-variant-numeric: tabular-nums; }
 .session__at::before { content: "·"; margin: 0 5px 0 1px; }
 
-.session__since { margin: 0; font-size: 12px; line-height: 1.5; color: var(--text-muted, #8b95ad); }
+.session__since { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--text-muted, var(--text-muted)); }
 
-/* phones: chips wrap onto as many lines as needed, first chip left / current chip right */
+/* phones: one line of chips that scrolls sideways instead of stacking into a tall block */
 @media (max-width: 560px) {
-  .session { margin-bottom: -10px; width: 100%; min-width: 0; }
-  .session__steps {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    gap: 4px;
-  }
-  .session__step {
-    flex: 0 0 auto;
-    max-width: 100%;
-    font-size: 10px;
-    gap: 4px;
-    padding: 3px 7px 3px 6px;
-    white-space: nowrap;
-  }
-  .session__step.is-current {
-    font-size: 10.5px;
-    padding: 4px 10px 4px 7px;
-  }
-  .session__step.is-current .session__at::before { margin: 0 3px 0 1px; }
-  .session__at { font-size: 9.5px; }
+  .session { margin-bottom: -10px; }
+  .session__steps { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -2px; padding: 0 2px 2px; scrollbar-width: none; }
+  .session__steps::-webkit-scrollbar { display: none; }
+  .session__step { flex: none; }
+  /* the title right below already states the direction and confidence of the forecast on screen */
+  .session__step.is-current .session__bias { display: none; }
+  /* the other chips keep just the name and the arrow */
+  .session__step:not(.is-current) .session__pct { display: none; }
 }
+
 @media (max-width: 600px) {
   .prediction__head .tag {
     margin-left: 0;
     padding: 4px 8px;
-    font-size: 12px;
+    font-size: 11.5px;
   }
 }
 
   .signal p {
-    font-size: 13px;
+    font-size: 12px;
     line-height: 1.45;
     color: var(--text-light);
   }

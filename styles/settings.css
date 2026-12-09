@@ -1,6 +1,6 @@
 /* settings.css for settings.html */
 body{
-   font-family: "Space Mono", monospace;
+   font-family: var(--font-sans);
 }
 .page:has(> .settings-head) {
   h1,
@@ -16,7 +16,7 @@ body{
   }
 
   button {
-   font-family: "Space Mono", monospace;
+   font-family: var(--font-sans);
   }
 
   /* ---------- Page ---------- */
@@ -32,7 +32,7 @@ body{
   }
 
   .settings-head h1 {
-    font-size: 32px;
+    font-size: 24px;
     font-weight: 700;
     letter-spacing: -0.01em;
     line-height: 1.15;
@@ -40,7 +40,7 @@ body{
 
   .settings-head p {
     margin-top: 2px;
-    font-size: 16px;
+    font-size: 14px;
     color: var(--text-light);
   }
 
@@ -54,7 +54,7 @@ body{
   }
 
   .settings-card h2 {
-    font-size: 19px;
+    font-size: 16px;
     font-weight: 700;
     letter-spacing: -0.01em;
   }
@@ -67,19 +67,19 @@ body{
   }
 
   .settings-muted {
-    font-size: 14px;
+    font-size: 13px;
     color: var(--text-light);
   }
 
   /* ---------- Buttons ---------- */
   .settings-btn {
-    height: 36px;
-    padding: 0 16px;
+    height: 30px;
+    padding: 0 12px;
     border: 1px solid transparent;
     border-radius: 6px;
-    background: #1e2842;
+    background: var(--bg-raised);
     color: var(--text);
-    font-size: 15px;
+    font-size: 13.5px;
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
@@ -87,7 +87,7 @@ body{
   }
 
   .settings-btn:hover {
-    background: #26324f;
+    background: var(--bg-raised-hover);
   }
 
   .settings-btn--danger {
@@ -102,8 +102,8 @@ body{
 
   .settings-btn--wide {
     margin-top: 6px;
-    height: 40px;
-    padding: 0 28px;
+    height: 32px;
+    padding: 0 20px;
     border-color: var(--border);
     background: transparent;
     color: var(--text-light);
@@ -134,12 +134,12 @@ body{
   }
 
   .settings-row__label {
-    font-size: 15px;
+    font-size: 13.5px;
     color: var(--text-muted);
   }
 
   .settings-row__value {
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 500;
     overflow-wrap: anywhere;
   }
@@ -180,13 +180,13 @@ body{
 
   .settings-toggle__text strong {
     display: block;
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 600;
   }
 
   .settings-toggle__text p {
     margin-top: 1px;
-    font-size: 14px;
+    font-size: 13px;
     color: var(--text-muted);
   }
 
@@ -195,8 +195,8 @@ body{
     position: relative;
     display: inline-block;
     flex-shrink: 0;
-    width: 48px;
-    height: 26px;
+    width: 38px;
+    height: 22px;
   }
 
   .settings-switch input {
@@ -213,7 +213,7 @@ body{
     position: absolute;
     inset: 0;
     border-radius: 999px;
-    background: #2a3350;
+    background: var(--border-strong);
     pointer-events: none;
     transition: background 0.15s;
   }
@@ -223,10 +223,10 @@ body{
     position: absolute;
     top: 3px;
     left: 3px;
-    width: 20px;
-    height: 20px;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
-    background: #9aa3b8;
+    background: var(--text-muted);
     transition: transform 0.15s, background 0.15s;
   }
 
@@ -235,8 +235,8 @@ body{
   }
 
   .settings-switch input:checked + .settings-switch__track::after {
-    transform: translateX(22px);
-    background: #fff;
+    transform: translateX(16px);
+    background: var(--on-accent);
   }
 
   .settings-switch input:focus-visible + .settings-switch__track {
@@ -253,7 +253,7 @@ body{
   }
 
   .usage__row strong {
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 600;
   }
 
@@ -284,13 +284,13 @@ body{
     display: flex;
     align-items: center;
     gap: 12px;
-    height: 48px;
-    padding: 0 16px;
+    height: 38px;
+    padding: 0 14px;
     border: 1px solid var(--border);
     border-radius: 8px;
     background: var(--bg-nav);
     color: var(--text-light);
-    font-size: 16px;
+    font-size: 14px;
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s, color 0.15s;
   }
@@ -320,8 +320,8 @@ body{
   }
 
   .theme-opt:has(input:checked) {
-    border-color: var(--accent);
-    background: #1a1f4d;
+    border-color: var(--accent-line);
+    background: var(--accent-bg);
     color: var(--text);
   }
 

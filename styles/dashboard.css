@@ -1,33 +1,6 @@
 /* dashboard.css for dashboard.html */
 :root {
-  --bg: #0a0f1d;
-  --bg-panel: #0c1222;
-  --bg-card: #111a30;
-  --bg-hover: #16213b;
-  --border: #1c2742;
-  --border-soft: #17213a;
-
-  --text: #f1f4fb;
-  --text-muted: #8b95ad;
-  --text-light: #a9b2c7;
-
-  --accent: #6366f1;
-  --accent-soft: #818cf8;
-
-  --up: #22c55e;
-  --up-bg: rgba(34, 197, 94, 0.12);
-  --up-border: rgba(34, 197, 94, 0.35);
-
-  --down: #ef4444;
-  --down-bg: rgba(239, 68, 68, 0.12);
-  --down-border: rgba(239, 68, 68, 0.35);
-
-  --flat: #f59e0b;
-  --flat-bg: rgba(245, 158, 11, 0.12);
-  --flat-border: rgba(245, 158, 11, 0.4);
-
-  --radius: 10px;
-  --topbar-h: 72px;
+  --topbar-h: 56px;
 }
 
 *,
@@ -43,10 +16,10 @@ body {
 }
 
 body {
-  font-family: "Space Mono", monospace;
+  font-family: var(--font-sans);
   background: var(--bg);
   color: var(--text);
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
 }
@@ -78,7 +51,7 @@ input {
 .up   { color: var(--up); }
 .down { color: var(--down); }
 .flat { color: var(--text-light); }
-.muted { color: var(--text-muted); font-size: 13px; }
+.muted { color: var(--text-muted); font-size: 12px; }
 .muted-light { color: var(--text-light); }
 
 /* ---------- Top bar ---------- */
@@ -112,11 +85,11 @@ input {
   height: 32px;
   border-radius: 8px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .brand__name {
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
@@ -131,7 +104,7 @@ input {
   border-radius: 8px;
   color: var(--text-light);
   font-weight: 500;
-  font-size: 15px;
+  font-size: 13.5px;
   transition: background 0.15s, color 0.15s;
 }
 
@@ -140,7 +113,7 @@ input {
 }
 
 .nav__link.is-active {
-  background: #18223b;
+  background: var(--bg-active);
   color: var(--text);
 }
 
@@ -148,9 +121,9 @@ input {
   display: flex;
   align-items: center;
   gap: 10px;
-  width: 266px;
-  height: 40px;
-  padding: 0 14px;
+  width: 240px;
+  height: 32px;
+  padding: 0 12px;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--bg-card);
@@ -164,7 +137,7 @@ input {
   outline: 0;
   background: transparent;
   color: var(--text);
-  font-size: 15px;
+  font-size: 13.5px;
 }
 
 .search input::placeholder {
@@ -172,15 +145,15 @@ input {
 }
 
 .search:focus-within {
-  border-color: var(--accent);
+  border-color: var(--accent-line);
 }
 
 .avatar {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  margin-left: 14px;
+  width: 30px;
+  height: 30px;
+  margin-left: 12px;
   border: 1px solid var(--border);
   border-radius: 50%;
   background: var(--bg-card);
@@ -212,7 +185,7 @@ input {
 }
 
 .sidebar__head h2 {
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 600;
 }
 
@@ -238,21 +211,21 @@ input {
 
 .watch__name {
   font-weight: 600;
-  font-size: 15px;
+  font-size: 13.5px;
 }
 
 .watch__sub {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
 .watch__price {
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 500;
 }
 
 .change {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
 }
 
@@ -261,7 +234,7 @@ input {
   padding: 3px 8px;
   border-radius: 4px;
   border: 1px solid;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.01em;
 }
@@ -282,14 +255,14 @@ input {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 12px;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 /* ---------- Progress bar ---------- */
 .progress {
   height: 6px;
   border-radius: 999px;
-  background: #1f2a45;
+  background: var(--track);
   overflow: hidden;
 }
 
@@ -313,27 +286,27 @@ input {
 }
 
 .main__head h1 {
-  font-size: 28px;
+  font-size: 22px;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
 
 .main__head p {
   margin-top: 4px;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .btn {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  height: 42px;
-  padding: 0 16px;
+  height: 32px;
+  padding: 0 12px;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--bg-card);
   color: var(--text);
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
@@ -341,7 +314,7 @@ input {
 
 .btn:hover {
   background: var(--bg-hover);
-  border-color: #2a3862;
+  border-color: var(--border-strong);
 }
 
 .cards {
@@ -369,14 +342,14 @@ input {
 }
 
 .card__title {
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
 .ticker {
   margin-left: 4px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 400;
   color: var(--text-muted);
 }
@@ -386,7 +359,7 @@ input {
   padding: 6px 12px;
   border: 1px solid;
   border-radius: 6px;
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 600;
 }
 
@@ -413,12 +386,12 @@ input {
 }
 
 .conf__label {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--text-light);
 }
 
 .conf__value {
-  font-size: 26px;
+  font-size: 21px;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
@@ -428,7 +401,7 @@ input {
 }
 
 .conf__row--small {
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .conf__row--small strong {
@@ -463,7 +436,7 @@ input {
 .spark--flat polyline { stroke: var(--flat); }
 
 .chart__label {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
@@ -482,13 +455,13 @@ input {
 }
 
 .news__head h2 {
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 600;
 }
 
 .link {
   color: var(--accent-soft);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
 }
 
@@ -521,15 +494,14 @@ input {
   color: var(--accent-soft);
 }
 
-
 .news__item:hover {
   background: var(--bg-hover);
-  border-color: #2a3862;
+  border-color: var(--border-strong);
 }
 
 .news__item h3 {
   margin-bottom: 14px;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.35;
 }
@@ -537,7 +509,7 @@ input {
 .news__meta {
   display: flex;
   justify-content: space-between;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
@@ -593,7 +565,7 @@ input {
     flex: 0 0 auto;
     white-space: nowrap;
     padding: 5px 10px;
-    font-size: 13px;
+    font-size: 12px;
   }
 
   .card .card__signal .spark--mini {
@@ -606,6 +578,6 @@ input {
   }
 
   .main__head h1 {
-    font-size: 22px;
+    font-size: 18px;
   }
 }
