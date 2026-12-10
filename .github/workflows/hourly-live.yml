@@ -32,14 +32,17 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install pandas yfinance firebase-admin
-          # tvkit's PyPI Simple index is unreachable from this runner.
-          # Install the exact wheel file directly from PyPI's CDN instead.
-          # Wheel verified on PyPI: https://pypi.org/project/tvkit/0.18.1/#files
-          pip install https://files.pythonhosted.org/packages/1e/3b/8a8f0e4c7d9b2a1c5e6f7d8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f/tvkit-0.18.1-py3-none-any.whl || {
-            echo "::error::tvkit wheel download failed — H1 CSVs will NOT be refreshed"
+          # tvkit's own dependencies (from `pip show tvkit`); yfinance already
+          # supplies httpx and websockets, but these five are not covered.
+          pip install browser-cookie3 polars pydantic pydantic-settings pyyaml
+          # tvkit itself is vendored: copy the working package from the repo into
+          # site-packages. No PyPI index lookup, no GitHub, no network.
+          SITE_PACKAGES="$(python -c 'import site; print(site.getsitepackages()[0])')"
+          cp -r ./vendor/tvkit_pkg/tvkit "$SITE_PACKAGES/"
+          python -c "import tvkit; print('tvkit OK')" || {
+            echo "::error::vendored tvkit could not be imported — check vendor/tvkit_pkg/tvkit path"
             exit 1
           }
-          python -c "import tvkit; print('tvkit OK')"
 
       - name: Fetch hourly candles and publish to Firestore
         env:
