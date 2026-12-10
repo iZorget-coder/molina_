@@ -32,10 +32,11 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install pandas yfinance firebase-admin
-          # TradingView feed: optional. Try PyPI; if it fails the live script falls back to Yahoo
-          # instead of the whole run failing.
-          pip install tvkit \
-            || { echo "::warning::tvkit could not be installed on $(python -V) - using Yahoo fallback"; \
+          # TradingView feed: required, otherwise Intraday extract.py exits early and the H1 CSVs
+          # are never refreshed. Try PyPI first, then the GitHub source.
+          pip install "tvkit>=0.1.0" \
+            || pip install git+https://github.com/reg2005/tvdatafeed.git \
+            || { echo "::warning::tvkit could not be installed on $(python -V) - H1 CSVs will not be refreshed this run"; \
                  pip index versions tvkit 2>&1 | head -5; }
 
       - name: Fetch hourly candles and publish to Firestore

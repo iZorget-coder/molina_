@@ -343,6 +343,30 @@ def download(yahoo_ticker: str, outfile: str,
                 print(f"  ⏳ [{yahoo_ticker}] dropping {int((~closed).sum())} still-forming bar(s)", flush=True)
             new_df = new_df[closed].reset_index(drop=True)
 
+    # ── 1b. GAP FILL HEAD (if TV started later than requested) ──
+    # TV's earliest returned bar can be AFTER resume_from (weekends, holidays,
+    # or TV simply has no history that far back). Fetch that head window from
+    # Yahoo so the CSV has no hole. gap_end is EXCLUSIVE (== tv_earliest), so a
+    # one-day gap is still a valid [start, end) range instead of start == end.
+    if not new_df.empty:
+        tv_earliest = new_df["timestamp"].min().date()
+        if tv_earliest > resume_from:
+            # Widen the request a few days: Yahoo's hourly endpoint is flaky for
+            # very short windows, and any extras are filtered out below.
+            gap_start = max(resume_from, tv_earliest - timedelta(days=5))
+            gap_end   = tv_earliest
+            print(f"  🕳️  [{yahoo_ticker}] TV started {tv_earliest}, "
+                  f"requested from {resume_from} → backfilling "
+                  f"{gap_start} → {gap_end} via Yahoo", flush=True)
+            gap_df = _ensure_datetime(
+                fetch_yahoo_hourly(yahoo_ticker, gap_start, gap_end, tag))
+            if gap_df is not None and not gap_df.empty:
+                gap_df = gap_df[gap_df["timestamp"] < new_df["timestamp"].min()]
+                if not gap_df.empty:
+                    print(f"  ✅ [{yahoo_ticker}] Yahoo filled "
+                          f"{len(gap_df)} head bars", flush=True)
+                    new_df = pd.concat([gap_df, new_df], ignore_index=True)
+
     # ── 2. FALLBACK: Yahoo, only for what TV didn't cover ────
     known_ts   = _latest_ts(existing_df, new_df)
     known_date = known_ts.date() if known_ts is not None else resume_from
