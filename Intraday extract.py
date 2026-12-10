@@ -303,20 +303,6 @@ def download(yahoo_ticker: str, outfile: str,
     else:
         print(f"  📂 no {outfile} → full download from {start}", flush=True)
 
-    # ── 0b. SELF-HEAL: remove Yahoo-sourced bars from earlier runs ──
-    # Yahoo cash-index bars sit on :30 and are a different instrument from the
-    # TradingView futures bars, so they are dropped and re-fetched from TV.
-    # (If TV still can't supply them, the Yahoo fallback below re-adds them.)
-    if existing_df is not None and tv_symbol and "source" in existing_df.columns:
-        is_yahoo = existing_df["source"].astype(str).str.lower().eq("yahoo")
-        if is_yahoo.any():
-            print(f"  🩹 [{yahoo_ticker}] removing {int(is_yahoo.sum())} "
-                  f"Yahoo-sourced bar(s) so TradingView can replace them",
-                  flush=True)
-            existing_df = existing_df[~is_yahoo].reset_index(drop=True)
-            if existing_df.empty:
-                existing_df = None
-
     resume_from = start
     if existing_df is not None:
         latest = existing_df["timestamp"].max()
