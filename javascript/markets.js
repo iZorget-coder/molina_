@@ -913,6 +913,18 @@ export function evaluateTrade(t, rows, fromMs) {
   return { state: 'waiting', price: last.close, away: Math.abs(last.close - t.entry) };
 }
 
+/** When the forecast on screen was made (ms). Only price action AFTER this can trigger or stop its trade. */
+function predictionIssuedMs(m) {
+  for (const v of [m?.slot?.at, m?.issuedAt, m?.generatedAt]) {
+    const ms = v instanceof Date ? v.getTime()
+      : typeof v === 'number' ? v
+      : typeof v === 'string' && /T\d{2}:\d{2}|\d{2}:\d{2}/.test(v) ? toMs(v)   // a date with no time can't be used
+      : NaN;
+    if (Number.isFinite(ms)) return ms;
+  }
+  return NaN;
+}
+
 function tradeStatus() {
   const t = currentMarket?.trade;
   if ((!liveData && !liveFifteen) || !t || !forecastDayIso) return null;
@@ -934,7 +946,7 @@ function tradeStatusText(st) {
   if (!st) return null;
   // each state builds its own text only when it is the current one (they read fields other states do not have)
   const by = {
-       pending: () => ({ long: 'Waiting for the first candle after this forecast', short: 'waiting for the first candle' }),
+    pending: () => ({ long: 'Waiting for the first candle after this forecast', short: 'waiting for the first candle' }),
     waiting: () => ({ long: `Limit order waiting · price ${fmt(st.price)}, ${distance(currentSymbol, st.away)} from entry`, short: 'limit order waiting' }),
     open:    () => ({ long: `Filled · open ${signedR(st.r)} · price ${fmt(st.price)}`, short: `filled, open ${signedR(st.r)}` }),
     target:  () => ({ long: `Target reached · ${signedR(st.r)}`, short: `target reached ${signedR(st.r)}` }),
@@ -1420,7 +1432,8 @@ function paintChart() {
     };
     if (st.fill) mark(st.fill.time, t.entry, '#c8ff00', 'Order filled');
     if (st.exit) mark(st.exit.time, st.exit.price, st.state === 'stopped' ? '#ef4444' : '#22c55e', st.state === 'stopped' ? 'Stopped out' : st.state === 'target' ? 'Target reached' : 'Target traded before fill');
-     // faint vertical line where this forecast was issued: only touches to its right count
+
+    // faint vertical line where this forecast was issued: only touches to its right count
     const issuedMs = predictionIssuedMs(m);
     const ii = isH1 && Number.isFinite(issuedMs) ? at(new Date(issuedMs).toISOString()) : -1;
     if (ii >= 0) {
@@ -1560,7 +1573,7 @@ function paintSmc(symbol, m) {
   `;
 
   grid.innerHTML = gridItems.map((item) => signalHtml(item)).join('');
-  wide.innerHTML = wideItems.map((item) => signalHtml(item, ' signal--wide')).join('');
+  wide.innerHTML = wideItems.map((item) => signalHtml(item, 'signal--wide')).join('');
 }
 
 /* ---------- Page entry point ---------- */
