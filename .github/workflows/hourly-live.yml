@@ -32,12 +32,15 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install pandas yfinance firebase-admin
-          # tvkit PyPI index is returning nothing on this runner, and git clone
-          # needs credentials it doesn't have. Download the wheel directly from
-          # PyPI's file CDN instead.
-          pip install https://files.pythonhosted.org/packages/py3/t/tvkit/tvkit-0.11.2-py3-none-any.whl || {
-            echo "::error::tvkit wheel download failed — H1 CSVs will NOT be refreshed"
-            exit 1
+          # tvkit is on PyPI: https://pypi.org/project/tvkit/
+          # The earlier "from versions: none" was a transient index issue on that runner.
+          # Retry with the official index and no cache, then fall back to the piwheels mirror.
+          pip install --index-url https://pypi.org/simple --no-cache-dir tvkit || {
+            echo "PyPI failed, trying piwheels mirror..."
+            pip install --index-url https://www.piwheels.org/simple --no-cache-dir tvkit || {
+              echo "::error::tvkit install failed — H1 CSVs will NOT be refreshed"
+              exit 1
+            }
           }
           python -c "import tvkit; print('tvkit OK')"
 
