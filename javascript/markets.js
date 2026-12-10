@@ -919,7 +919,12 @@ function tradeStatus() {
   // 15-minute candles give the most precise fill / stop / target check; hourly is the fallback
   const { rows } = chartRows(currentMarket, liveFifteen ? '15m' : '1H');
   const day = currentMarket.forecastDay ?? forecastDayIso;
-  return evaluateTrade(t, rows, Date.parse(`${day}T00:00:00Z`));
+  const dayMs = Date.parse(`${day}T00:00:00Z`);
+  // a London / New York / evening forecast must not be "triggered" by price that moved before it existed
+  const issuedMs = predictionIssuedMs(currentMarket);
+  const fromMs = Number.isFinite(issuedMs) ? Math.max(dayMs, issuedMs) : dayMs;
+  if (!Number.isFinite(issuedMs)) console.info('[trade] no usable forecast time on this market, counting from the start of the day');
+  return evaluateTrade(t, rows, fromMs);
 }
 
 const signedR = (r) => `${r >= 0 ? '+' : '-'}${Math.abs(r).toFixed(1)}R`;
@@ -929,7 +934,7 @@ function tradeStatusText(st) {
   if (!st) return null;
   // each state builds its own text only when it is the current one (they read fields other states do not have)
   const by = {
-    pending: () => ({ long: 'Waiting for the first hourly candle of the forecast day', short: 'waiting for the first candle' }),
+       pending: () => ({ long: 'Waiting for the first candle after this forecast', short: 'waiting for the first candle' }),
     waiting: () => ({ long: `Limit order waiting · price ${fmt(st.price)}, ${distance(currentSymbol, st.away)} from entry`, short: 'limit order waiting' }),
     open:    () => ({ long: `Filled · open ${signedR(st.r)} · price ${fmt(st.price)}`, short: `filled, open ${signedR(st.r)}` }),
     target:  () => ({ long: `Target reached · ${signedR(st.r)}`, short: `target reached ${signedR(st.r)}` }),
