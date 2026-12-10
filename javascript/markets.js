@@ -1439,8 +1439,9 @@ function paintChart() {
     if (ii >= 0) {
       const xi = PAD.left + ii * barW + barW / 2;
       html += `<g><title>Forecast issued · only price action after this counts</title>` +
-        `<line x1="${xi}" y1="${PAD.top}" x2="${xi}" y2="${plotBottom}" stroke="#8a8d91" stroke-width="1" stroke-dasharray="2 4" opacity="0.6"/>` +
-        `<text x="${xi + 4}" y="${PAD.top + 9}" font-size="9" font-family="${CHART_FONT}" fill="#8a8d91">forecast</text></g>`;
+      `<text x="${xi + 4}" y="${PAD.top + 9}" font-size="9" font-family="${CHART_FONT}" fill="#8a8d91">forecast</text></g>`+
+      `<line x1="${xi}" y1="${PAD.top}" x2="${xi}" y2="${plotBottom}" stroke="#8a8d91" stroke-width="1" stroke-dasharray="2 4" opacity="0.6"/>` 
+        ;
     }
   }
 
