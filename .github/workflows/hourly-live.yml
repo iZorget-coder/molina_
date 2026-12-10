@@ -32,16 +32,12 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install pandas yfinance firebase-admin
-          # tvkit IS on PyPI: https://pypi.org/project/tvkit/
-          # No version constraint: plain install resolves correctly on 3.12.
-          pip install tvkit || {
+          pip install --index-url https://pypi.org/simple --no-cache-dir tvkit || {
             echo "::error::tvkit install failed — H1 CSVs will NOT be refreshed"
-            pip index versions tvkit 2>&1 | head -20
+            pip install --index-url https://pypi.org/simple -v tvkit 2>&1 | tail -40
             exit 1
           }
-          # verify it actually imports before the fetch step runs
           python -c "import tvkit; print('tvkit OK')"
-
       - name: Fetch hourly candles and publish to Firestore
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
