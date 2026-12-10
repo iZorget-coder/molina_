@@ -1,7 +1,7 @@
 {
   "SPX": {
     "slot": "dawn",
-    "run_utc": "2026-12-10T15:15:20Z",
+    "run_utc": "2026-12-10T15:22:51Z",
     "refined": false,
     "base_probabilities": null,
     "slot_note": null,
@@ -450,7 +450,7 @@
   },
   "NDX": {
     "slot": "dawn",
-    "run_utc": "2026-12-10T15:15:20Z",
+    "run_utc": "2026-12-10T15:22:51Z",
     "refined": false,
     "base_probabilities": null,
     "slot_note": null,
@@ -929,18 +929,18 @@
   },
   "DJI": {
     "slot": "dawn",
-    "run_utc": "2026-12-10T15:15:20Z",
+    "run_utc": "2026-12-10T15:22:51Z",
     "refined": false,
     "base_probabilities": null,
     "slot_note": null,
     "previous": null,
     "previous_slot": null,
     "bias": "DOWN",
-    "confidence": 0.3448549554250764,
+    "confidence": 0.34485495542507655,
     "probabilities": {
-      "UP": 0.337135981003901,
-      "DOWN": 0.3448549554250764,
-      "CONSOLIDATION": 0.31800906357102254
+      "UP": 0.33713598100390096,
+      "DOWN": 0.34485495542507655,
+      "CONSOLIDATION": 0.3180090635710225
     },
     "signals": [
       "Bull Breaker",
@@ -1327,18 +1327,18 @@
   },
   "XAUUSD": {
     "slot": "dawn",
-    "run_utc": "2026-12-10T15:15:20Z",
+    "run_utc": "2026-12-10T15:22:51Z",
     "refined": false,
     "base_probabilities": null,
     "slot_note": null,
     "previous": null,
     "previous_slot": null,
     "bias": "CONSOLIDATION",
-    "confidence": 0.5477939211010912,
+    "confidence": 0.5477939211010914,
     "probabilities": {
-      "UP": 0.13549716907344217,
+      "UP": 0.1354971690734421,
       "DOWN": 0.31670890982546657,
-      "CONSOLIDATION": 0.5477939211010912
+      "CONSOLIDATION": 0.5477939211010914
     },
     "signals": [
       "Bull Breaker",
@@ -1755,13 +1755,13 @@
         "kind": "ifvg",
         "dir": "bear",
         "timeframe": "H1",
-        "strength": 0.5383617906787038
+        "strength": 0.538361790678704
       }
     }
   },
   "EURUSD": {
     "slot": "dawn",
-    "run_utc": "2026-12-10T15:15:20Z",
+    "run_utc": "2026-12-10T15:22:51Z",
     "refined": false,
     "base_probabilities": null,
     "slot_note": null,
@@ -2237,18 +2237,18 @@
   },
   "USDCAD": {
     "slot": "dawn",
-    "run_utc": "2026-12-10T15:15:20Z",
+    "run_utc": "2026-12-10T15:22:51Z",
     "refined": false,
     "base_probabilities": null,
     "slot_note": null,
     "previous": null,
     "previous_slot": null,
     "bias": "DOWN",
-    "confidence": 0.548305751489973,
+    "confidence": 0.5483057514899731,
     "probabilities": {
-      "UP": 0.29783006500477843,
-      "DOWN": 0.548305751489973,
-      "CONSOLIDATION": 0.15386418350524855
+      "UP": 0.29783006500477827,
+      "DOWN": 0.5483057514899731,
+      "CONSOLIDATION": 0.15386418350524864
     },
     "signals": [
       "Bear IFVG"
@@ -2668,18 +2668,18 @@
   },
   "USDCHF": {
     "slot": "dawn",
-    "run_utc": "2026-12-10T15:15:20Z",
+    "run_utc": "2026-12-10T15:22:51Z",
     "refined": false,
     "base_probabilities": null,
     "slot_note": null,
     "previous": null,
     "previous_slot": null,
     "bias": "UP",
-    "confidence": 0.4260760456945367,
+    "confidence": 0.4260760456945366,
     "probabilities": {
-      "UP": 0.4260760456945367,
-      "DOWN": 0.21801461639613742,
-      "CONSOLIDATION": 0.3559093379093259
+      "UP": 0.4260760456945366,
+      "DOWN": 0.2180146163961374,
+      "CONSOLIDATION": 0.3559093379093261
     },
     "signals": [
       "Bear Breaker",
@@ -3084,7 +3084,7 @@
   },
   "BTCUSD": {
     "slot": "dawn",
-    "run_utc": "2026-12-10T15:15:20Z",
+    "run_utc": "2026-12-10T15:22:51Z",
     "refined": false,
     "base_probabilities": null,
     "slot_note": null,
