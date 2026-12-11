@@ -1,7 +1,7 @@
 {
   "SPX": {
     "slot": "newyork",
-    "run_utc": "2026-12-11T13:30:41Z",
+    "run_utc": "2026-12-11T22:02:56Z",
     "refined": true,
     "base_probabilities": {
       "DOWN": 0.3409344175095043,
@@ -9,26 +9,14 @@
       "UP": 0.2918747616543977
     },
     "slot_note": null,
-    "previous": {
-      "slot": "london",
-      "bias": "DOWN",
-      "price_then": 7012.25,
-      "price_now": 7047.75,
-      "move_pct": 0.506,
-      "on_track": false,
-      "trade_status": "in trade",
-      "trade_r": 0.73,
-      "fill_time": "2026-12-11T11:45:00+00:00",
-      "trade_action": "SHORT",
-      "trade_entry": 7068.74
-    },
+    "previous": null,
     "previous_slot": "london",
     "bias": "CONSOLIDATION",
-    "confidence": 0.7916292227793137,
+    "confidence": 0.5382156258577419,
     "probabilities": {
-      "UP": 0.1578784970959866,
-      "DOWN": 0.050492280124699605,
-      "CONSOLIDATION": 0.7916292227793137
+      "UP": 0.446732044462747,
+      "DOWN": 0.015052329679511154,
+      "CONSOLIDATION": 0.5382156258577419
     },
     "signals": [
       "Bull Breaker",
@@ -159,24 +147,44 @@
       "h1": {
         "zones": [
           {
+            "kind": "breaker",
+            "dir": "bull",
+            "top": 7083.25,
+            "bottom": 7050.75,
+            "start": "2026-12-11T15:00:00+00:00",
+            "touches": 2,
+            "age": 5,
+            "strength": 0.49
+          },
+          {
+            "kind": "ifvg",
+            "dir": "bear",
+            "top": 7082.25,
+            "bottom": 7076.5,
+            "start": "2026-12-11T20:00:00+00:00",
+            "touches": 0,
+            "age": 0,
+            "strength": 0.54
+          },
+          {
+            "kind": "fvg",
+            "dir": "bear",
+            "top": 7103.5,
+            "bottom": 7087.75,
+            "start": "2026-12-11T18:00:00+00:00",
+            "touches": 0,
+            "age": 0,
+            "strength": 0.55
+          },
+          {
             "kind": "fvg",
             "dir": "bull",
             "top": 7050.75,
             "bottom": 7025.25,
             "start": "2026-12-11T09:00:00+00:00",
-            "touches": 1,
-            "age": 1,
+            "touches": 4,
+            "age": 9,
             "strength": 0.53
-          },
-          {
-            "kind": "fvg",
-            "dir": "bear",
-            "top": 7109.0,
-            "bottom": 7096.25,
-            "start": "2026-12-10T16:00:00+00:00",
-            "touches": 0,
-            "age": 17,
-            "strength": 0.56
           },
           {
             "kind": "fvg",
@@ -185,7 +193,7 @@
             "bottom": 7150.0,
             "start": "2026-12-10T14:00:00+00:00",
             "touches": 0,
-            "age": 19,
+            "age": 27,
             "strength": 0.56
           },
           {
@@ -195,7 +203,7 @@
             "bottom": 7169.0,
             "start": "2026-12-10T15:00:00+00:00",
             "touches": 0,
-            "age": 20,
+            "age": 28,
             "strength": 0.21
           },
           {
@@ -205,7 +213,7 @@
             "bottom": 7263.75,
             "start": "2026-12-09T23:00:00+00:00",
             "touches": 1,
-            "age": 34,
+            "age": 42,
             "strength": 0.48
           },
           {
@@ -215,7 +223,7 @@
             "bottom": 7280.75,
             "start": "2026-12-09T23:00:00+00:00",
             "touches": 0,
-            "age": 35,
+            "age": 43,
             "strength": 0.47
           },
           {
@@ -225,7 +233,7 @@
             "bottom": 7293.0,
             "start": "2026-12-07T11:00:00+00:00",
             "touches": 5,
-            "age": 92,
+            "age": 100,
             "strength": 0.54
           },
           {
@@ -235,7 +243,7 @@
             "bottom": 7310.5,
             "start": "2026-12-04T17:00:00+00:00",
             "touches": 7,
-            "age": 110,
+            "age": 118,
             "strength": 0.46
           },
           {
@@ -245,7 +253,7 @@
             "bottom": 7347.5,
             "start": "2026-12-04T13:00:00+00:00",
             "touches": 1,
-            "age": 112,
+            "age": 120,
             "strength": 0.55
           },
           {
@@ -255,30 +263,25 @@
             "bottom": 7358.5,
             "start": "2026-12-04T01:00:00+00:00",
             "touches": 5,
-            "age": 124,
+            "age": 132,
             "strength": 0.38
-          },
-          {
-            "kind": "ifvg",
-            "dir": "bear",
-            "top": 7412.25,
-            "bottom": 7396.75,
-            "start": "2026-12-04T02:00:00+00:00",
-            "touches": 0,
-            "age": 125,
-            "strength": 0.57
           }
         ],
         "levels": [
+          {
+            "type": "bsl",
+            "price": 7128.75,
+            "start": "2026-12-11T16:00:00+00:00"
+          },
           {
             "type": "bsl",
             "price": 7273.75,
             "start": "2026-12-10T14:00:00+00:00"
           },
           {
-            "type": "bsl",
-            "price": 7302.0,
-            "start": "2026-12-09T23:00:00+00:00"
+            "type": "ssl",
+            "price": 7031.75,
+            "start": "2026-12-11T15:00:00+00:00"
           },
           {
             "type": "ssl",
@@ -289,10 +292,10 @@
         "structure": [
           {
             "type": "CHoCH",
-            "dir": "bear",
-            "price": 7015.5,
-            "from": "2026-12-11T03:00:00+00:00",
-            "to": "2026-12-11T07:00:00+00:00"
+            "dir": "bull",
+            "price": 7083.25,
+            "from": "2026-12-11T11:00:00+00:00",
+            "to": "2026-12-11T15:00:00+00:00"
           }
         ],
         "sweeps": [
@@ -306,84 +309,74 @@
       "m15": {
         "zones": [
           {
+            "kind": "breaker",
+            "dir": "bull",
+            "top": 7085.75,
+            "bottom": 7068.5,
+            "start": "2026-12-11T21:15:00+00:00",
+            "touches": 1,
+            "age": 1,
+            "strength": 0.21
+          },
+          {
+            "kind": "fvg",
+            "dir": "bear",
+            "top": 7091.0,
+            "bottom": 7076.25,
+            "start": "2026-12-11T19:45:00+00:00",
+            "touches": 4,
+            "age": 5,
+            "strength": 0.24
+          },
+          {
+            "kind": "breaker",
+            "dir": "bear",
+            "top": 7098.0,
+            "bottom": 7082.25,
+            "start": "2026-12-11T20:00:00+00:00",
+            "touches": 4,
+            "age": 6,
+            "strength": 0.23
+          },
+          {
+            "kind": "fvg",
+            "dir": "bull",
+            "top": 7077.75,
+            "bottom": 7055.5,
+            "start": "2026-12-11T15:15:00+00:00",
+            "touches": 5,
+            "age": 23,
+            "strength": 0.4
+          },
+          {
+            "kind": "ifvg",
+            "dir": "bear",
+            "top": 7112.5,
+            "bottom": 7098.0,
+            "start": "2026-12-11T19:15:00+00:00",
+            "touches": 1,
+            "age": 9,
+            "strength": 0.39
+          },
+          {
+            "kind": "ifvg",
+            "dir": "bull",
+            "top": 7050.25,
+            "bottom": 7049.25,
+            "start": "2026-12-11T14:15:00+00:00",
+            "touches": 4,
+            "age": 29,
+            "strength": 0.42
+          },
+          {
             "kind": "fvg",
             "dir": "bull",
             "top": 7048.75,
             "bottom": 7026.0,
             "start": "2026-12-11T10:00:00+00:00",
-            "touches": 1,
-            "age": 10,
-            "strength": 0.25
-          },
-          {
-            "kind": "fvg",
-            "dir": "bear",
-            "top": 7059.75,
-            "bottom": 7052.5,
-            "start": "2026-12-11T12:30:00+00:00",
-            "touches": 0,
-            "age": 0,
-            "strength": 0.54
-          },
-          {
-            "kind": "ifvg",
-            "dir": "bear",
-            "top": 7068.0,
-            "bottom": 7062.5,
-            "start": "2026-12-11T12:30:00+00:00",
-            "touches": 0,
-            "age": 2,
-            "strength": 0.49
-          },
-          {
-            "kind": "fvg",
-            "dir": "bear",
-            "top": 7073.25,
-            "bottom": 7065.0,
-            "start": "2026-12-11T12:00:00+00:00",
-            "touches": 0,
-            "age": 2,
-            "strength": 0.5
-          },
-          {
-            "kind": "breaker",
-            "dir": "bull",
-            "top": 7028.25,
-            "bottom": 7016.0,
-            "start": "2026-12-11T10:15:00+00:00",
-            "touches": 0,
-            "age": 11,
-            "strength": 0.43
-          },
-          {
-            "kind": "fvg",
-            "dir": "bull",
-            "top": 7017.5,
-            "bottom": 7010.0,
-            "start": "2026-12-11T09:30:00+00:00",
-            "touches": 0,
-            "age": 12,
-            "strength": 0.51
-          },
-          {
-            "kind": "ob",
-            "dir": "bull",
-            "top": 7008.25,
-            "bottom": 6990.5,
-            "start": "2026-12-11T08:15:00+00:00",
-            "touches": 4,
-            "age": 18,
-            "strength": 0.31
-          },
-          {
-            "kind": "fvg",
-            "dir": "bear",
-            "top": 7099.74,
-            "bottom": 7089.53,
-            "start": "2026-12-10T17:30:00+00:00",
-            "touches": 0,
-            "age": 72,
-            "strength": 0.46
+            "touches": 8,
+            "age": 44,
+            "strength": 0.26
           },
           {
             "kind": "ob",
@@ -392,8 +385,28 @@
             "bottom": 7139.13,
             "start": "2026-12-10T15:30:00+00:00",
             "touches": 2,
-            "age": 81,
+            "age": 115,
             "strength": 0.46
+          },
+          {
+            "kind": "breaker",
+            "dir": "bull",
+            "top": 7028.25,
+            "bottom": 7016.0,
+            "start": "2026-12-11T10:15:00+00:00",
+            "touches": 0,
+            "age": 45,
+            "strength": 0.45
+          },
+          {
+            "kind": "fvg",
+            "dir": "bull",
+            "top": 7017.5,
+            "bottom": 7010.0,
+            "start": "2026-12-11T09:30:00+00:00",
+            "touches": 0,
+            "age": 46,
+            "strength": 0.52
           },
           {
             "kind": "breaker",
@@ -402,40 +415,35 @@
             "bottom": 7157.31,
             "start": "2026-12-10T15:45:00+00:00",
             "touches": 0,
-            "age": 81,
-            "strength": 0.37
+            "age": 115,
+            "strength": 0.34
           },
           {
-            "kind": "breaker",
-            "dir": "bear",
-            "top": 7264.69,
-            "bottom": 7253.33,
-            "start": "2026-12-09T16:45:00+00:00",
-            "touches": 3,
-            "age": 103,
-            "strength": 0.49
-          },
-          {
-            "kind": "fvg",
-            "dir": "bear",
-            "top": 7288.26,
-            "bottom": 7259.1,
-            "start": "2026-12-04T20:45:00+00:00",
-            "touches": 10,
-            "age": 163,
+            "kind": "ob",
+            "dir": "bull",
+            "top": 7008.25,
+            "bottom": 6990.5,
+            "start": "2026-12-11T08:15:00+00:00",
+            "touches": 4,
+            "age": 52,
             "strength": 0.34
           }
         ],
         "levels": [
           {
             "type": "bsl",
-            "price": 7082.0,
-            "start": "2026-12-11T12:00:00+00:00"
+            "price": 7116.25,
+            "start": "2026-12-11T18:45:00+00:00"
           },
           {
             "type": "bsl",
-            "price": 7087.16,
-            "start": "2026-12-10T19:30:00+00:00"
+            "price": 7128.75,
+            "start": "2026-12-11T16:30:00+00:00"
+          },
+          {
+            "type": "ssl",
+            "price": 7031.75,
+            "start": "2026-12-11T15:00:00+00:00"
           },
           {
             "type": "ssl",
@@ -445,11 +453,11 @@
         ],
         "structure": [
           {
-            "type": "CHoCH",
+            "type": "BOS",
             "dir": "bull",
-            "price": 7017.0,
-            "from": "2026-12-11T08:30:00+00:00",
-            "to": "2026-12-11T09:45:00+00:00"
+            "price": 7076.5,
+            "from": "2026-12-11T14:30:00+00:00",
+            "to": "2026-12-11T15:30:00+00:00"
           }
         ],
         "sweeps": []
@@ -459,16 +467,16 @@
     "date": "2026-12-10",
     "trade": {
       "action": "LONG",
-      "entry": 7042.01,
-      "stop_loss": 6973.02,
-      "take_profit": 7145.56,
-      "risk": 68.99,
-      "reward": 103.55,
-      "risk_reward": 1.5,
-      "conviction": "High",
+      "entry": 7039.74,
+      "stop_loss": 7003.24,
+      "take_profit": 7088.58,
+      "risk": 36.5,
+      "reward": 48.84,
+      "risk_reward": 1.34,
+      "conviction": "Medium",
       "entry_type": "H1 FVG edge limit (heuristic; zone strength 0.53; valid 10 H1 bars) (entry 0.35 ATR deeper, journal)",
-      "stop_source": "beyond recent H1 swing low (clear of other zones) +0.00 ATR (journal)",
-      "target_source": "just before the opposing daily zone (pulled back before a zone) x0.50 (journal)",
+      "stop_source": "beyond zone (clear of other zones) +0.00 ATR (journal)",
+      "target_source": "H1 swing high #2 (pulled back before a zone) x0.50 (journal)",
       "entry_zone": {
         "top": 7050.75,
         "bottom": 7025.25,
@@ -481,7 +489,7 @@
   },
   "NDX": {
     "slot": "newyork",
-    "run_utc": "2026-12-11T13:30:41Z",
+    "run_utc": "2026-12-11T22:02:56Z",
     "refined": true,
     "base_probabilities": {
       "DOWN": 0.3730403483732371,
@@ -489,26 +497,14 @@
       "UP": 0.38098442148809014
     },
     "slot_note": null,
-    "previous": {
-      "slot": "london",
-      "bias": "CONSOLIDATION",
-      "price_then": 25784.75,
-      "price_now": 26045.5,
-      "move_pct": 1.011,
-      "on_track": false,
-      "trade_status": "missed (target hit before entry)",
-      "trade_r": null,
-      "fill_time": null,
-      "trade_action": "SHORT",
-      "trade_entry": 26268.01
-    },
+    "previous": null,
     "previous_slot": "london",
     "bias": "UP",
-    "confidence": 0.5494232799967649,
+    "confidence": 0.9779635609281465,
     "probabilities": {
-      "UP": 0.5494232799967649,
-      "DOWN": 0.11435346674007273,
-      "CONSOLIDATION": 0.3362232532631624
+      "UP": 0.9779635609281465,
+      "DOWN": 0.0014178679839302107,
+      "CONSOLIDATION": 0.020618571087923292
     },
     "signals": [
       "Bull Breaker",
@@ -665,23 +661,43 @@
       "h1": {
         "zones": [
           {
+            "kind": "breaker",
+            "dir": "bear",
+            "top": 26854.25,
+            "bottom": 26323.75,
+            "start": "2026-12-10T17:00:00+00:00",
+            "touches": 6,
+            "age": 26,
+            "strength": 0.16
+          },
+          {
+            "kind": "ifvg",
+            "dir": "bull",
+            "top": 26273.0,
+            "bottom": 26218.75,
+            "start": "2026-12-11T15:00:00+00:00",
+            "touches": 2,
+            "age": 5,
+            "strength": 0.55
+          },
+          {
+            "kind": "ob",
+            "dir": "bull",
+            "top": 26164.25,
+            "bottom": 25965.0,
+            "start": "2026-12-11T14:00:00+00:00",
+            "touches": 0,
+            "age": 5,
+            "strength": 0.49
+          },
+          {
             "kind": "fvg",
             "dir": "bull",
             "top": 26033.25,
             "bottom": 25901.75,
             "start": "2026-12-11T09:00:00+00:00",
-            "touches": 1,
-            "age": 1,
-            "strength": 0.54
-          },
-          {
-            "kind": "fvg",
-            "dir": "bear",
-            "top": 26273.0,
-            "bottom": 26218.75,
-            "start": "2026-12-10T16:00:00+00:00",
-            "touches": 0,
-            "age": 17,
+            "touches": 4,
+            "age": 9,
             "strength": 0.53
           },
           {
@@ -691,18 +707,8 @@
             "bottom": 25795.25,
             "start": "2026-12-11T08:00:00+00:00",
             "touches": 0,
-            "age": 2,
+            "age": 10,
             "strength": 0.55
-          },
-          {
-            "kind": "breaker",
-            "dir": "bear",
-            "top": 26854.25,
-            "bottom": 26323.75,
-            "start": "2026-12-10T17:00:00+00:00",
-            "touches": 0,
-            "age": 18,
-            "strength": 0.16
           },
           {
             "kind": "ob",
@@ -711,8 +717,8 @@
             "bottom": 25638.25,
             "start": "2026-12-11T08:00:00+00:00",
             "touches": 0,
-            "age": 3,
-            "strength": 0.49
+            "age": 11,
+            "strength": 0.5
           },
           {
             "kind": "ob",
@@ -721,8 +727,8 @@
             "bottom": 26858.5,
             "start": "2026-12-06T23:00:00+00:00",
             "touches": 10,
-            "age": 104,
-            "strength": 0.37
+            "age": 112,
+            "strength": 0.36
           },
           {
             "kind": "ob",
@@ -731,8 +737,8 @@
             "bottom": 26988.0,
             "start": "2026-12-04T14:00:00+00:00",
             "touches": 10,
-            "age": 112,
-            "strength": 0.39
+            "age": 120,
+            "strength": 0.38
           },
           {
             "kind": "ifvg",
@@ -741,8 +747,8 @@
             "bottom": 27276.0,
             "start": "2026-12-04T02:00:00+00:00",
             "touches": 3,
-            "age": 125,
-            "strength": 0.52
+            "age": 133,
+            "strength": 0.53
           },
           {
             "kind": "ifvg",
@@ -751,7 +757,7 @@
             "bottom": 27527.0,
             "start": "2026-12-04T02:00:00+00:00",
             "touches": 0,
-            "age": 125,
+            "age": 133,
             "strength": 0.52
           },
           {
@@ -761,20 +767,25 @@
             "bottom": 27635.0,
             "start": "2026-12-03T18:00:00+00:00",
             "touches": 7,
-            "age": 132,
+            "age": 140,
             "strength": 0.48
           }
         ],
         "levels": [
           {
             "type": "bsl",
+            "price": 26520.75,
+            "start": "2026-12-11T16:00:00+00:00"
+          },
+          {
+            "type": "bsl",
             "price": 27030.75,
             "start": "2026-12-10T14:00:00+00:00"
           },
           {
-            "type": "bsl",
-            "price": 27058.0,
-            "start": "2026-12-09T23:00:00+00:00"
+            "type": "ssl",
+            "price": 25961.0,
+            "start": "2026-12-11T15:00:00+00:00"
           },
           {
             "type": "ssl",
@@ -784,108 +795,107 @@
         ],
         "structure": [
           {
-            "type": "BOS",
-            "dir": "bear",
-            "price": 25724.75,
-            "from": "2026-12-11T01:00:00+00:00",
-            "to": "2026-12-11T08:00:00+00:00"
+            "type": "CHoCH",
+            "dir": "bull",
+            "price": 26198.75,
+            "from": "2026-12-11T11:00:00+00:00",
+            "to": "2026-12-11T15:00:00+00:00"
           }
         ],
-        "sweeps": [
-          {
-            "dir": "bear",
-            "price": 27049.5,
-            "time": "2026-12-09T21:00:00+00:00"
-          }
-        ]
+        "sweeps": []
       },
       "m15": {
         "zones": [
           {
             "kind": "fvg",
             "dir": "bear",
-            "top": 26078.0,
-            "bottom": 26063.75,
-            "start": "2026-12-11T12:30:00+00:00",
+            "top": 26372.5,
+            "bottom": 26311.25,
+            "start": "2026-12-11T19:45:00+00:00",
+            "touches": 5,
+            "age": 5,
+            "strength": 0.31
+          },
+          {
+            "kind": "fvg",
+            "dir": "bull",
+            "top": 26426.25,
+            "bottom": 23660.52,
+            "start": "2026-12-11T17:45:00+00:00",
+            "touches": 10,
+            "age": 13,
+            "strength": 0.23
+          },
+          {
+            "kind": "fvg",
+            "dir": "bear",
+            "top": 26453.5,
+            "bottom": 26396.75,
+            "start": "2026-12-11T18:45:00+00:00",
+            "touches": 2,
+            "age": 9,
+            "strength": 0.3
+          },
+          {
+            "kind": "ifvg",
+            "dir": "bull",
+            "top": 23543.48,
+            "bottom": 23504.61,
+            "start": "2026-12-10T21:00:00+00:00",
             "touches": 0,
-            "age": 0,
+            "age": 94,
+            "strength": 0.34
+          },
+          {
+            "kind": "ifvg",
+            "dir": "bull",
+            "top": 23487.96,
+            "bottom": 23475.17,
+            "start": "2026-12-10T21:00:00+00:00",
+            "touches": 0,
+            "age": 94,
             "strength": 0.33
           },
           {
-            "kind": "fvg",
+            "kind": "breaker",
             "dir": "bull",
-            "top": 26019.5,
-            "bottom": 25918.25,
-            "start": "2026-12-11T10:00:00+00:00",
+            "top": 23445.12,
+            "bottom": 23381.82,
+            "start": "2026-12-10T21:00:00+00:00",
             "touches": 0,
-            "age": 10,
-            "strength": 0.45
-          },
-          {
-            "kind": "ifvg",
-            "dir": "bear",
-            "top": 26128.25,
-            "bottom": 26094.75,
-            "start": "2026-12-11T12:30:00+00:00",
-            "touches": 0,
-            "age": 2,
+            "age": 94,
             "strength": 0.35
-          },
-          {
-            "kind": "fvg",
-            "dir": "bull",
-            "top": 25971.5,
-            "bottom": 25874.25,
-            "start": "2026-12-11T09:45:00+00:00",
-            "touches": 0,
-            "age": 11,
-            "strength": 0.45
-          },
-          {
-            "kind": "fvg",
-            "dir": "bull",
-            "top": 25921.75,
-            "bottom": 23426.72,
-            "start": "2026-12-10T20:45:00+00:00",
-            "touches": 10,
-            "age": 59,
-            "strength": 0.19
-          },
-          {
-            "kind": "ifvg",
-            "dir": "bull",
-            "top": 23733.54,
-            "bottom": 23020.23,
-            "start": "2026-11-27T14:30:00+00:00",
-            "touches": 10,
-            "age": 311,
-            "strength": 0.18
           }
         ],
         "levels": [
           {
             "type": "bsl",
-            "price": 26190.25,
-            "start": "2026-12-11T12:00:00+00:00"
+            "price": 26476.5,
+            "start": "2026-12-11T18:45:00+00:00"
+          },
+          {
+            "type": "bsl",
+            "price": 26520.75,
+            "start": "2026-12-11T16:30:00+00:00"
           },
           {
             "type": "ssl",
-            "price": 25638.25,
-            "start": "2026-12-11T08:15:00+00:00"
+            "price": 26262.5,
+            "start": "2026-12-11T20:30:00+00:00"
           },
           {
             "type": "ssl",
-            "price": 23305.21,
-            "start": "2026-12-10T20:45:00+00:00"
+            "price": 23614.47,
+            "start": "2026-12-11T17:45:00+00:00"
           }
         ],
         "structure": [
           {
             "type": "CHoCH",
-            "dir": "bull",
-            "price": 25795.25,
-            "from": "2026-12-11T08:30:00+00:00",
-            "to": "2026-12-11T09:45:00+00:00"
+            "dir": "bear",
+            "price": 25961.0,
+            "from": "2026-12-11T15:00:00+00:00",
+            "to": "2026-12-11T17:45:00+00:00"
           }
         ],
         "sweeps": []
@@ -895,56 +905,44 @@
     "date": "2026-12-10",
     "trade": {
       "action": "LONG",
-      "entry": 25979.91,
-      "stop_loss": 25531.57,
-      "take_profit": 26776.98,
-      "risk": 448.34,
-      "reward": 797.07,
-      "risk_reward": 1.78,
-      "conviction": "Medium",
-      "entry_type": "H1 FVG edge limit (model; P(fill)=0.87, EV=+0.26R; zone strength 0.54; valid 10 H1 bars) (entry 0.35 ATR deeper, journal)",
+      "entry": 26212.97,
+      "stop_loss": 25781.69,
+      "take_profit": 26889.68,
+      "risk": 431.28,
+      "reward": 676.71,
+      "risk_reward": 1.57,
+      "conviction": "High",
+      "entry_type": "H1 IFVG edge limit (heuristic; zone strength 0.55; valid 10 H1 bars) (entry 0.35 ATR deeper, journal)",
       "stop_source": "beyond zone (clear of other zones) (moved past a zone) +0.00 ATR (journal)",
       "target_source": "just before the opposing daily zone x0.50 (journal)",
       "entry_zone": {
-        "top": 26033.25,
-        "bottom": 25901.75,
-        "kind": "fvg",
+        "top": 26273.0,
+        "bottom": 26218.75,
+        "kind": "ifvg",
         "dir": "bull",
         "timeframe": "H1",
-        "strength": 0.5361838614126575
+        "strength": 0.5491671187614856
       }
     }
   },
   "DJI": {
     "slot": "newyork",
-    "run_utc": "2026-12-11T13:30:41Z",
+    "run_utc": "2026-12-11T22:02:56Z",
     "refined": true,
     "base_probabilities": {
       "DOWN": 0.32207215380768,
       "CONSOLIDATION": 0.32674478176786964,
-      "UP": 0.3511830644244507
+      "UP": 0.35118306442445074
     },
     "slot_note": null,
-    "previous": {
-      "slot": "london",
-      "bias": "CONSOLIDATION",
-      "price_then": 48944.0,
-      "price_now": 49116.0,
-      "move_pct": 0.351,
-      "on_track": false,
-      "trade_status": "in trade",
-      "trade_r": 0.68,
-      "fill_time": "2026-12-11T11:45:00+00:00",
-      "trade_action": "SHORT",
-      "trade_entry": 49252.5
-    },
+    "previous": null,
     "previous_slot": "london",
     "bias": "CONSOLIDATION",
-    "confidence": 0.8787241615693914,
+    "confidence": 0.9799072902252942,
     "probabilities": {
-      "UP": 0.08472869786949028,
-      "DOWN": 0.03654714056111836,
-      "CONSOLIDATION": 0.8787241615693914
+      "UP": 0.011003412504589083,
+      "DOWN": 0.009089297270116767,
+      "CONSOLIDATION": 0.9799072902252942
     },
     "signals": [
       "Bull Breaker",
@@ -1070,9 +1068,19 @@
             "top": 49170.0,
             "bottom": 48985.0,
             "start": "2026-12-11T09:00:00+00:00",
-            "touches": 1,
-            "age": 1,
-            "strength": 0.51
+            "touches": 6,
+            "age": 9,
+            "strength": 0.49
+          },
+          {
+            "kind": "fvg",
+            "dir": "bear",
+            "top": 49284.0,
+            "bottom": 49197.0,
+            "start": "2026-12-11T18:00:00+00:00",
+            "touches": 0,
+            "age": 0,
+            "strength": 0.58
           },
           {
             "kind": "fvg",
@@ -1080,8 +1088,8 @@
             "top": 49538.0,
             "bottom": 49460.0,
             "start": "2026-12-10T16:00:00+00:00",
-            "touches": 1,
-            "age": 17,
+            "touches": 3,
+            "age": 25,
             "strength": 0.55
           },
           {
@@ -1091,7 +1099,7 @@
             "bottom": 49755.0,
             "start": "2026-12-10T14:00:00+00:00",
             "touches": 0,
-            "age": 19,
+            "age": 27,
             "strength": 0.35
           },
           {
@@ -1101,7 +1109,7 @@
             "bottom": 50245.0,
             "start": "2026-12-10T13:00:00+00:00",
             "touches": 1,
-            "age": 22,
+            "age": 30,
             "strength": 0.17
           },
           {
@@ -1111,8 +1119,8 @@
             "bottom": 50600.0,
             "start": "2026-12-09T14:00:00+00:00",
             "touches": 10,
-            "age": 43,
-            "strength": 0.03
+            "age": 51,
+            "strength": 0.04
           },
           {
             "kind": "fvg",
@@ -1121,8 +1129,8 @@
             "bottom": 50998.0,
             "start": "2026-12-04T16:00:00+00:00",
             "touches": 1,
-            "age": 109,
-            "strength": 0.56
+            "age": 117,
+            "strength": 0.57
           },
           {
             "kind": "breaker",
@@ -1131,7 +1139,7 @@
             "bottom": 51070.0,
             "start": "2026-12-04T17:00:00+00:00",
             "touches": 0,
-            "age": 110,
+            "age": 118,
             "strength": 0.54
           },
           {
@@ -1141,7 +1149,7 @@
             "bottom": 51147.0,
             "start": "2026-12-04T17:00:00+00:00",
             "touches": 0,
-            "age": 110,
+            "age": 118,
             "strength": 0.52
           },
           {
@@ -1151,20 +1159,25 @@
             "bottom": 51207.0,
             "start": "2026-12-04T15:00:00+00:00",
             "touches": 1,
-            "age": 112,
+            "age": 120,
             "strength": 0.54
           }
         ],
         "levels": [
           {
             "type": "bsl",
+            "price": 49524.0,
+            "start": "2026-12-11T16:00:00+00:00"
+          },
+          {
+            "type": "bsl",
             "price": 50648.0,
             "start": "2026-12-10T13:00:00+00:00"
           },
           {
-            "type": "bsl",
-            "price": 50958.0,
-            "start": "2026-12-09T23:00:00+00:00"
+            "type": "ssl",
+            "price": 49063.0,
+            "start": "2026-12-11T14:00:00+00:00"
           },
           {
             "type": "ssl",
@@ -1175,10 +1188,10 @@
         "structure": [
           {
             "type": "CHoCH",
-            "dir": "bear",
-            "price": 50306.0,
-            "from": "2026-12-10T08:00:00+00:00",
-            "to": "2026-12-10T13:00:00+00:00"
+            "dir": "bull",
+            "price": 49336.0,
+            "from": "2026-12-11T11:00:00+00:00",
+            "to": "2026-12-11T15:00:00+00:00"
           }
         ],
         "sweeps": [
@@ -1192,104 +1205,114 @@
       "m15": {
         "zones": [
           {
-            "kind": "ifvg",
+            "kind": "ob",
             "dir": "bull",
-            "top": 49131.0,
-            "bottom": 49089.0,
-            "start": "2026-12-11T10:30:00+00:00",
-            "touches": 1,
-            "age": 10,
-            "strength": 0.43
+            "top": 49183.0,
+            "bottom": 49081.0,
+            "start": "2026-12-11T20:45:00+00:00",
+            "touches": 2,
+            "age": 2,
+            "strength": 0.25
+          },
+          {
+            "kind": "ob",
+            "dir": "bear",
+            "top": 49174.0,
+            "bottom": 49079.0,
+            "start": "2026-12-11T20:30:00+00:00",
+            "touches": 2,
+            "age": 3,
+            "strength": 0.24
+          },
+          {
+            "kind": "fvg",
+            "dir": "bull",
+            "top": 49129.0,
+            "bottom": 48981.0,
+            "start": "2026-12-11T10:00:00+00:00",
+            "touches": 10,
+            "age": 44,
+            "strength": 0.35
           },
           {
             "kind": "ifvg",
             "dir": "bear",
-            "top": 49161.0,
-            "bottom": 49129.0,
-            "start": "2026-12-11T13:00:00+00:00",
-            "touches": 0,
-            "age": 0,
-            "strength": 0.49
+            "top": 49181.0,
+            "bottom": 49172.0,
+            "start": "2026-12-11T20:00:00+00:00",
+            "touches": 2,
+            "age": 6,
+            "strength": 0.4
           },
           {
             "kind": "fvg",
             "dir": "bear",
-            "top": 49197.0,
-            "bottom": 49153.0,
-            "start": "2026-12-11T12:30:00+00:00",
+            "top": 49192.0,
+            "bottom": 49186.0,
+            "start": "2026-12-11T19:30:00+00:00",
             "touches": 0,
-            "age": 0,
+            "age": 6,
             "strength": 0.42
           },
           {
             "kind": "breaker",
             "dir": "bull",
-            "top": 49067.0,
-            "bottom": 49043.0,
+            "top": 49022.0,
+            "bottom": 48912.0,
             "start": "2026-12-11T10:15:00+00:00",
-            "touches": 0,
-            "age": 11,
-            "strength": 0.55
+            "touches": 1,
+            "age": 45,
+            "strength": 0.51
           },
           {
-            "kind": "fvg",
-            "dir": "bull",
-            "top": 49051.0,
-            "bottom": 48960.0,
-            "start": "2026-12-11T09:45:00+00:00",
-            "touches": 0,
-            "age": 11,
+            "kind": "ifvg",
+            "dir": "bear",
+            "top": 49264.0,
+            "bottom": 49224.0,
+            "start": "2026-12-11T19:15:00+00:00",
+            "touches": 1,
+            "age": 9,
             "strength": 0.52
           },
           {
-            "kind": "fvg",
+            "kind": "ifvg",
             "dir": "bear",
-            "top": 49280.0,
-            "bottom": 49188.0,
-            "start": "2026-12-11T12:15:00+00:00",
+            "top": 49325.0,
+            "bottom": 49245.0,
+            "start": "2026-12-11T19:15:00+00:00",
             "touches": 0,
-            "age": 1,
-            "strength": 0.43
+            "age": 9,
+            "strength": 0.39
           },
           {
             "kind": "ob",
             "dir": "bull",
-            "top": 48981.0,
-            "bottom": 48938.0,
-            "start": "2026-12-11T10:00:00+00:00",
-            "touches": 0,
-            "age": 11,
-            "strength": 0.41
+            "top": 48970.0,
+            "bottom": 48863.0,
+            "start": "2026-12-11T08:15:00+00:00",
+            "touches": 6,
+            "age": 52,
+            "strength": 0.43
           },
           {
-            "kind": "fvg",
-            "dir": "bull",
-            "top": 48938.0,
-            "bottom": 48907.0,
-            "start": "2026-12-11T09:30:00+00:00",
-            "touches": 0,
-            "age": 12,
-            "strength": 0.49
-          },
-          {
-            "kind": "fvg",
+            "kind": "breaker",
             "dir": "bear",
-            "top": 49345.23,
-            "bottom": 49325.16,
-            "start": "2026-12-10T19:30:00+00:00",
-            "touches": 1,
-            "age": 64,
-            "strength": 0.55
+            "top": 49407.0,
+            "bottom": 49305.0,
+            "start": "2026-12-11T19:00:00+00:00",
+            "touches": 0,
+            "age": 10,
+            "strength": 0.34
           },
           {
-            "kind": "fvg",
+            "kind": "ifvg",
             "dir": "bear",
-            "top": 49441.24,
-            "bottom": 49423.77,
-            "start": "2026-12-10T17:30:00+00:00",
+            "top": 49434.0,
+            "bottom": 49407.0,
+            "start": "2026-12-11T17:00:00+00:00",
             "touches": 1,
-            "age": 72,
-            "strength": 0.55
+            "age": 18,
+            "strength": 0.56
           },
           {
             "kind": "ob",
@@ -1298,30 +1321,20 @@
             "bottom": 49673.19,
             "start": "2026-12-10T15:30:00+00:00",
             "touches": 3,
-            "age": 81,
-            "strength": 0.47
-          },
-          {
-            "kind": "fvg",
-            "dir": "bear",
-            "top": 50051.11,
-            "bottom": 49945.09,
-            "start": "2026-12-10T14:45:00+00:00",
-            "touches": 0,
-            "age": 83,
-            "strength": 0.38
+            "age": 115,
+            "strength": 0.5
           }
         ],
         "levels": [
           {
             "type": "bsl",
-            "price": 49331.0,
-            "start": "2026-12-11T12:00:00+00:00"
+            "price": 49524.0,
+            "start": "2026-12-11T16:30:00+00:00"
           },
           {
             "type": "bsl",
-            "price": 49429.73,
-            "start": "2026-12-10T19:30:00+00:00"
+            "price": 50768.7,
+            "start": "2026-12-09T20:45:00+00:00"
           },
           {
             "type": "ssl",
@@ -1331,43 +1344,49 @@
         ],
         "structure": [
           {
-            "type": "CHoCH",
+            "type": "BOS",
             "dir": "bull",
-            "price": 49022.0,
-            "from": "2026-12-11T08:30:00+00:00",
-            "to": "2026-12-11T10:15:00+00:00"
+            "price": 49289.0,
+            "from": "2026-12-11T14:30:00+00:00",
+            "to": "2026-12-11T15:30:00+00:00"
           }
         ],
-        "sweeps": []
+        "sweeps": [
+          {
+            "dir": "bull",
+            "price": 49005.0,
+            "time": "2026-12-11T21:00:00+00:00"
+          }
+        ]
       }
     },
     "close": 49138.12890625,
     "date": "2026-12-10",
     "trade": {
       "action": "LONG",
-      "entry": 49122.05,
-      "stop_loss": 48743.1,
-      "take_profit": 49804.84,
-      "risk": 378.95,
-      "reward": 682.79,
-      "risk_reward": 1.8,
+      "entry": 49018.45,
+      "stop_loss": 48709.9,
+      "take_profit": 49577.05,
+      "risk": 308.55,
+      "reward": 558.6,
+      "risk_reward": 1.81,
       "conviction": "High",
-      "entry_type": "H1 FVG edge limit (heuristic; zone strength 0.51; valid 10 H1 bars) (entry 0.35 ATR deeper, journal)",
+      "entry_type": "H1 FVG edge limit (heuristic; zone strength 0.49; relaxed filters L1; valid 10 H1 bars) (entry 0.35 ATR deeper, journal)",
       "stop_source": "beyond recent H1 swing low (clear of other zones) +0.00 ATR (journal)",
-      "target_source": "H1 swing high #1 (pulled back before a zone) x0.50 (journal)",
+      "target_source": "just before the opposing daily zone x0.50 (journal)",
       "entry_zone": {
         "top": 49170.0,
         "bottom": 48985.0,
         "kind": "fvg",
         "dir": "bull",
         "timeframe": "H1",
-        "strength": 0.5086098948946043
+        "strength": 0.48968321513077817
       }
     }
   },
   "XAUUSD": {
     "slot": "newyork",
-    "run_utc": "2026-12-11T13:30:41Z",
+    "run_utc": "2026-12-11T22:02:56Z",
     "refined": true,
     "base_probabilities": {
       "DOWN": 0.2639026602139952,
@@ -1375,26 +1394,14 @@
       "UP": 0.34064258543821124
     },
     "slot_note": null,
-    "previous": {
-      "slot": "london",
-      "bias": "CONSOLIDATION",
-      "price_then": 3752.8,
-      "price_now": 3748.0,
-      "move_pct": -0.128,
-      "on_track": true,
-      "trade_status": "missed (target hit before entry)",
-      "trade_r": null,
-      "fill_time": null,
-      "trade_action": "LONG",
-      "trade_entry": 3655.55
-    },
+    "previous": null,
     "previous_slot": "london",
-    "bias": "CONSOLIDATION",
-    "confidence": 0.6151788434677683,
+    "bias": "UP",
+    "confidence": 0.7496999276118534,
     "probabilities": {
-      "UP": 0.38460501205474934,
-      "DOWN": 0.00021614447748225757,
-      "CONSOLIDATION": 0.6151788434677683
+      "UP": 0.7496999276118534,
+      "DOWN": 1.6650629303583305e-06,
+      "CONSOLIDATION": 0.2502984073252162
     },
     "signals": [
       "Bull Breaker",
@@ -1547,14 +1554,14 @@
       "h1": {
         "zones": [
           {
-            "kind": "ifvg",
-            "dir": "bull",
-            "top": 3713.36,
-            "bottom": 3703.68,
-            "start": "2026-12-11T09:00:00+00:00",
-            "touches": 0,
-            "age": 3,
-            "strength": 0.48
+            "kind": "ob",
+            "dir": "bear",
+            "top": 3733.89,
+            "bottom": 3707.49,
+            "start": "2026-12-11T13:00:00+00:00",
+            "touches": 6,
+            "age": 7,
+            "strength": 0.43
           },
           {
             "kind": "ob",
@@ -1562,19 +1569,19 @@
             "top": 3740.2,
             "bottom": 3727.28,
             "start": "2026-12-11T11:00:00+00:00",
-            "touches": 0,
-            "age": 0,
-            "strength": 0.54
+            "touches": 4,
+            "age": 9,
+            "strength": 0.53
           },
           {
             "kind": "fvg",
             "dir": "bull",
-            "top": 3699.43,
-            "bottom": 3670.69,
-            "start": "2026-12-11T06:00:00+00:00",
+            "top": 3709.74,
+            "bottom": 3707.22,
+            "start": "2026-12-11T15:00:00+00:00",
             "touches": 0,
             "age": 4,
-            "strength": 0.41
+            "strength": 0.47
           },
           {
             "kind": "breaker",
@@ -1583,8 +1590,18 @@
             "bottom": 3754.22,
             "start": "2026-12-10T15:00:00+00:00",
             "touches": 1,
-            "age": 20,
-            "strength": 0.22
+            "age": 29,
+            "strength": 0.21
+          },
+          {
+            "kind": "fvg",
+            "dir": "bull",
+            "top": 3699.43,
+            "bottom": 3670.69,
+            "start": "2026-12-11T06:00:00+00:00",
+            "touches": 3,
+            "age": 13,
+            "strength": 0.42
           },
           {
             "kind": "fvg",
@@ -1593,8 +1610,8 @@
             "bottom": 3657.82,
             "start": "2026-12-11T05:00:00+00:00",
             "touches": 0,
-            "age": 5,
-            "strength": 0.48
+            "age": 14,
+            "strength": 0.49
           },
           {
             "kind": "ob",
@@ -1603,20 +1620,25 @@
             "bottom": 3643.89,
             "start": "2026-12-04T12:00:00+00:00",
             "touches": 7,
-            "age": 114,
+            "age": 123,
             "strength": 0.47
           }
         ],
         "levels": [
           {
             "type": "bsl",
+            "price": 3740.2,
+            "start": "2026-12-11T11:00:00+00:00"
+          },
+          {
+            "type": "bsl",
             "price": 3831.87,
             "start": "2026-12-10T13:00:00+00:00"
           },
           {
-            "type": "bsl",
-            "price": 3854.38,
-            "start": "2026-12-09T21:00:00+00:00"
+            "type": "ssl",
+            "price": 3683.18,
+            "start": "2026-12-11T15:00:00+00:00"
           },
           {
             "type": "ssl",
@@ -1646,51 +1668,21 @@
           {
             "kind": "fvg",
             "dir": "bear",
-            "top": 3749.7,
-            "bottom": 3743.4,
-            "start": "2026-12-11T12:30:00+00:00",
-            "touches": 1,
-            "age": 1,
-            "strength": 0.5
-          },
-          {
-            "kind": "fvg",
-            "dir": "bull",
-            "top": 3749.4,
-            "bottom": 3738.0,
-            "start": "2026-12-11T08:45:00+00:00",
-            "touches": 7,
-            "age": 16,
-            "strength": 0.5
-          },
-          {
-            "kind": "ifvg",
-            "dir": "bear",
-            "top": 3751.3,
-            "bottom": 3749.1,
-            "start": "2026-12-11T12:45:00+00:00",
-            "touches": 1,
-            "age": 2,
-            "strength": 0.5
-          },
-          {
-            "kind": "ifvg",
-            "dir": "bull",
-            "top": 3743.9,
-            "bottom": 3733.6,
-            "start": "2026-12-11T09:15:00+00:00",
-            "touches": 5,
-            "age": 16,
-            "strength": 0.5
-          },
-          {
-            "kind": "fvg",
-            "dir": "bear",
             "top": 3758.2,
             "bottom": 3755.0,
             "start": "2026-12-11T11:45:00+00:00",
-            "touches": 0,
-            "age": 4,
+            "touches": 1,
+            "age": 38,
+            "strength": 0.5
+          },
+          {
+            "kind": "breaker",
+            "dir": "bull",
+            "top": 3752.5,
+            "bottom": 3740.3,
+            "start": "2026-12-11T21:30:00+00:00",
+            "touches": 1,
+            "age": 1,
             "strength": 0.5
           },
           {
@@ -1700,47 +1692,27 @@
             "bottom": 3761.2,
             "start": "2026-12-10T16:15:00+00:00",
             "touches": 2,
-            "age": 78,
-            "strength": 0.5
-          },
-          {
-            "kind": "ob",
-            "dir": "bull",
-            "top": 3734.2,
-            "bottom": 3727.7,
-            "start": "2026-12-11T08:15:00+00:00",
-            "touches": 3,
-            "age": 19,
-            "strength": 0.5
-          },
-          {
-            "kind": "ifvg",
-            "dir": "bull",
-            "top": 3728.4,
-            "bottom": 3726.3,
-            "start": "2026-12-11T08:00:00+00:00",
-            "touches": 1,
-            "age": 21,
-            "strength": 0.5
-          },
-          {
-            "kind": "ifvg",
-            "dir": "bull",
-            "top": 3726.8,
-            "bottom": 3723.1,
-            "start": "2026-12-11T08:00:00+00:00",
-            "touches": 0,
-            "age": 21,
+            "age": 112,
             "strength": 0.5
           },
           {
             "kind": "fvg",
             "dir": "bull",
-            "top": 3720.2,
-            "bottom": 3705.0,
-            "start": "2026-12-11T07:30:00+00:00",
-            "touches": 0,
-            "age": 21,
+            "top": 3741.8,
+            "bottom": 3736.6,
+            "start": "2026-12-11T17:30:00+00:00",
+            "touches": 6,
+            "age": 15,
+            "strength": 0.5
+          },
+          {
+            "kind": "ifvg",
+            "dir": "bull",
+            "top": 3739.2,
+            "bottom": 3721.4,
+            "start": "2026-12-11T18:00:00+00:00",
+            "touches": 1,
+            "age": 15,
             "strength": 0.5
           },
           {
@@ -1750,7 +1722,17 @@
             "bottom": 3780.0,
             "start": "2026-12-10T14:45:00+00:00",
             "touches": 0,
-            "age": 84,
+            "age": 118,
+            "strength": 0.5
+          },
+          {
+            "kind": "ifvg",
+            "dir": "bull",
+            "top": 3724.9,
+            "bottom": 3713.3,
+            "start": "2026-12-11T15:30:00+00:00",
+            "touches": 2,
+            "age": 25,
             "strength": 0.5
           },
           {
@@ -1760,39 +1742,79 @@
             "bottom": 3786.7,
             "start": "2026-12-10T14:45:00+00:00",
             "touches": 0,
-            "age": 85,
+            "age": 119,
+            "strength": 0.5
+          },
+          {
+            "kind": "fvg",
+            "dir": "bull",
+            "top": 3720.2,
+            "bottom": 3705.0,
+            "start": "2026-12-11T07:30:00+00:00",
+            "touches": 5,
+            "age": 55,
+            "strength": 0.5
+          },
+          {
+            "kind": "breaker",
+            "dir": "bear",
+            "top": 3818.3,
+            "bottom": 3795.9,
+            "start": "2026-12-10T15:00:00+00:00",
+            "touches": 0,
+            "age": 119,
+            "strength": 0.5
+          },
+          {
+            "kind": "fvg",
+            "dir": "bull",
+            "top": 3705.8,
+            "bottom": 3697.5,
+            "start": "2026-12-11T07:15:00+00:00",
+            "touches": 2,
+            "age": 56,
+            "strength": 0.5
+          },
+          {
+            "kind": "ob",
+            "dir": "bear",
+            "top": 3824.1,
+            "bottom": 3809.6,
+            "start": "2026-12-10T13:15:00+00:00",
+            "touches": 3,
+            "age": 125,
             "strength": 0.5
           }
         ],
         "levels": [
           {
             "type": "bsl",
+            "price": 3756.4,
+            "start": "2026-12-11T13:30:00+00:00"
+          },
+          {
+            "type": "bsl",
             "price": 3763.1,
             "start": "2026-12-11T11:45:00+00:00"
           },
           {
-            "type": "bsl",
-            "price": 3777.2,
-            "start": "2026-12-10T16:15:00+00:00"
+            "type": "ssl",
+            "price": 3738.1,
+            "start": "2026-12-11T19:45:00+00:00"
           },
           {
             "type": "ssl",
-            "price": 3667.9,
-            "start": "2026-12-11T05:45:00+00:00"
-          },
-          {
-            "type": "ssl",
-            "price": 3662.7,
-            "start": "2026-12-11T04:00:00+00:00"
+            "price": 3704.3,
+            "start": "2026-12-11T15:15:00+00:00"
           }
         ],
         "structure": [
           {
-            "type": "CHoCH",
-            "dir": "bear",
-            "price": 3742.2,
-            "from": "2026-12-11T10:15:00+00:00",
-            "to": "2026-12-11T13:00:00+00:00"
+            "type": "BOS",
+            "dir": "bull",
+            "price": 3749.8,
+            "from": "2026-12-11T19:00:00+00:00",
+            "to": "2026-12-11T21:30:00+00:00"
           }
         ],
         "sweeps": [
@@ -1808,56 +1830,44 @@
     "date": "2026-12-10",
     "trade": {
       "action": "LONG",
-      "entry": 3744.08,
-      "stop_loss": 3708.07,
-      "take_profit": 3810.48,
-      "risk": 36.01,
-      "reward": 66.4,
-      "risk_reward": 1.84,
-      "conviction": "Medium",
-      "entry_type": "M15 FVG edge limit (model; P(fill)=0.98, EV=+1.58R; zone strength 0.50; valid 16 15m bars) (entry 0.50 ATR deeper, journal)",
-      "stop_source": "beyond zone (clear of other zones) +1.50 ATR (journal)",
-      "target_source": "M15 swing high #2 x0.50 (journal)",
+      "entry": 3703.0,
+      "stop_loss": 3653.52,
+      "take_profit": 3768.15,
+      "risk": 49.48,
+      "reward": 65.15,
+      "risk_reward": 1.32,
+      "conviction": "High",
+      "entry_type": "H1 FVG edge limit (heuristic; zone strength 0.47; relaxed filters L1; valid 10 H1 bars) (entry 0.35 ATR deeper, journal)",
+      "stop_source": "beyond recent H1 swing low (clear of other zones) (moved past a zone) +0.00 ATR (journal)",
+      "target_source": "just before the opposing daily zone (pulled back before a zone) x0.50 (journal)",
       "entry_zone": {
-        "top": 3749.4,
-        "bottom": 3738.0,
+        "top": 3709.74,
+        "bottom": 3707.22,
         "kind": "fvg",
         "dir": "bull",
-        "timeframe": "M15",
-        "strength": 0.5
+        "timeframe": "H1",
+        "strength": 0.4691796409242709
       }
     }
   },
   "EURUSD": {
     "slot": "newyork",
-    "run_utc": "2026-12-11T13:30:41Z",
+    "run_utc": "2026-12-11T22:02:56Z",
     "refined": true,
     "base_probabilities": {
       "DOWN": 0.3173422981610063,
-      "CONSOLIDATION": 0.342262392569111,
+      "CONSOLIDATION": 0.3422623925691111,
       "UP": 0.3403953092698827
     },
     "slot_note": null,
-    "previous": {
-      "slot": "london",
-      "bias": "UP",
-      "price_then": 1.08285,
-      "price_now": 1.0817828178405762,
-      "move_pct": -0.099,
-      "on_track": false,
-      "trade_status": "target hit",
-      "trade_r": 0.77,
-      "fill_time": "2026-12-11T07:30:00+00:00",
-      "trade_action": "LONG",
-      "trade_entry": 1.08027
-    },
+    "previous": null,
     "previous_slot": "london",
-    "bias": "UP",
-    "confidence": 0.9999845399476428,
+    "bias": "CONSOLIDATION",
+    "confidence": 0.6149751138565869,
     "probabilities": {
-      "UP": 0.9999845399476428,
-      "DOWN": 3.5106347869359826e-07,
-      "CONSOLIDATION": 1.5108988878525503e-05
+      "UP": 0.38387776700586007,
+      "DOWN": 0.0011471191375530267,
+      "CONSOLIDATION": 0.6149751138565869
     },
     "signals": [
       "Bull Breaker",
@@ -2020,24 +2030,34 @@
       "h1": {
         "zones": [
           {
+            "kind": "ifvg",
+            "dir": "bear",
+            "top": 1.08072,
+            "bottom": 1.07796,
+            "start": "2026-12-11T17:00:00+00:00",
+            "touches": 4,
+            "age": 4,
+            "strength": 0.33
+          },
+          {
+            "kind": "ifvg",
+            "dir": "bull",
+            "top": 1.07845,
+            "bottom": 1.0766,
+            "start": "2026-12-11T07:00:00+00:00",
+            "touches": 7,
+            "age": 14,
+            "strength": 0.49
+          },
+          {
             "kind": "fvg",
             "dir": "bear",
             "top": 1.08378,
             "bottom": 1.0805,
             "start": "2026-12-10T13:00:00+00:00",
-            "touches": 8,
-            "age": 21,
+            "touches": 10,
+            "age": 30,
             "strength": 0.23
-          },
-          {
-            "kind": "fvg",
-            "dir": "bull",
-            "top": 1.08223,
-            "bottom": 1.08149,
-            "start": "2026-12-11T07:00:00+00:00",
-            "touches": 1,
-            "age": 3,
-            "strength": 0.55
           },
           {
             "kind": "fvg",
@@ -2046,18 +2066,8 @@
             "bottom": 1.084,
             "start": "2026-12-10T12:00:00+00:00",
             "touches": 1,
-            "age": 22,
-            "strength": 0.54
-          },
-          {
-            "kind": "fvg",
-            "dir": "bull",
-            "top": 1.08072,
-            "bottom": 1.07796,
-            "start": "2026-12-11T06:00:00+00:00",
-            "touches": 0,
-            "age": 4,
-            "strength": 0.32
+            "age": 31,
+            "strength": 0.55
           },
           {
             "kind": "breaker",
@@ -2066,7 +2076,7 @@
             "bottom": 1.08515,
             "start": "2026-12-10T13:00:00+00:00",
             "touches": 0,
-            "age": 23,
+            "age": 32,
             "strength": 0.52
           },
           {
@@ -2076,18 +2086,8 @@
             "bottom": 1.08606,
             "start": "2026-12-10T10:00:00+00:00",
             "touches": 2,
-            "age": 25,
-            "strength": 0.43
-          },
-          {
-            "kind": "ifvg",
-            "dir": "bull",
-            "top": 1.07845,
-            "bottom": 1.0766,
-            "start": "2026-12-11T07:00:00+00:00",
-            "touches": 0,
-            "age": 5,
-            "strength": 0.5
+            "age": 34,
+            "strength": 0.44
           },
           {
             "kind": "ob",
@@ -2096,30 +2096,30 @@
             "bottom": 1.08784,
             "start": "2026-12-10T06:00:00+00:00",
             "touches": 1,
-            "age": 29,
+            "age": 38,
             "strength": 0.58
           }
         ],
         "levels": [
           {
             "type": "bsl",
+            "price": 1.085,
+            "start": "2026-12-11T10:00:00+00:00"
+          },
+          {
+            "type": "bsl",
             "price": 1.08786,
             "start": "2026-12-10T13:00:00+00:00"
           },
           {
-            "type": "bsl",
-            "price": 1.08868,
-            "start": "2026-12-10T06:00:00+00:00"
+            "type": "ssl",
+            "price": 1.07709,
+            "start": "2026-12-11T17:00:00+00:00"
           },
           {
             "type": "ssl",
             "price": 1.07652,
             "start": "2026-12-11T04:00:00+00:00"
-          },
-          {
-            "type": "ssl",
-            "price": 1.07544,
-            "start": "2026-12-10T20:00:00+00:00"
           }
         ],
         "structure": [
@@ -2138,12 +2138,112 @@
           {
             "kind": "ifvg",
             "dir": "bear",
+            "top": 1.07887,
+            "bottom": 1.07817,
+            "start": "2026-12-11T17:15:00+00:00",
+            "touches": 10,
+            "age": 18,
+            "strength": 0.48
+          },
+          {
+            "kind": "breaker",
+            "dir": "bear",
+            "top": 1.07999,
+            "bottom": 1.07853,
+            "start": "2026-12-11T16:15:00+00:00",
+            "touches": 10,
+            "age": 22,
+            "strength": 0.27
+          },
+          {
+            "kind": "ifvg",
+            "dir": "bull",
+            "top": 1.07852,
+            "bottom": 1.07785,
+            "start": "2026-12-11T20:15:00+00:00",
+            "touches": 5,
+            "age": 6,
+            "strength": 0.41
+          },
+          {
+            "kind": "ifvg",
+            "dir": "bear",
+            "top": 1.08085,
+            "bottom": 1.07945,
+            "start": "2026-12-11T14:45:00+00:00",
+            "touches": 1,
+            "age": 28,
+            "strength": 0.35
+          },
+          {
+            "kind": "ifvg",
+            "dir": "bull",
+            "top": 1.0777,
+            "bottom": 1.07735,
+            "start": "2026-12-11T05:45:00+00:00",
+            "touches": 8,
+            "age": 64,
+            "strength": 0.49
+          },
+          {
+            "kind": "fvg",
+            "dir": "bull",
+            "top": 1.07724,
+            "bottom": 1.07712,
+            "start": "2026-12-11T04:15:00+00:00",
+            "touches": 2,
+            "age": 68,
+            "strength": 0.44
+          },
+          {
+            "kind": "fvg",
+            "dir": "bull",
+            "top": 1.07677,
+            "bottom": 1.07654,
+            "start": "2026-12-10T21:30:00+00:00",
+            "touches": 7,
+            "age": 94,
+            "strength": 0.44
+          },
+          {
+            "kind": "ifvg",
+            "dir": "bull",
+            "top": 1.07643,
+            "bottom": 1.07608,
+            "start": "2026-12-10T21:30:00+00:00",
+            "touches": 2,
+            "age": 96,
+            "strength": 0.48
+          },
+          {
+            "kind": "ifvg",
+            "dir": "bear",
+            "top": 1.0812,
+            "bottom": 1.08096,
+            "start": "2026-12-11T13:45:00+00:00",
+            "touches": 1,
+            "age": 32,
+            "strength": 0.48
+          },
+          {
+            "kind": "fvg",
+            "dir": "bear",
+            "top": 1.08167,
+            "bottom": 1.08134,
+            "start": "2026-12-11T13:15:00+00:00",
+            "touches": 0,
+            "age": 32,
+            "strength": 0.56
+          },
+          {
+            "kind": "ifvg",
+            "dir": "bear",
             "top": 1.0819,
             "bottom": 1.08167,
             "start": "2026-12-11T13:00:00+00:00",
-            "touches": 1,
-            "age": 1,
-            "strength": 0.5
+            "touches": 2,
+            "age": 35,
+            "strength": 0.47
           },
           {
             "kind": "breaker",
@@ -2152,108 +2252,8 @@
             "bottom": 1.08196,
             "start": "2026-12-11T13:00:00+00:00",
             "touches": 1,
-            "age": 1,
+            "age": 35,
             "strength": 0.5
-          },
-          {
-            "kind": "fvg",
-            "dir": "bull",
-            "top": 1.0812,
-            "bottom": 1.08096,
-            "start": "2026-12-11T07:30:00+00:00",
-            "touches": 0,
-            "age": 21,
-            "strength": 0.54
-          },
-          {
-            "kind": "fvg",
-            "dir": "bull",
-            "top": 1.08085,
-            "bottom": 1.07945,
-            "start": "2026-12-11T07:15:00+00:00",
-            "touches": 0,
-            "age": 22,
-            "strength": 0.51
-          },
-          {
-            "kind": "ob",
-            "dir": "bear",
-            "top": 1.08413,
-            "bottom": 1.08284,
-            "start": "2026-12-10T14:15:00+00:00",
-            "touches": 10,
-            "age": 90,
-            "strength": 0.41
-          },
-          {
-            "kind": "ob",
-            "dir": "bear",
-            "top": 1.085,
-            "bottom": 1.08365,
-            "start": "2026-12-11T10:00:00+00:00",
-            "touches": 2,
-            "age": 12,
-            "strength": 0.37
-          },
-          {
-            "kind": "fvg",
-            "dir": "bull",
-            "top": 1.07956,
-            "bottom": 1.07921,
-            "start": "2026-12-11T07:00:00+00:00",
-            "touches": 0,
-            "age": 23,
-            "strength": 0.55
-          },
-          {
-            "kind": "ifvg",
-            "dir": "bull",
-            "top": 1.07921,
-            "bottom": 1.0791,
-            "start": "2026-12-11T07:15:00+00:00",
-            "touches": 0,
-            "age": 24,
-            "strength": 0.58
-          },
-          {
-            "kind": "fvg",
-            "dir": "bull",
-            "top": 1.07887,
-            "bottom": 1.07817,
-            "start": "2026-12-11T06:45:00+00:00",
-            "touches": 0,
-            "age": 24,
-            "strength": 0.54
-          },
-          {
-            "kind": "fvg",
-            "dir": "bear",
-            "top": 1.08554,
-            "bottom": 1.0853,
-            "start": "2026-12-10T13:15:00+00:00",
-            "touches": 0,
-            "age": 93,
-            "strength": 0.47
-          },
-          {
-            "kind": "ifvg",
-            "dir": "bull",
-            "top": 1.07817,
-            "bottom": 1.07759,
-            "start": "2026-12-11T07:00:00+00:00",
-            "touches": 0,
-            "age": 25,
-            "strength": 0.59
-          },
-          {
-            "kind": "ifvg",
-            "dir": "bear",
-            "top": 1.08613,
-            "bottom": 1.08554,
-            "start": "2026-12-10T13:30:00+00:00",
-            "touches": 0,
-            "age": 94,
-            "strength": 0.47
           }
         ],
         "levels": [
@@ -2269,21 +2269,34 @@
           },
           {
             "type": "ssl",
-            "price": 1.07747,
-            "start": "2026-12-11T05:45:00+00:00"
+            "price": 1.07808,
+            "start": "2026-12-11T20:45:00+00:00"
           },
           {
             "type": "ssl",
-            "price": 1.07689,
-            "start": "2026-12-11T04:30:00+00:00"
+            "price": 1.07709,
+            "start": "2026-12-11T17:15:00+00:00"
           }
         ],
-        "structure": [],
+        "structure": [
+          {
+            "type": "BOS",
+            "dir": "bear",
+            "price": 1.07827,
+            "from": "2026-12-11T16:15:00+00:00",
+            "to": "2026-12-11T17:15:00+00:00"
+          }
+        ],
         "sweeps": [
           {
             "dir": "bear",
             "price": 1.085,
             "time": "2026-12-11T10:00:00+00:00"
+          },
+          {
+            "dir": "bear",
+            "price": 1.07887,
+            "time": "2026-12-11T21:45:00+00:00"
           }
         ]
       }
@@ -2292,56 +2305,44 @@
     "date": "2026-12-10",
     "trade": {
       "action": "LONG",
-      "entry": 1.08174,
-      "stop_loss": 1.07953,
-      "take_profit": 1.08548,
-      "risk": 0.00221,
-      "reward": 0.00374,
-      "risk_reward": 1.69,
-      "conviction": "High",
-      "entry_type": "H1 FVG edge limit (heuristic; zone strength 0.55; valid 10 H1 bars) (entry 0.35 ATR deeper, journal)",
-      "stop_source": "beyond zone (clear of other zones) +0.00 ATR (journal)",
-      "target_source": "H1 swing high #1 x0.50 (journal)",
+      "entry": 1.07631,
+      "stop_loss": 1.07504,
+      "take_profit": 1.07811,
+      "risk": 0.00127,
+      "reward": 0.0018,
+      "risk_reward": 1.41,
+      "conviction": "Medium",
+      "entry_type": "H1 FVG edge limit (heuristic; zone strength 0.56; valid 10 H1 bars) (entry 0.35 ATR deeper, journal)",
+      "stop_source": "beyond zone (clear of other zones) (moved past a zone) +0.00 ATR (journal)",
+      "target_source": "just before the opposing daily zone x0.50 (journal)",
       "entry_zone": {
-        "top": 1.08223,
-        "bottom": 1.08149,
+        "top": 1.07683,
+        "bottom": 1.07662,
         "kind": "fvg",
         "dir": "bull",
         "timeframe": "H1",
-        "strength": 0.5535704151273466
+        "strength": 0.5634127501432805
       }
     }
   },
   "USDCAD": {
     "slot": "newyork",
-    "run_utc": "2026-12-11T13:30:41Z",
+    "run_utc": "2026-12-11T22:02:56Z",
     "refined": true,
     "base_probabilities": {
-      "DOWN": 0.3288271659375194,
-      "CONSOLIDATION": 0.3529619113993644,
+      "DOWN": 0.3288271659375193,
+      "CONSOLIDATION": 0.35296191139936445,
       "UP": 0.31821092266311624
     },
     "slot_note": null,
-    "previous": {
-      "slot": "london",
-      "bias": "DOWN",
-      "price_then": 1.43507,
-      "price_now": 1.4354499578475952,
-      "move_pct": 0.026,
-      "on_track": false,
-      "trade_status": "in trade",
-      "trade_r": 0.73,
-      "fill_time": "2026-12-11T07:30:00+00:00",
-      "trade_action": "SHORT",
-      "trade_entry": 1.43836
-    },
+    "previous": null,
     "previous_slot": "london",
-    "bias": "DOWN",
-    "confidence": 0.998290108211546,
+    "bias": "CONSOLIDATION",
+    "confidence": 0.8111041542669252,
     "probabilities": {
-      "UP": 1.8976255649609983e-06,
-      "DOWN": 0.998290108211546,
-      "CONSOLIDATION": 0.0017079941628890276
+      "UP": 0.0037458496244669546,
+      "DOWN": 0.18514999610860788,
+      "CONSOLIDATION": 0.8111041542669252
     },
     "signals": [
       "Bear Breaker",
@@ -2484,14 +2485,34 @@
       "h1": {
         "zones": [
           {
-            "kind": "ob",
+            "kind": "fvg",
             "dir": "bear",
-            "top": 1.43544,
-            "bottom": 1.43376,
-            "start": "2026-12-11T11:00:00+00:00",
-            "touches": 0,
-            "age": 0,
-            "strength": 0.41
+            "top": 1.43998,
+            "bottom": 1.43754,
+            "start": "2026-12-11T06:00:00+00:00",
+            "touches": 7,
+            "age": 13,
+            "strength": 0.3
+          },
+          {
+            "kind": "ifvg",
+            "dir": "bull",
+            "top": 1.43677,
+            "bottom": 1.43529,
+            "start": "2026-12-11T14:00:00+00:00",
+            "touches": 3,
+            "age": 7,
+            "strength": 0.36
+          },
+          {
+            "kind": "ob",
+            "dir": "bull",
+            "top": 1.43551,
+            "bottom": 1.43364,
+            "start": "2026-12-11T12:00:00+00:00",
+            "touches": 2,
+            "age": 8,
+            "strength": 0.42
           },
           {
             "kind": "ob",
@@ -2499,19 +2520,9 @@
             "top": 1.43465,
             "bottom": 1.43295,
             "start": "2026-12-11T10:00:00+00:00",
-            "touches": 1,
-            "age": 1,
-            "strength": 0.47
-          },
-          {
-            "kind": "fvg",
-            "dir": "bear",
-            "top": 1.43677,
-            "bottom": 1.43529,
-            "start": "2026-12-11T07:00:00+00:00",
             "touches": 2,
-            "age": 3,
-            "strength": 0.36
+            "age": 10,
+            "strength": 0.47
           },
           {
             "kind": "fvg",
@@ -2520,7 +2531,7 @@
             "bottom": 1.43134,
             "start": "2026-12-10T12:00:00+00:00",
             "touches": 0,
-            "age": 22,
+            "age": 31,
             "strength": 0.59
           },
           {
@@ -2530,18 +2541,8 @@
             "bottom": 1.42941,
             "start": "2026-12-10T12:00:00+00:00",
             "touches": 0,
-            "age": 23,
+            "age": 32,
             "strength": 0.43
-          },
-          {
-            "kind": "ifvg",
-            "dir": "bear",
-            "top": 1.43827,
-            "bottom": 1.43739,
-            "start": "2026-12-11T07:00:00+00:00",
-            "touches": 1,
-            "age": 5,
-            "strength": 0.51
           },
           {
             "kind": "ob",
@@ -2550,7 +2551,7 @@
             "bottom": 1.42904,
             "start": "2026-12-10T06:00:00+00:00",
             "touches": 2,
-            "age": 29,
+            "age": 38,
             "strength": 0.62
           },
           {
@@ -2560,7 +2561,7 @@
             "bottom": 1.42706,
             "start": "2026-12-09T15:00:00+00:00",
             "touches": 10,
-            "age": 44,
+            "age": 53,
             "strength": 0.29
           },
           {
@@ -2570,7 +2571,7 @@
             "bottom": 1.42598,
             "start": "2026-12-09T14:00:00+00:00",
             "touches": 1,
-            "age": 46,
+            "age": 55,
             "strength": 0.3
           },
           {
@@ -2580,7 +2581,7 @@
             "bottom": 1.42507,
             "start": "2026-12-09T14:00:00+00:00",
             "touches": 0,
-            "age": 46,
+            "age": 55,
             "strength": 0.46
           },
           {
@@ -2590,7 +2591,7 @@
             "bottom": 1.4245,
             "start": "2026-12-09T14:00:00+00:00",
             "touches": 0,
-            "age": 46,
+            "age": 55,
             "strength": 0.56
           },
           {
@@ -2600,30 +2601,30 @@
             "bottom": 1.42298,
             "start": "2026-12-09T13:00:00+00:00",
             "touches": 0,
-            "age": 46,
+            "age": 55,
             "strength": 0.37
           }
         ],
         "levels": [
           {
             "type": "bsl",
+            "price": 1.43891,
+            "start": "2026-12-11T15:00:00+00:00"
+          },
+          {
+            "type": "bsl",
             "price": 1.44126,
             "start": "2026-12-11T04:00:00+00:00"
           },
           {
-            "type": "bsl",
-            "price": 1.4415,
-            "start": "2026-12-10T19:00:00+00:00"
+            "type": "ssl",
+            "price": 1.43295,
+            "start": "2026-12-11T10:00:00+00:00"
           },
           {
             "type": "ssl",
             "price": 1.42815,
             "start": "2026-12-10T13:00:00+00:00"
-          },
-          {
-            "type": "ssl",
-            "price": 1.42149,
-            "start": "2026-12-09T14:00:00+00:00"
           }
         ],
         "structure": [
@@ -2646,44 +2647,24 @@
       "m15": {
         "zones": [
           {
-            "kind": "fvg",
-            "dir": "bear",
-            "top": 1.4362,
-            "bottom": 1.43567,
-            "start": "2026-12-11T08:00:00+00:00",
-            "touches": 1,
-            "age": 19,
-            "strength": 0.43
-          },
-          {
-            "kind": "breaker",
+            "kind": "ob",
             "dir": "bull",
-            "top": 1.43521,
-            "bottom": 1.43442,
-            "start": "2026-12-11T13:00:00+00:00",
+            "top": 1.43796,
+            "bottom": 1.43742,
+            "start": "2026-12-11T21:15:00+00:00",
             "touches": 1,
             "age": 1,
-            "strength": 0.46
+            "strength": 0.39
           },
           {
             "kind": "ob",
-            "dir": "bull",
-            "top": 1.43454,
-            "bottom": 1.43364,
-            "start": "2026-12-11T12:45:00+00:00",
-            "touches": 0,
-            "age": 1,
-            "strength": 0.4
-          },
-          {
-            "kind": "fvg",
             "dir": "bear",
-            "top": 1.4387,
-            "bottom": 1.43762,
-            "start": "2026-12-11T07:15:00+00:00",
-            "touches": 0,
-            "age": 22,
-            "strength": 0.46
+            "top": 1.43854,
+            "bottom": 1.43692,
+            "start": "2026-12-11T14:45:00+00:00",
+            "touches": 10,
+            "age": 27,
+            "strength": 0.26
           },
           {
             "kind": "breaker",
@@ -2691,19 +2672,19 @@
             "top": 1.4397,
             "bottom": 1.4388,
             "start": "2026-12-11T07:30:00+00:00",
-            "touches": 0,
-            "age": 23,
-            "strength": 0.4
+            "touches": 1,
+            "age": 57,
+            "strength": 0.39
           },
           {
-            "kind": "breaker",
+            "kind": "ifvg",
             "dir": "bull",
-            "top": 1.43121,
-            "bottom": 1.4303,
-            "start": "2026-12-10T13:30:00+00:00",
-            "touches": 1,
-            "age": 94,
-            "strength": 0.41
+            "top": 1.4362,
+            "bottom": 1.43567,
+            "start": "2026-12-11T14:00:00+00:00",
+            "touches": 6,
+            "age": 31,
+            "strength": 0.49
           },
           {
             "kind": "ob",
@@ -2712,8 +2693,38 @@
             "bottom": 1.4397,
             "start": "2026-12-11T06:30:00+00:00",
             "touches": 2,
-            "age": 26,
+            "age": 60,
             "strength": 0.54
+          },
+          {
+            "kind": "breaker",
+            "dir": "bull",
+            "top": 1.43521,
+            "bottom": 1.43442,
+            "start": "2026-12-11T13:00:00+00:00",
+            "touches": 2,
+            "age": 35,
+            "strength": 0.49
+          },
+          {
+            "kind": "ob",
+            "dir": "bull",
+            "top": 1.43454,
+            "bottom": 1.43364,
+            "start": "2026-12-11T12:45:00+00:00",
+            "touches": 0,
+            "age": 35,
+            "strength": 0.42
+          },
+          {
+            "kind": "breaker",
+            "dir": "bull",
+            "top": 1.43121,
+            "bottom": 1.4303,
+            "start": "2026-12-10T13:30:00+00:00",
+            "touches": 1,
+            "age": 128,
+            "strength": 0.4
           },
           {
             "kind": "ob",
@@ -2722,8 +2733,8 @@
             "bottom": 1.4291,
             "start": "2026-12-10T13:15:00+00:00",
             "touches": 0,
-            "age": 94,
-            "strength": 0.36
+            "age": 128,
+            "strength": 0.37
           },
           {
             "kind": "ob",
@@ -2732,8 +2743,8 @@
             "bottom": 1.4283,
             "start": "2026-12-10T01:45:00+00:00",
             "touches": 10,
-            "age": 140,
-            "strength": 0.36
+            "age": 174,
+            "strength": 0.35
           },
           {
             "kind": "fvg",
@@ -2742,7 +2753,7 @@
             "bottom": 1.42281,
             "start": "2026-12-09T14:30:00+00:00",
             "touches": 0,
-            "age": 183,
+            "age": 217,
             "strength": 0.26
           },
           {
@@ -2752,33 +2763,41 @@
             "bottom": 1.4212,
             "start": "2026-12-09T14:30:00+00:00",
             "touches": 0,
-            "age": 184,
-            "strength": 0.28
+            "age": 218,
+            "strength": 0.26
           }
         ],
         "levels": [
+          {
+            "type": "bsl",
+            "price": 1.43891,
+            "start": "2026-12-11T15:00:00+00:00"
+          },
           {
             "type": "bsl",
             "price": 1.44067,
             "start": "2026-12-11T07:00:00+00:00"
           },
           {
-            "type": "bsl",
-            "price": 1.4411,
-            "start": "2026-12-11T06:00:00+00:00"
+            "type": "ssl",
+            "price": 1.43727,
+            "start": "2026-12-11T19:30:00+00:00"
           },
           {
             "type": "ssl",
-            "price": 1.43295,
-            "start": "2026-12-11T10:00:00+00:00"
-          },
-          {
-            "type": "ssl",
-            "price": 1.42798,
-            "start": "2026-12-10T13:30:00+00:00"
+            "price": 1.43576,
+            "start": "2026-12-11T16:30:00+00:00"
           }
         ],
-        "structure": [],
+        "structure": [
+          {
+            "type": "CHoCH",
+            "dir": "bull",
+            "price": 1.43811,
+            "from": "2026-12-11T19:15:00+00:00",
+            "to": "2026-12-11T21:30:00+00:00"
+          }
+        ],
         "sweeps": [
           {
             "dir": "bear",
@@ -2797,56 +2816,44 @@
     "date": "2026-12-10",
     "trade": {
       "action": "SHORT",
-      "entry": 1.43795,
-      "stop_loss": 1.44237,
-      "take_profit": 1.43069,
-      "risk": 0.00442,
-      "reward": 0.00726,
-      "risk_reward": 1.64,
+      "entry": 1.43855,
+      "stop_loss": 1.44174,
+      "take_profit": 1.43437,
+      "risk": 0.00319,
+      "reward": 0.00418,
+      "risk_reward": 1.31,
       "conviction": "High",
-      "entry_type": "H1 IFVG edge limit (heuristic; zone strength 0.51; relaxed filters L1; valid 10 H1 bars) (entry 0.35 ATR deeper, journal)",
-      "stop_source": "beyond recent H1 swing high (clear of other zones) +0.00 ATR (journal)",
-      "target_source": "H1 swing low #2 (pulled back before a zone) x0.50 (journal)",
+      "entry_type": "H1 FVG edge limit (heuristic; zone strength 0.30; relaxed filters L2; valid 10 H1 bars) (entry 0.35 ATR deeper, journal)",
+      "stop_source": "beyond zone (clear of other zones) (moved past a zone) +0.00 ATR (journal)",
+      "target_source": "H1 swing low #3 x0.50 (journal)",
       "entry_zone": {
-        "top": 1.43827,
-        "bottom": 1.43739,
-        "kind": "ifvg",
+        "top": 1.43998,
+        "bottom": 1.43754,
+        "kind": "fvg",
         "dir": "bear",
         "timeframe": "H1",
-        "strength": 0.509914566641572
+        "strength": 0.2982051547292148
       }
     }
   },
   "USDCHF": {
     "slot": "newyork",
-    "run_utc": "2026-12-11T13:30:41Z",
+    "run_utc": "2026-12-11T22:02:56Z",
     "refined": true,
     "base_probabilities": {
-      "DOWN": 0.3135739200444918,
-      "CONSOLIDATION": 0.40291594568595857,
+      "DOWN": 0.31357392004449186,
+      "CONSOLIDATION": 0.4029159456859586,
       "UP": 0.2835101342695499
     },
     "slot_note": null,
-    "previous": {
-      "slot": "london",
-      "bias": "DOWN",
-      "price_then": 0.85696,
-      "price_now": 0.8598499894142151,
-      "move_pct": 0.337,
-      "on_track": false,
-      "trade_status": "in trade",
-      "trade_r": 0.02,
-      "fill_time": "2026-12-11T08:00:00+00:00",
-      "trade_action": "SHORT",
-      "trade_entry": 0.85995
-    },
+    "previous": null,
     "previous_slot": "london",
-    "bias": "DOWN",
-    "confidence": 0.9972092077929274,
+    "bias": "CONSOLIDATION",
+    "confidence": 0.7642368733981633,
     "probabilities": {
-      "UP": 0.0006519507771857617,
-      "DOWN": 0.9972092077929274,
-      "CONSOLIDATION": 0.002138841429886855
+      "UP": 0.0024537717592261784,
+      "DOWN": 0.23330935484261067,
+      "CONSOLIDATION": 0.7642368733981633
     },
     "signals": [
       "Bear Breaker",
@@ -2975,52 +2982,12 @@
           {
             "kind": "fvg",
             "dir": "bear",
-            "top": 0.86014,
-            "bottom": 0.85784,
-            "start": "2026-12-11T07:00:00+00:00",
-            "touches": 2,
-            "age": 3,
-            "strength": 0.3
-          },
-          {
-            "kind": "fvg",
-            "dir": "bull",
-            "top": 0.858,
-            "bottom": 0.8577,
-            "start": "2026-12-11T10:00:00+00:00",
-            "touches": 0,
-            "age": 0,
-            "strength": 0.54
-          },
-          {
-            "kind": "ifvg",
-            "dir": "bear",
-            "top": 0.86208,
-            "bottom": 0.86004,
-            "start": "2026-12-11T08:00:00+00:00",
-            "touches": 0,
-            "age": 4,
-            "strength": 0.39
-          },
-          {
-            "kind": "fvg",
-            "dir": "bull",
-            "top": 0.85655,
-            "bottom": 0.85301,
-            "start": "2026-12-10T07:00:00+00:00",
-            "touches": 4,
-            "age": 27,
-            "strength": 0.22
-          },
-          {
-            "kind": "breaker",
-            "dir": "bear",
-            "top": 0.86428,
-            "bottom": 0.86191,
-            "start": "2026-12-11T07:00:00+00:00",
-            "touches": 0,
-            "age": 5,
-            "strength": 0.26
+            "top": 0.86367,
+            "bottom": 0.86046,
+            "start": "2026-12-11T06:00:00+00:00",
+            "touches": 9,
+            "age": 13,
+            "strength": 0.23
           },
           {
             "kind": "ifvg",
@@ -3029,8 +2996,48 @@
             "bottom": 0.8643,
             "start": "2026-12-11T05:00:00+00:00",
             "touches": 1,
+            "age": 16,
+            "strength": 0.52
+          },
+          {
+            "kind": "fvg",
+            "dir": "bull",
+            "top": 0.86017,
+            "bottom": 0.85925,
+            "start": "2026-12-11T12:00:00+00:00",
+            "touches": 0,
             "age": 7,
             "strength": 0.53
+          },
+          {
+            "kind": "ob",
+            "dir": "bull",
+            "top": 0.85925,
+            "bottom": 0.858,
+            "start": "2026-12-11T12:00:00+00:00",
+            "touches": 0,
+            "age": 8,
+            "strength": 0.55
+          },
+          {
+            "kind": "fvg",
+            "dir": "bull",
+            "top": 0.858,
+            "bottom": 0.8577,
+            "start": "2026-12-11T10:00:00+00:00",
+            "touches": 0,
+            "age": 9,
+            "strength": 0.54
+          },
+          {
+            "kind": "fvg",
+            "dir": "bull",
+            "top": 0.85655,
+            "bottom": 0.85301,
+            "start": "2026-12-10T07:00:00+00:00",
+            "touches": 4,
+            "age": 36,
+            "strength": 0.22
           },
           {
             "kind": "breaker",
@@ -3039,7 +3046,7 @@
             "bottom": 0.85184,
             "start": "2026-12-07T21:00:00+00:00",
             "touches": 10,
-            "age": 87,
+            "age": 96,
             "strength": 0.44
           },
           {
@@ -3049,38 +3056,8 @@
             "bottom": 0.85047,
             "start": "2026-12-03T17:00:00+00:00",
             "touches": 10,
-            "age": 139,
-            "strength": 0.44
-          },
-          {
-            "kind": "ifvg",
-            "dir": "bull",
-            "top": 0.8498,
-            "bottom": 0.8493,
-            "start": "2026-12-03T14:00:00+00:00",
-            "touches": 2,
-            "age": 142,
-            "strength": 0.51
-          },
-          {
-            "kind": "fvg",
-            "dir": "bull",
-            "top": 0.8494,
-            "bottom": 0.84905,
-            "start": "2026-12-03T12:00:00+00:00",
-            "touches": 2,
-            "age": 142,
-            "strength": 0.52
-          },
-          {
-            "kind": "ob",
-            "dir": "bull",
-            "top": 0.84905,
-            "bottom": 0.8472,
-            "start": "2026-12-03T12:00:00+00:00",
-            "touches": 0,
-            "age": 143,
-            "strength": 0.42
+            "age": 148,
+            "strength": 0.45
           }
         ],
         "levels": [
@@ -3093,6 +3070,11 @@
             "type": "bsl",
             "price": 0.86646,
             "start": "2026-12-10T21:00:00+00:00"
+          },
+          {
+            "type": "ssl",
+            "price": 0.85522,
+            "start": "2026-12-11T10:00:00+00:00"
           },
           {
             "type": "ssl",
@@ -3109,110 +3091,29 @@
             "to": "2026-12-11T07:00:00+00:00"
           }
         ],
-        "sweeps": [
-          {
-            "dir": "bull",
-            "price": 0.85168,
-            "time": "2026-12-10T01:00:00+00:00"
-          },
-          {
-            "dir": "bull",
-            "price": 0.85112,
-            "time": "2026-12-10T06:00:00+00:00"
-          }
-        ]
+        "sweeps": []
       },
       "m15": {
         "zones": [
-          {
-            "kind": "fvg",
-            "dir": "bear",
-            "top": 0.86007,
-            "bottom": 0.85896,
-            "start": "2026-12-11T07:45:00+00:00",
-            "touches": 5,
-            "age": 20,
-            "strength": 0.39
-          },
-          {
-            "kind": "fvg",
-            "dir": "bull",
-            "top": 0.85957,
-            "bottom": 0.85925,
-            "start": "2026-12-11T12:45:00+00:00",
-            "touches": 0,
-            "age": 0,
-            "strength": 0.5
-          },
-          {
-            "kind": "fvg",
-            "dir": "bear",
-            "top": 0.86094,
-            "bottom": 0.86043,
-            "start": "2026-12-11T07:30:00+00:00",
-            "touches": 0,
-            "age": 21,
-            "strength": 0.47
-          },
-          {
-            "kind": "ob",
-            "dir": "bull",
-            "top": 0.85925,
-            "bottom": 0.85854,
-            "start": "2026-12-11T12:45:00+00:00",
-            "touches": 0,
-            "age": 1,
-            "strength": 0.42
-          },
-          {
-            "kind": "fvg",
-            "dir": "bear",
-            "top": 0.86263,
-            "bottom": 0.86137,
-            "start": "2026-12-11T07:15:00+00:00",
-            "touches": 0,
-            "age": 22,
-            "strength": 0.33
-          },
-          {
-            "kind": "ifvg",
-            "dir": "bull",
-            "top": 0.85811,
-            "bottom": 0.85771,
-            "start": "2026-12-11T11:15:00+00:00",
-            "touches": 3,
-            "age": 8,
-            "strength": 0.45
-          },
-          {
-            "kind": "fvg",
-            "dir": "bull",
-            "top": 0.85794,
-            "bottom": 0.85744,
-            "start": "2026-12-11T11:00:00+00:00",
-            "touches": 0,
-            "age": 7,
-            "strength": 0.43
-          },
-          {
-            "kind": "fvg",
-            "dir": "bull",
-            "top": 0.85737,
-            "bottom": 0.85717,
-            "start": "2026-12-11T10:45:00+00:00",
-            "touches": 0,
-            "age": 8,
-            "strength": 0.45
-          },
           {
             "kind": "ifvg",
             "dir": "bear",
             "top": 0.86333,
             "bottom": 0.86252,
             "start": "2026-12-11T07:30:00+00:00",
-            "touches": 0,
-            "age": 23,
+            "touches": 10,
+            "age": 57,
             "strength": 0.36
+          },
+          {
+            "kind": "ifvg",
+            "dir": "bull",
+            "top": 0.86263,
+            "bottom": 0.86137,
+            "start": "2026-12-11T17:15:00+00:00",
+            "touches": 10,
+            "age": 18,
+            "strength": 0.31
           },
           {
             "kind": "fvg",
@@ -3220,19 +3121,9 @@
             "top": 0.86369,
             "bottom": 0.86302,
             "start": "2026-12-11T06:45:00+00:00",
-            "touches": 0,
-            "age": 24,
+            "touches": 3,
+            "age": 58,
             "strength": 0.46
-          },
-          {
-            "kind": "fvg",
-            "dir": "bull",
-            "top": 0.85628,
-            "bottom": 0.85532,
-            "start": "2026-12-10T08:15:00+00:00",
-            "touches": 4,
-            "age": 113,
-            "strength": 0.52
           },
           {
             "kind": "breaker",
@@ -3241,39 +3132,119 @@
             "bottom": 0.86362,
             "start": "2026-12-11T07:00:00+00:00",
             "touches": 0,
-            "age": 25,
+            "age": 59,
+            "strength": 0.43
+          },
+          {
+            "kind": "ob",
+            "dir": "bull",
+            "top": 0.86153,
+            "bottom": 0.86066,
+            "start": "2026-12-11T14:30:00+00:00",
+            "touches": 8,
+            "age": 28,
+            "strength": 0.37
+          },
+          {
+            "kind": "ifvg",
+            "dir": "bear",
+            "top": 0.86451,
+            "bottom": 0.86442,
+            "start": "2026-12-11T05:15:00+00:00",
+            "touches": 2,
+            "age": 66,
             "strength": 0.42
+          },
+          {
+            "kind": "ifvg",
+            "dir": "bull",
+            "top": 0.86094,
+            "bottom": 0.86043,
+            "start": "2026-12-11T14:15:00+00:00",
+            "touches": 6,
+            "age": 30,
+            "strength": 0.43
+          },
+          {
+            "kind": "fvg",
+            "dir": "bear",
+            "top": 0.86497,
+            "bottom": 0.8648,
+            "start": "2026-12-11T04:30:00+00:00",
+            "touches": 0,
+            "age": 67,
+            "strength": 0.48
+          },
+          {
+            "kind": "fvg",
+            "dir": "bear",
+            "top": 0.86534,
+            "bottom": 0.86511,
+            "start": "2026-12-10T23:15:00+00:00",
+            "touches": 3,
+            "age": 87,
+            "strength": 0.6
+          },
+          {
+            "kind": "fvg",
+            "dir": "bull",
+            "top": 0.86017,
+            "bottom": 0.86006,
+            "start": "2026-12-11T13:30:00+00:00",
+            "touches": 0,
+            "age": 31,
+            "strength": 0.53
+          },
+          {
+            "kind": "ifvg",
+            "dir": "bull",
+            "top": 0.86007,
+            "bottom": 0.85896,
+            "start": "2026-12-11T13:45:00+00:00",
+            "touches": 0,
+            "age": 32,
+            "strength": 0.43
+          },
+          {
+            "kind": "fvg",
+            "dir": "bear",
+            "top": 0.86565,
+            "bottom": 0.8655,
+            "start": "2026-12-10T21:15:00+00:00",
+            "touches": 2,
+            "age": 95,
+            "strength": 0.52
           }
         ],
         "levels": [
+          {
+            "type": "bsl",
+            "price": 0.86316,
+            "start": "2026-12-11T20:45:00+00:00"
+          },
           {
             "type": "bsl",
             "price": 0.86534,
             "start": "2026-12-11T04:30:00+00:00"
           },
           {
-            "type": "bsl",
-            "price": 0.86571,
-            "start": "2026-12-10T23:00:00+00:00"
+            "type": "ssl",
+            "price": 0.86237,
+            "start": "2026-12-11T19:00:00+00:00"
           },
           {
             "type": "ssl",
-            "price": 0.85522,
-            "start": "2026-12-11T10:00:00+00:00"
-          },
-          {
-            "type": "ssl",
-            "price": 0.85107,
-            "start": "2026-12-10T06:30:00+00:00"
+            "price": 0.86066,
+            "start": "2026-12-11T15:30:00+00:00"
           }
         ],
         "structure": [
           {
-            "type": "CHoCH",
+            "type": "BOS",
             "dir": "bull",
-            "price": 0.8577,
-            "from": "2026-12-11T10:15:00+00:00",
-            "to": "2026-12-11T11:15:00+00:00"
+            "price": 0.86308,
+            "from": "2026-12-11T19:15:00+00:00",
+            "to": "2026-12-11T20:45:00+00:00"
           }
         ],
         "sweeps": []
@@ -3283,29 +3254,29 @@
     "date": "2026-12-10",
     "trade": {
       "action": "SHORT",
-      "entry": 0.85969,
-      "stop_loss": 0.86545,
-      "take_profit": 0.85246,
-      "risk": 0.00576,
-      "reward": 0.00723,
-      "risk_reward": 1.25,
+      "entry": 0.86302,
+      "stop_loss": 0.86386,
+      "take_profit": 0.86019,
+      "risk": 0.00084,
+      "reward": 0.00283,
+      "risk_reward": 3.36,
       "conviction": "High",
-      "entry_type": "H1 IFVG edge limit (heuristic; zone strength 0.53; valid 10 H1 bars) (entry 0.35 ATR deeper, journal)",
-      "stop_source": "beyond zone (clear of other zones) (moved past a zone) +0.00 ATR (journal)",
-      "target_source": "just before the opposing daily zone x0.50 (journal)",
+      "entry_type": "M15 FVG edge limit (model; P(fill)=0.78, EV=+0.26R; zone strength 0.46; relaxed filters L1; valid 16 15m bars)",
+      "stop_source": "beyond recent M15 swing high (clear of other zones)",
+      "target_source": "just before the opposing daily zone (pulled back before a zone)",
       "entry_zone": {
-        "top": 0.85974,
-        "bottom": 0.8591,
-        "kind": "ifvg",
+        "top": 0.86369,
+        "bottom": 0.86302,
+        "kind": "fvg",
         "dir": "bear",
-        "timeframe": "H1",
-        "strength": 0.5256130753216218
+        "timeframe": "M15",
+        "strength": 0.4637249419170693
       }
     }
   },
   "BTCUSD": {
     "slot": "newyork",
-    "run_utc": "2026-12-11T13:30:41Z",
+    "run_utc": "2026-12-11T22:02:56Z",
     "refined": true,
     "base_probabilities": {
       "DOWN": 0.356555875479432,
@@ -3313,26 +3284,14 @@
       "UP": 0.3456633332034115
     },
     "slot_note": null,
-    "previous": {
-      "slot": "london",
-      "bias": "CONSOLIDATION",
-      "price_then": 46587.07,
-      "price_now": 46705.01953125,
-      "move_pct": 0.253,
-      "on_track": true,
-      "trade_status": "missed (target hit before entry)",
-      "trade_r": null,
-      "fill_time": null,
-      "trade_action": "SHORT",
-      "trade_entry": 47546.95
-    },
+    "previous": null,
     "previous_slot": "london",
     "bias": "CONSOLIDATION",
-    "confidence": 0.8795657425884714,
+    "confidence": 0.9050685254709816,
     "probabilities": {
-      "UP": 0.01621102213406655,
-      "DOWN": 0.10422323527746212,
-      "CONSOLIDATION": 0.8795657425884714
+      "UP": 0.009813064628489342,
+      "DOWN": 0.08511840990052905,
+      "CONSOLIDATION": 0.9050685254709816
     },
     "signals": [
       "Bull IFVG",
@@ -3473,13 +3432,13 @@
       "h1": {
         "zones": [
           {
-            "kind": "ob",
-            "dir": "bear",
+            "kind": "breaker",
+            "dir": "bull",
             "top": 46956.5,
             "bottom": 46481.37,
-            "start": "2026-12-11T06:00:00+00:00",
-            "touches": 5,
-            "age": 5,
+            "start": "2026-12-11T17:00:00+00:00",
+            "touches": 4,
+            "age": 4,
             "strength": 0.5
           },
           {
@@ -3488,18 +3447,18 @@
             "top": 47268.26,
             "bottom": 46693.0,
             "start": "2026-12-11T03:00:00+00:00",
-            "touches": 9,
-            "age": 9,
+            "touches": 10,
+            "age": 18,
             "strength": 0.5
           },
           {
             "kind": "ob",
             "dir": "bull",
-            "top": 46796.26,
-            "bottom": 46066.66,
-            "start": "2026-12-07T14:00:00+00:00",
-            "touches": 10,
-            "age": 93,
+            "top": 46705.88,
+            "bottom": 45683.12,
+            "start": "2026-12-11T14:00:00+00:00",
+            "touches": 5,
+            "age": 6,
             "strength": 0.5
           },
           {
@@ -3509,7 +3468,7 @@
             "bottom": 47202.61,
             "start": "2026-12-10T21:00:00+00:00",
             "touches": 4,
-            "age": 14,
+            "age": 23,
             "strength": 0.5
           },
           {
@@ -3518,8 +3477,8 @@
             "top": 45724.0,
             "bottom": 45400.0,
             "start": "2026-12-06T11:00:00+00:00",
-            "touches": 1,
-            "age": 119,
+            "touches": 3,
+            "age": 128,
             "strength": 0.5
           },
           {
@@ -3529,7 +3488,7 @@
             "bottom": 47979.36,
             "start": "2026-12-10T07:00:00+00:00",
             "touches": 6,
-            "age": 27,
+            "age": 36,
             "strength": 0.5
           },
           {
@@ -3539,7 +3498,7 @@
             "bottom": 44647.6,
             "start": "2026-12-06T12:00:00+00:00",
             "touches": 0,
-            "age": 120,
+            "age": 129,
             "strength": 0.5
           },
           {
@@ -3549,7 +3508,7 @@
             "bottom": 48777.55,
             "start": "2026-12-10T05:00:00+00:00",
             "touches": 3,
-            "age": 31,
+            "age": 40,
             "strength": 0.5
           },
           {
@@ -3559,7 +3518,7 @@
             "bottom": 44232.55,
             "start": "2026-12-06T08:00:00+00:00",
             "touches": 0,
-            "age": 122,
+            "age": 131,
             "strength": 0.5
           },
           {
@@ -3569,7 +3528,7 @@
             "bottom": 49238.98,
             "start": "2026-12-10T00:00:00+00:00",
             "touches": 0,
-            "age": 34,
+            "age": 43,
             "strength": 0.5
           },
           {
@@ -3579,7 +3538,7 @@
             "bottom": 49472.65,
             "start": "2026-12-10T01:00:00+00:00",
             "touches": 0,
-            "age": 35,
+            "age": 44,
             "strength": 0.5
           },
           {
@@ -3589,39 +3548,34 @@
             "bottom": 49860.8,
             "start": "2026-12-09T23:00:00+00:00",
             "touches": 0,
-            "age": 35,
+            "age": 44,
             "strength": 0.5
           }
         ],
         "levels": [
           {
             "type": "bsl",
-            "price": 48823.55,
-            "start": "2026-12-10T13:00:00+00:00"
+            "price": 47066.84,
+            "start": "2026-12-11T17:00:00+00:00"
           },
           {
             "type": "bsl",
-            "price": 50642.12,
-            "start": "2026-12-09T23:00:00+00:00"
+            "price": 47141.31,
+            "start": "2026-12-11T11:00:00+00:00"
           },
           {
             "type": "ssl",
-            "price": 46211.53,
-            "start": "2026-12-11T07:00:00+00:00"
-          },
-          {
-            "type": "ssl",
-            "price": 46191.05,
-            "start": "2026-12-08T16:00:00+00:00"
+            "price": 45649.23,
+            "start": "2026-12-11T15:00:00+00:00"
           }
         ],
         "structure": [
           {
             "type": "BOS",
             "dir": "bear",
-            "price": 46397.13,
-            "from": "2026-12-11T03:00:00+00:00",
-            "to": "2026-12-11T07:00:00+00:00"
+            "price": 46211.53,
+            "from": "2026-12-11T07:00:00+00:00",
+            "to": "2026-12-11T14:00:00+00:00"
           }
         ],
         "sweeps": []
@@ -3629,43 +3583,43 @@
       "m15": {
         "zones": [
           {
-            "kind": "fvg",
+            "kind": "breaker",
+            "dir": "bear",
+            "top": 46886.5,
+            "bottom": 46685.24,
+            "start": "2026-12-11T19:45:00+00:00",
+            "touches": 5,
+            "age": 8,
+            "strength": 0.5
+          },
+          {
+            "kind": "breaker",
             "dir": "bull",
-            "top": 46824.61,
-            "bottom": 46650.0,
-            "start": "2026-12-11T09:30:00+00:00",
+            "top": 46705.88,
+            "bottom": 46444.0,
+            "start": "2026-12-11T15:45:00+00:00",
             "touches": 10,
-            "age": 13,
+            "age": 24,
+            "strength": 0.5
+          },
+          {
+            "kind": "ob",
+            "dir": "bear",
+            "top": 47091.32,
+            "bottom": 46824.61,
+            "start": "2026-12-11T10:00:00+00:00",
+            "touches": 10,
+            "age": 46,
             "strength": 0.5
           },
           {
             "kind": "ifvg",
             "dir": "bull",
-            "top": 46707.75,
-            "bottom": 46491.78,
-            "start": "2026-12-11T09:45:00+00:00",
-            "touches": 5,
-            "age": 14,
-            "strength": 0.5
-          },
-          {
-            "kind": "breaker",
-            "dir": "bear",
-            "top": 47024.64,
-            "bottom": 46702.33,
-            "start": "2026-12-11T03:00:00+00:00",
-            "touches": 10,
-            "age": 41,
-            "strength": 0.5
-          },
-          {
-            "kind": "fvg",
-            "dir": "bull",
-            "top": 46548.42,
-            "bottom": 46419.32,
-            "start": "2026-12-11T08:00:00+00:00",
-            "touches": 4,
-            "age": 19,
+            "top": 46444.0,
+            "bottom": 46035.57,
+            "start": "2026-12-11T15:45:00+00:00",
+            "touches": 2,
+            "age": 24,
             "strength": 0.5
           },
           {
@@ -3674,8 +3628,8 @@
             "top": 47244.82,
             "bottom": 46972.42,
             "start": "2026-12-11T01:45:00+00:00",
-            "touches": 7,
-            "age": 45,
+            "touches": 10,
+            "age": 79,
             "strength": 0.5
           },
           {
@@ -3685,7 +3639,7 @@
             "bottom": 47103.38,
             "start": "2026-12-10T22:15:00+00:00",
             "touches": 10,
-            "age": 57,
+            "age": 91,
             "strength": 0.5
           },
           {
@@ -3695,7 +3649,17 @@
             "bottom": 47265.63,
             "start": "2026-12-10T15:30:00+00:00",
             "touches": 10,
-            "age": 85,
+            "age": 119,
+            "strength": 0.5
+          },
+          {
+            "kind": "ob",
+            "dir": "bull",
+            "top": 46035.57,
+            "bottom": 45683.12,
+            "start": "2026-12-11T14:45:00+00:00",
+            "touches": 1,
+            "age": 27,
             "strength": 0.5
           },
           {
@@ -3705,7 +3669,7 @@
             "bottom": 47902.72,
             "start": "2026-12-10T14:45:00+00:00",
             "touches": 2,
-            "age": 89,
+            "age": 123,
             "strength": 0.5
           },
           {
@@ -3715,7 +3679,7 @@
             "bottom": 48189.03,
             "start": "2026-12-10T14:15:00+00:00",
             "touches": 1,
-            "age": 90,
+            "age": 124,
             "strength": 0.5
           },
           {
@@ -3725,7 +3689,7 @@
             "bottom": 48349.13,
             "start": "2026-12-10T13:15:00+00:00",
             "touches": 2,
-            "age": 94,
+            "age": 128,
             "strength": 0.5
           },
           {
@@ -3735,44 +3699,39 @@
             "bottom": 48561.64,
             "start": "2026-12-10T07:00:00+00:00",
             "touches": 3,
-            "age": 118,
-            "strength": 0.5
-          },
-          {
-            "kind": "fvg",
-            "dir": "bear",
-            "top": 48700.8,
-            "bottom": 48615.64,
-            "start": "2026-12-10T06:45:00+00:00",
-            "touches": 2,
-            "age": 119,
+            "age": 152,
             "strength": 0.5
           }
         ],
         "levels": [
           {
             "type": "bsl",
-            "price": 47141.31,
-            "start": "2026-12-11T11:15:00+00:00"
+            "price": 46820.31,
+            "start": "2026-12-11T21:00:00+00:00"
           },
           {
             "type": "bsl",
-            "price": 47401.98,
-            "start": "2026-12-11T01:15:00+00:00"
+            "price": 47053.64,
+            "start": "2026-12-11T18:00:00+00:00"
           },
           {
             "type": "ssl",
-            "price": 46171.32,
-            "start": "2026-12-11T07:45:00+00:00"
+            "price": 46407.29,
+            "start": "2026-12-11T21:00:00+00:00"
+          },
+          {
+            "type": "ssl",
+            "price": 45649.23,
+            "start": "2026-12-11T15:00:00+00:00"
           }
         ],
         "structure": [
           {
             "type": "CHoCH",
-            "dir": "bull",
-            "price": 46838.73,
-            "from": "2026-12-11T08:30:00+00:00",
-            "to": "2026-12-11T09:45:00+00:00"
+            "dir": "bear",
+            "price": 46171.32,
+            "from": "2026-12-11T07:45:00+00:00",
+            "to": "2026-12-11T14:30:00+00:00"
           }
         ],
         "sweeps": [
@@ -3780,6 +3739,16 @@
             "dir": "bear",
             "price": 47141.31,
             "time": "2026-12-11T11:15:00+00:00"
+          },
+          {
+            "dir": "bear",
+            "price": 47066.84,
+            "time": "2026-12-11T17:00:00+00:00"
+          },
+          {
+            "dir": "bull",
+            "price": 46407.29,
+            "time": "2026-12-11T21:00:00+00:00"
           }
         ]
       }
@@ -3788,20 +3757,20 @@
     "date": "2026-12-10",
     "trade": {
       "action": "SHORT",
-      "entry": 48147.27,
-      "stop_loss": 48727.91,
-      "take_profit": 47443.04,
-      "risk": 580.64,
-      "reward": 704.23,
-      "risk_reward": 1.21,
+      "entry": 47555.85,
+      "stop_loss": 47909.09,
+      "take_profit": 47152.71,
+      "risk": 353.24,
+      "reward": 403.14,
+      "risk_reward": 1.14,
       "conviction": "High",
-      "entry_type": "H1 FVG edge limit (heuristic; zone strength 0.50; relaxed filters L1; valid 10 H1 bars) (entry 0.35 ATR deeper, journal)",
+      "entry_type": "H1 OB mid limit (heuristic; zone strength 0.50; relaxed filters L1; valid 10 H1 bars) (entry 0.35 ATR deeper, journal)",
       "stop_source": "beyond zone (clear of other zones) +0.00 ATR (journal)",
-      "target_source": "just before the opposing daily zone x0.50 (journal)",
+      "target_source": "H1 swing low #1 x0.50 (journal)",
       "entry_zone": {
-        "top": 48392.09,
-        "bottom": 47979.36,
-        "kind": "fvg",
+        "top": 47554.44,
+        "bottom": 47202.61,
+        "kind": "ob",
         "dir": "bear",
         "timeframe": "H1",
         "strength": 0.5
