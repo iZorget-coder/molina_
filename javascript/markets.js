@@ -927,15 +927,22 @@ function predictionIssuedMs(m) {
 
 function tradeStatus() {
   const t = currentMarket?.trade;
-  if ((!liveData && !liveFifteen) || !t || !forecastDayIso) return null;
-  // 15-minute candles give the most precise fill / stop / target check; hourly is the fallback
-  const { rows } = chartRows(currentMarket, liveFifteen ? '15m' : '1H');
+  if (!t || !forecastDayIso) return null;
   const day = currentMarket.forecastDay ?? forecastDayIso;
   const dayMs = Date.parse(`${day}T00:00:00Z`);
   // a London / New York / evening forecast must not be "triggered" by price that moved before it existed
   const issuedMs = predictionIssuedMs(currentMarket);
   const fromMs = Number.isFinite(issuedMs) ? Math.max(dayMs, issuedMs) : dayMs;
   if (!Number.isFinite(issuedMs)) console.info('[trade] no usable forecast time on this market, counting from the start of the day');
+
+  // Entry / stop / target are judged on the 15-minute candles ONLY, whatever chart is open. A 1H or 1D candle
+  // spans a long time, so its high / low "touching" a level says nothing about WHEN (before or after the
+  // forecast). Until the 15m feed is loaded and reaches back to the forecast, the trade stays pending and
+  // nothing is drawn on the 15m / 1H / 1D charts.
+  if (!liveFifteen?.candles?.length) return { state: 'pending' };
+  const { rows } = chartRows(currentMarket, '15m');
+  const firstMs = rows.length ? toMs(rows[0].time) : NaN;
+  if (!rows.length || !(firstMs <= fromMs + 900000)) return { state: 'pending' };
   return evaluateTrade(t, rows, fromMs);
 }
 
@@ -946,7 +953,7 @@ function tradeStatusText(st) {
   if (!st) return null;
   // each state builds its own text only when it is the current one (they read fields other states do not have)
   const by = {
-    pending: () => ({ long: 'Waiting for the first candle after this forecast', short: 'waiting for the first candle' }),
+    pending: () => ({ long: 'Waiting for 15m candles after this forecast', short: 'waiting for 15m candles' }),
     waiting: () => ({ long: `Limit order waiting · price ${fmt(st.price)}, ${distance(currentSymbol, st.away)} from entry`, short: 'limit order waiting' }),
     open:    () => ({ long: `Filled · open ${signedR(st.r)} · price ${fmt(st.price)}`, short: `filled, open ${signedR(st.r)}` }),
     target:  () => ({ long: `Target reached · ${signedR(st.r)}`, short: `target reached ${signedR(st.r)}` }),
