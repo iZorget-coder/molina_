@@ -3949,9 +3949,21 @@ def run_single_index(csv_path: str, index_name: str, dxy_df=None):
     def _slot_refine(probs, next_date):
         """Refined probabilities for this slot (or the unchanged ones, with slot_state saying why)."""
         D = np.datetime64(pd.Timestamp(next_date).date())
-        if np.datetime64(SLOT_NOW.date()) != D:
-            slot_state.update(omit=True, reason=f"daily data is for {D}, today is {SLOT_NOW.date()}")
-            return probs
+        today_ = np.datetime64(SLOT_NOW.date())
+        if today_ != D:
+            behind = int((today_ - D).astype(int))      # days the daily CSV is BEHIND today (negative = ahead of it)
+            open_today = index_name in TRADES_WEEKENDS or pd.Timestamp(SLOT_NOW).weekday() < 5
+            if 0 < behind <= 3 and open_today:
+                # The daily CSV is a day or two late (its last bar is older than yesterday - e.g. a failed daily update).
+                # Skipping would leave this market stuck on the Asia forecast all day while the others move on, so the
+                # update is still made from TODAY's intraday bars; the daily probabilities are just a little older.
+                print(f"   ⚠️  {index_name}: daily data is {behind} day(s) late (forecast day {D}, today {today_}) - "
+                      f"refining from today's price action anyway")
+                slot_state["stale_note"] = f"daily data was {behind} day(s) late"
+                D = today_
+            else:
+                slot_state.update(omit=True, reason=f"daily data is for {D}, today is {SLOT_NOW.date()}")
+                return probs
         newest = [b["timestamp"].iloc[-1] + pd.Timedelta(minutes=m_) for b, m_ in
                   ((hourly_df, 60), (m15_df, 15)) if b is not None and len(b)]
         newest = max(newest).tz_convert("UTC").tz_localize(None) if newest else None
@@ -4655,7 +4667,7 @@ for csv_path, index_name in INDEX_CONFIGS:
                 "refined":    bool(si.get('refined')),
                 "base_probabilities": ({k: float(v) for k, v in (si.get('base_probs') or {}).items()}
                                         if RUN_SLOT != "dawn" else None),
-                "slot_note":  (_trade_note if (_trade_json or {}).get('holding') else None) or si.get('reason') or None,
+                "slot_note":  (_trade_note if (_trade_json or {}).get('holding') else None) or si.get('reason') or si.get('stale_note') or None,
                 "previous":   si.get('previous'),
                 "previous_slot": si.get('prev_slot'),
                 "bias":       res['predicted_state'],
