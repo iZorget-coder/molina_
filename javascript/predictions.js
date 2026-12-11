@@ -125,6 +125,13 @@ function normaliseTrade(t) {
     stopSource: t.stop_source ?? null,
     targetSource: t.target_source ?? null,
     entryZone: normaliseEntryZone(t.entry_zone),
+    // evening update holding the earlier (New York) trade: same entry, `issuedAt` is when that trade was first issued
+    holding: t.holding === true,
+    heldFrom: t.held_from ?? null,
+    issuedAt: typeof t.issued_utc === 'string' ? t.issued_utc : null,
+    holdNote: t.hold_note ?? null,
+    adjustments: Array.isArray(t.adjustments) ? t.adjustments.map(String) : [],
+    refreshReason: t.refresh_reason ?? null,
   };
 }
 

@@ -551,6 +551,10 @@ function paintTrade(symbol, m) {
     const cls = action === 'LONG' ? 'tag--up' : action === 'SHORT' ? 'tag--down' : 'tag--neutral';
     tag.className = `tag ${cls} tag--sm`;
     tag.textContent = action === 'LONG' ? '▲ LONG' : action === 'SHORT' ? '▼ SHORT' : action || 'NO SETUP';
+    if (t?.holding && (action === 'LONG' || action === 'SHORT')) {
+      tag.textContent += ' · HOLDING';
+      tag.title = t.holdNote || 'Holding the earlier position';
+    } else tag.removeAttribute('title');
   }
 
   setText('setup-entry', level(symbol, t?.entry ?? null));
@@ -578,6 +582,7 @@ function paintTrade(symbol, m) {
       ['note-target', t?.targetSource],
     ];
     rows.forEach(([id, text]) => setText(id, text || '—'));
+    if (t?.holding && t.holdNote) setText('note-entry', `${t.holdNote}${t.entryType ? ` · ${t.entryType}` : ''}`);
     notes.hidden = !t || rows.every(([, text]) => !text);
   }
 
@@ -935,7 +940,10 @@ export function tradeStatusFor(m, feed, fallbackDayIso = null) {
   if (!t || !dayIso) return null;
   const dayMs = Date.parse(`${dayIso}T00:00:00Z`);
   // a London / New York / evening forecast must not be "triggered" by price that moved before it existed
-  const issuedMs = predictionIssuedMs(m);
+  // a trade the evening update is only HOLDING keeps counting from when it was first issued (its fill, if any,
+  // already happened), not from the evening run
+  const heldMs = t.holding && t.issuedAt ? toMs(t.issuedAt) : NaN;
+  const issuedMs = Number.isFinite(heldMs) ? heldMs : predictionIssuedMs(m);
   const fromMs = Number.isFinite(issuedMs) ? Math.max(dayMs, issuedMs) : dayMs;
 
   // Entry / stop / target are judged on the 15-minute candles ONLY, whatever chart is open. A 1H or 1D candle
