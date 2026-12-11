@@ -152,3 +152,14 @@ html body .rrc__add { color: var(--accent) !important; }
 .tbar--down .tbar__dot{background:var(--down)}
 .tbar--wait .tbar__dot{background:var(--flat)}
 .tbar__ends{display:flex;justify-content:space-between;font-size:9.5px;letter-spacing:.06em;color:var(--text-muted)}
+
+/* ---------- Dashboard cards on desktop: slimmer title / pill, 3 columns kept (id | confidence | chart) ---------- */
+@media (min-width: 901px) {
+  .card { padding: 22px 24px; gap: 28px; }
+  .card__id { gap: 10px; }
+  .card__title { font-size: 14px; }
+  .card .ticker { font-size: 11px; }
+  .card .pill { padding: 3px 9px; font-size: 11px; border-radius: 5px; }
+  .card__conf { min-width: 0; }
+  .card__chart { min-width: 0; align-self: center; }
+}

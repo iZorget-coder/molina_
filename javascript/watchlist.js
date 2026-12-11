@@ -320,7 +320,6 @@ function watchRowMarkup(market) {
       <td class="col-close num">${market.price}</td>
       <td class="col-pred">
         <span class="tag tag--${market.dir}">${market.label}</span>
-        ${tradeChipMarkup(market)}
       </td>
       <td class="col-change num ${changeClass(market)}">${market.changeText}</td>
       <td class="col-actions num">
@@ -380,7 +379,6 @@ function dashboardItemMarkup(market) {
         <span class="badge badge--${market.dir}">${market.label}</span>
         <span class="change ${changeClass(market)}">${market.changeText}</span>
       </div>
-      ${tradeChipMarkup(market) ? `<div class="watch__row watch__row--trade">${tradeChipMarkup(market)}</div>` : ''}
     </li>
   `;
 }
@@ -497,8 +495,8 @@ function cardMarkup(market) {
           <span class="muted-light">${market.isLive ? 'Latest' : 'Last close'} <strong>${market.price}</strong></span>
           <span class="${changeClass(market)}">${market.changeText}</span>
         </div>
+        ${tradeBarMarkup(market)}
       </div>
-      ${tradeBarMarkup(market)}
       <div class="card__chart">
         ${sparkSvg()}
         <span class="chart__label">${sparkPoints ? 'Last 5 sessions' : 'No recent price data'}</span>
