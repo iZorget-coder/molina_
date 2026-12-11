@@ -14,9 +14,9 @@ from datetime import datetime, timezone, timedelta
 # so a TradingView bar doesn't introduce a futures-vs-cash price jump.
 # NOTE: these symbol strings are untested with tvkit — check the first run's log.
 TICKER_MAP = {
-    "SP500_1d_data.csv":  ("^GSPC", "SP500_index_H1.csv",     "SP:SPX"),
-    "NASDAQ_1d_data.csv": ("^IXIC", "NASDAQ100_index_H1.csv", "NASDAQ:IXIC"),
-    "DOW_1d_data.csv":    ("^DJI",  "DOW_index_H1.csv",       "DJ:DJI"),
+    "SP500_1d_data.csv":  ("^GSPC", "SP500_index_H1.csv",     "CME_MINI:ES1!"),
+    "NASDAQ_1d_data.csv": ("^IXIC", "NASDAQ100_index_H1.csv", "CME_MINI:NQ1!"),
+    "DOW_1d_data.csv":    ("^DJI",  "DOW_index_H1.csv",       "CBOT_MINI:YM1!"),
     "XAUUSD_1d_data.csv": ("GC=F",  "XAUUSD_H1.csv",          "COMEX:GC1!"),
     # FX pairs and Bitcoin: same TradingView symbols the hourly / 15-minute fetchers use
     "EURUSD_1d_data.csv": ("EURUSD=X", "EURUSD_H1.csv", "OANDA:EURUSD"),
@@ -29,9 +29,9 @@ TICKER_MAP = {
 
 # Map daily CSV -> 15-minute CSV (same market, different granularity)
 FIFTEEN_MAP = {
-    "SP500_1d_data.csv":  ("^GSPC", "SP500_15m.csv",     "SP:SPX"),
-    "NASDAQ_1d_data.csv": ("^IXIC", "NASDAQ100_15m.csv", "NASDAQ:IXIC"),
-    "DOW_1d_data.csv":    ("^DJI",  "DOW_15m.csv",       "DJ:DJI"),
+    "SP500_1d_data.csv":  ("^GSPC", "SP500_15m.csv",     "CME_MINI:ES1!"),
+    "NASDAQ_1d_data.csv": ("^IXIC", "NASDAQ100_15m.csv", "CME_MINI:NQ1!"),
+    "DOW_1d_data.csv":    ("^DJI",  "DOW_15m.csv",       "CBOT_MINI:YM1!"),
     "XAUUSD_1d_data.csv": ("GC=F",  "XAUUSD_15m.csv",    "COMEX:GC1!"),
     "EURUSD_1d_data.csv": ("EURUSD=X", "EURUSD_15m.csv", "OANDA:EURUSD"),
     "USDCAD_1d_data.csv": ("CAD=X",    "USDCAD_15m.csv", "OANDA:USDCAD"),
