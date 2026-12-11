@@ -1,7 +1,7 @@
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db, auth, onAuthStateChanged } from './firebase.js';
 import { MARKETS, fetchLatestPredictions, subscribeLiveHourly, subscribeLiveFifteen } from './predictions.js';
-import { selectMarket, liveHeaderPrice } from './markets.js';
+import { selectMarket, liveHeaderPrice, tradeStatusFor } from './markets.js';
 
 const DEFAULT_WATCHLIST = ['SPX'];
 
@@ -243,6 +243,57 @@ function changeClass(market) {
   return market.change > 0 ? 'up' : 'down';
 }
 
+/* ---------- Trade status (is the forecast's trade filled, in profit, in loss ...) ---------- */
+
+const signedR = (r) => `${r >= 0 ? '+' : '−'}${Math.abs(r).toFixed(1)}R`;
+
+/**
+ * Where the market's current trade stands, judged on the 15-minute candles after the forecast was issued
+ * (same rule as the Markets page). Returns null when the forecast has no trade (no LONG / SHORT).
+ * `pos` (0..1) is price's place between the stop (0) and the target (1); `entryPos` is where the entry sits.
+ */
+function tradeInfo(market) {
+  const t = market?.trade;
+  if (!t || (t.action !== 'LONG' && t.action !== 'SHORT')) return null;
+  const st = tradeStatusFor(market, fifteenBySymbol.get(market.symbol));
+  if (!st) return null;
+
+  const span = t.takeProfit - t.stopLoss;
+  const at = (p) => (Number.isFinite(p) && span ? Math.min(1, Math.max(0, (p - t.stopLoss) / span)) : null);
+  const base = { entryPos: at(t.entry), pos: at(st.price) };
+  const by = {
+    pending: { tone: 'flat',  label: 'Syncing',          hint: 'Waiting for 15m candles after this forecast' },
+    waiting: { tone: 'wait',  label: 'Waiting to fill',  hint: 'Limit order not filled yet' },
+    open:    { tone: st.r >= 0 ? 'up' : 'down', label: st.r >= 0 ? 'In profit' : 'In loss', r: st.r, hint: 'Order filled, trade running' },
+    target:  { tone: 'up',    label: 'Target hit',       r: st.r, hint: 'Take profit reached', pos: 1 },
+    stopped: { tone: 'down',  label: 'Stopped out',      r: -1,   hint: 'Stop loss hit', pos: 0 },
+    missed:  { tone: 'flat',  label: 'Missed',           hint: 'Target traded before the entry filled (order still live)' },
+  }[st.state];
+  return by ? { state: st.state, ...base, ...by } : null;
+}
+
+function tradeChipMarkup(market) {
+  const ti = tradeInfo(market);
+  if (!ti) return '';
+  const r = Number.isFinite(ti.r) ? `<span class="tchip__r">${signedR(ti.r)}</span>` : '';
+  return `<span class="tchip tchip--${ti.tone}" title="${ti.hint}"><i class="tchip__dot" aria-hidden="true"></i>${ti.label}${r}</span>`;
+}
+
+/** Stop ──●── target track for the dashboard cards: dot = price now, tick = entry. */
+function tradeBarMarkup(market) {
+  const ti = tradeInfo(market);
+  if (!ti) return '';
+  const pct = (v) => `${(v * 100).toFixed(1)}%`;
+  const track = ti.entryPos !== null && ti.pos !== null && ti.state !== 'pending'
+    ? `<div class="tbar tbar--${ti.tone}" aria-hidden="true">
+         <span class="tbar__tick" style="left:${pct(ti.entryPos)}"></span>
+         <span class="tbar__dot" style="left:${pct(ti.pos)}"></span>
+       </div>
+       <div class="tbar__ends"><span>SL</span><span>TP</span></div>`
+    : '';
+  return `<div class="card__trade">${tradeChipMarkup(market)}${track}</div>`;
+}
+
 /* ---------- Navigation to the Markets view ---------- */
 
  
@@ -269,6 +320,7 @@ function watchRowMarkup(market) {
       <td class="col-close num">${market.price}</td>
       <td class="col-pred">
         <span class="tag tag--${market.dir}">${market.label}</span>
+        ${tradeChipMarkup(market)}
       </td>
       <td class="col-change num ${changeClass(market)}">${market.changeText}</td>
       <td class="col-actions num">
@@ -328,6 +380,7 @@ function dashboardItemMarkup(market) {
         <span class="badge badge--${market.dir}">${market.label}</span>
         <span class="change ${changeClass(market)}">${market.changeText}</span>
       </div>
+      ${tradeChipMarkup(market) ? `<div class="watch__row watch__row--trade">${tradeChipMarkup(market)}</div>` : ''}
     </li>
   `;
 }
@@ -383,7 +436,7 @@ function lastCloses(market, n = 5) {
 }
 
 function sparkPolyline(market) {
-  const closes = lastCloses(market, 10);
+  const closes = lastCloses(market, 5);
   if (closes.length < 2) return '';
 
   const lo = Math.min(...closes);
@@ -445,6 +498,7 @@ function cardMarkup(market) {
           <span class="${changeClass(market)}">${market.changeText}</span>
         </div>
       </div>
+      ${tradeBarMarkup(market)}
       <div class="card__chart">
         ${sparkSvg()}
         <span class="chart__label">${sparkPoints ? 'Last 5 sessions' : 'No recent price data'}</span>

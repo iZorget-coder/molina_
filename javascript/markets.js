@@ -925,25 +925,33 @@ function predictionIssuedMs(m) {
   return NaN;
 }
 
-function tradeStatus() {
-  const t = currentMarket?.trade;
-  if (!t || !forecastDayIso) return null;
-  const day = currentMarket.forecastDay ?? forecastDayIso;
-  const dayMs = Date.parse(`${day}T00:00:00Z`);
+/**
+ * Status of one market's trade, judged on 15-minute candles only (see below). Shared by the Markets page and the
+ * dashboard / watchlist cards, so every place shows the same answer. `feed` is that market's live_fifteen snapshot.
+ */
+export function tradeStatusFor(m, feed, fallbackDayIso = null) {
+  const t = m?.trade;
+  const dayIso = m?.forecastDay ?? fallbackDayIso;
+  if (!t || !dayIso) return null;
+  const dayMs = Date.parse(`${dayIso}T00:00:00Z`);
   // a London / New York / evening forecast must not be "triggered" by price that moved before it existed
-  const issuedMs = predictionIssuedMs(currentMarket);
+  const issuedMs = predictionIssuedMs(m);
   const fromMs = Number.isFinite(issuedMs) ? Math.max(dayMs, issuedMs) : dayMs;
-  if (!Number.isFinite(issuedMs)) console.info('[trade] no usable forecast time on this market, counting from the start of the day');
 
   // Entry / stop / target are judged on the 15-minute candles ONLY, whatever chart is open. A 1H or 1D candle
   // spans a long time, so its high / low "touching" a level says nothing about WHEN (before or after the
   // forecast). Until the 15m feed is loaded and reaches back to the forecast, the trade stays pending and
   // nothing is drawn on the 15m / 1H / 1D charts.
-  if (!liveFifteen?.candles?.length) return { state: 'pending' };
-  const { rows } = chartRows(currentMarket, '15m');
+  if (!feed?.candles?.length) return { state: 'pending' };
+  const { rows } = cleanCandles(mergeLive([], feed), '15m');
   const firstMs = rows.length ? toMs(rows[0].time) : NaN;
   if (!rows.length || !(firstMs <= fromMs + 900000)) return { state: 'pending' };
   return evaluateTrade(t, rows, fromMs);
+}
+
+function tradeStatus() {
+  if (!currentMarket?.trade || !forecastDayIso) return null;
+  return tradeStatusFor(currentMarket, liveFifteen, forecastDayIso);
 }
 
 const signedR = (r) => `${r >= 0 ? '+' : '-'}${Math.abs(r).toFixed(1)}R`;

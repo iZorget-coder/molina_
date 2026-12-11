@@ -131,3 +131,24 @@ html body .rrc-open svg,
 
 /* "+ Add position" is an outlined (ghost) button: lime text, not dark */
 html body .rrc__add { color: var(--accent) !important; }
+
+/* ---------- Trade status chip + stop→target track (dashboard / watchlist) ---------- */
+.tchip{display:inline-flex;align-items:center;gap:5px;margin-top:5px;padding:2px 8px 2px 7px;border:1px solid var(--border-strong);border-radius:999px;font-size:11px;font-weight:600;line-height:1.5;color:var(--text-light);white-space:nowrap}
+.tchip__dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.tchip__r{font-family:var(--font-mono);font-weight:600;opacity:.95}
+.tchip--up{color:var(--up);border-color:var(--up-border,rgba(61,214,140,.35));background:var(--up-bg,rgba(61,214,140,.08))}
+.tchip--down{color:var(--down);border-color:var(--down-border,rgba(255,107,110,.35));background:var(--down-bg,rgba(255,107,110,.08))}
+.tchip--wait{color:var(--flat);border-color:var(--flat-border,rgba(255,197,61,.35));background:var(--flat-bg,rgba(255,197,61,.08))}
+.tchip--wait .tchip__dot{background:transparent;border:1.5px solid currentColor;width:7px;height:7px;box-sizing:border-box}
+.tchip--flat{color:var(--text-muted)}
+.card__trade{margin:10px 0 2px}
+.card__trade .tchip{margin-top:0}
+.watch__row--trade{margin-top:4px}
+.watch__row--trade .tchip{margin-top:0}
+.tbar{position:relative;height:4px;margin:9px 2px 3px;border-radius:2px;background:linear-gradient(90deg,var(--down-bg,rgba(255,107,110,.2)),var(--track) 45%,var(--track) 55%,var(--up-bg,rgba(61,214,140,.2)))}
+.tbar__tick{position:absolute;top:-3px;width:1px;height:10px;background:var(--text-muted);transform:translateX(-.5px)}
+.tbar__dot{position:absolute;top:50%;width:9px;height:9px;border-radius:50%;background:var(--text-muted);border:2px solid var(--bg-card);box-sizing:content-box;transform:translate(-50%,-50%)}
+.tbar--up .tbar__dot{background:var(--up)}
+.tbar--down .tbar__dot{background:var(--down)}
+.tbar--wait .tbar__dot{background:var(--flat)}
+.tbar__ends{display:flex;justify-content:space-between;font-size:9.5px;letter-spacing:.06em;color:var(--text-muted)}
