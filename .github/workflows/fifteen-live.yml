@@ -32,11 +32,17 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install pandas yfinance firebase-admin
-          # TradingView feed: optional. Try PyPI; if it fails the live script falls back to Yahoo
-          # instead of the whole run failing.
-          pip install tvkit \
-            || { echo "::warning::tvkit could not be installed on $(python -V) - using Yahoo fallback"; \
-                 pip index versions tvkit 2>&1 | head -5; }
+          # tvkit's own dependencies (from `pip show tvkit`); yfinance already
+          # supplies httpx and websockets, but these five are not covered.
+          pip install browser-cookie3 polars pydantic pydantic-settings pyyaml
+          # tvkit itself is vendored: copy the working package from the repo into
+          # site-packages. No PyPI index lookup, no GitHub, no network.
+          SITE_PACKAGES="$(python -c 'import site; print(site.getsitepackages()[0])')"
+          cp -r ./vendor/tvkit_pkg/tvkit "$SITE_PACKAGES/"
+          python -c "import tvkit; print('tvkit OK')" || {
+            echo "::error::vendored tvkit could not be imported — check vendor/tvkit_pkg/tvkit path"
+            exit 1
+          }
 
       - name: Fetch 15-minute candles and publish to Firestore
         env:
