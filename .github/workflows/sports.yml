@@ -1,0 +1,48 @@
+name: Sports Forecast
+
+# Re-trains the Premier League model on sportsref_matchdata.csv and publishes the upcoming fixtures.
+# Run it from cron-job.org (workflow_dispatch) or by hand, e.g. once a day and after each match week's results are added.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: sports            # shared with sports-live.yml: two runs must never edit the CSV at the same time
+  cancel-in-progress: false
+
+jobs:
+  sports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests pandas numpy scikit-learn firebase-admin
+
+      - name: Bring the CSV up to date (results, stats, fixtures) from the API
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+        run: python sports_sync.py sportsref_matchdata.csv
+
+      - name: Train and forecast
+        run: python sports_model.py sportsref_matchdata.csv sports_predictions.json
+
+      - name: Publish to Firestore
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: python push_sports.py sports_predictions.json
+
+      - name: Commit the forecast file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add sports_predictions.json sportsref_matchdata.csv
+          if git diff --staged --quiet; then echo "Nothing to commit"; exit 0; fi
+          git commit -m "Sports forecast $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push && break || sleep 5; done

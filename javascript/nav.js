@@ -10,6 +10,7 @@
     { label: 'Dashboard', href: BASE + 'pages/app.html#dashboard', key: 'dashboard' },
     { label: 'Watchlist', href: BASE + 'pages/app.html#watchlist', key: 'watchlist' },
     { label: 'Markets',   href: BASE + 'pages/app.html#markets',   key: 'markets'   },
+    { label: 'Sports',    href: BASE + 'pages/app.html#sports',    key: 'sports'    },
     { label: 'News',      href: BASE + 'pages/app.html#news',      key: 'news'      },
     { label: 'Settings',  href: BASE + 'pages/app.html#settings',  key: 'settings'  },
   ];

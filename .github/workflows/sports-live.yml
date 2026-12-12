@@ -1,0 +1,52 @@
+name: Sports Live
+
+# Live scores + full-time stats. Trigger from cron-job.org (workflow_dispatch) every ~10 minutes during match windows.
+# Each run costs ONE API-Football request (more only when a game has just finished: one request per game for its
+# statistics). When a game finishes, its stats are written into sportsref_matchdata.csv and the model is retrained.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: sports            # shared with sports.yml: two runs must never edit the CSV at the same time
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install requests pandas numpy scikit-learn firebase-admin
+
+      - name: Live scores, full-time stats, CSV
+        run: python sports_sync.py sportsref_matchdata.csv --push
+
+      - name: Retrain and republish the forecast (only when the CSV changed)
+        run: |
+          if git diff --quiet -- sportsref_matchdata.csv; then
+            echo "CSV unchanged - forecast left as is"
+          else
+            python sports_model.py sportsref_matchdata.csv sports_predictions.json
+            python push_sports.py sports_predictions.json
+          fi
+
+      - name: Commit CSV and forecast
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add sportsref_matchdata.csv sports_predictions.json
+          if git diff --staged --quiet; then echo "Nothing to commit"; exit 0; fi
+          git commit -m "Sports data $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push && break || sleep 5; done

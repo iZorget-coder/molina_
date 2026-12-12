@@ -6,6 +6,7 @@ import { bindNavAvatar } from './profile.js';
 import { initMarketPage, selectMarket } from './markets.js';
  
 import { initAiPage } from './ai.js';
+import { loadSportsPage } from './sports.js';
 
 
 
@@ -15,7 +16,7 @@ import { initAiPage } from './ai.js';
   let currentName = null;
   let requestToken = 0;
 
-  const VALID = ['dashboard', 'watchlist', 'markets', 'news', 'settings', 'ai', 'article'];
+  const VALID = ['dashboard', 'watchlist', 'markets', 'sports', 'news', 'settings', 'ai', 'article'];
   const NAV_TAB = { ai: 'markets', article: 'news' };
 
   const hooks = {
@@ -26,6 +27,7 @@ import { initAiPage } from './ai.js';
     article: renderArticle,
     settings: bindSettings,
     ai: initAiPage,
+    sports: loadSportsPage,
   };
 
 function initDashboard() {
