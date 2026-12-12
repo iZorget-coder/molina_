@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-12T20:08:21Z",
+  "generated_at": "2026-12-12T20:18:47Z",
   "season": "2026-27",
-  "csv_sha256": "6546ce58598cde6b734b7649010bd11ce984bf2519e09351da9e40583e5304be",
+  "csv_sha256": "71e26dc38b4f3d363a78bcbf5c03a58da84ad1acd4c62eab32c3bb679f53cc4b",
   "batch": {
     "started_at": "2026-12-12T19:49:28Z",
-    "complete_at": null,
+    "complete_at": "2026-12-12T20:18:47Z",
     "size": 4,
-    "played": 0,
-    "correct": 0
+    "played": 4,
+    "correct": 1
   },
   "last_batch": null,
   "model": {
@@ -96,7 +96,13 @@
             "W"
           ]
         }
-      }
+      },
+      "result": {
+        "home_goals": 0,
+        "away_goals": 0,
+        "outcome": "Draw"
+      },
+      "correct": false
     },
     {
       "id": "2026-12-12-fulham-brentford",
@@ -150,7 +156,13 @@
             "D"
           ]
         }
-      }
+      },
+      "result": {
+        "home_goals": 0,
+        "away_goals": 2,
+        "outcome": "Away Win"
+      },
+      "correct": false
     },
     {
       "id": "2026-12-12-ipswich-town-newcastle",
@@ -204,7 +216,13 @@
             "L"
           ]
         }
-      }
+      },
+      "result": {
+        "home_goals": 0,
+        "away_goals": 3,
+        "outcome": "Away Win"
+      },
+      "correct": false
     },
     {
       "id": "2026-12-12-manchester-city-chelsea",
@@ -258,7 +276,13 @@
             "W"
           ]
         }
-      }
+      },
+      "result": {
+        "home_goals": 3,
+        "away_goals": 3,
+        "outcome": "Draw"
+      },
+      "correct": true
     }
   ],
   "skipped": []
