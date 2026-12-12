@@ -6,6 +6,7 @@ import { db, auth, onAuthStateChanged } from './firebase.js';
 
 const BASE = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
 const GRACE_MS = 2 * 60 * 60 * 1000;           // a game stays listed until ~2h after kick-off
+const SHOW_NEXT = 5;                           // the page lists only the next 5 games
 const OUTCOME = {
   'Home Win': { key: 'home', label: 'Home win' },
   'Draw':     { key: 'draw', label: 'Draw' },
@@ -68,7 +69,8 @@ function visibleMatches(data) {
   const now = Date.now();
   return (data?.matches || [])
     .filter((m) => m.date && Number.isFinite(kickoffMs(m)) && kickoffMs(m) + GRACE_MS >= now)
-    .sort((a, b) => kickoffMs(a) - kickoffMs(b));
+    .sort((a, b) => kickoffMs(a) - kickoffMs(b))
+    .slice(0, SHOW_NEXT);
 }
 
 /* ---------- pieces ---------- */

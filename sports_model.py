@@ -31,6 +31,7 @@ CSV_PATH = sys.argv[1] if len(sys.argv) > 1 else "sportsref_matchdata.csv"
 OUT_PATH = sys.argv[2] if len(sys.argv) > 2 else "sports_predictions.json"
 SEASON = "2026-27"
 FORM_N = 5                                   # last 5 home + last 5 away matches, as before
+PUBLISH_NEXT = 10                            # how many upcoming games go into the published forecast (the page shows 5)
 STALE_DAYS = 3                               # an unplayed row older than this is a leftover (postponed / not updated yet)
 
 DAY_ORDER = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -235,6 +236,9 @@ for r in upcoming.itertuples():
         "form": {"home": form_json(hs), "away": form_json(as_)},
     })
 matches.sort(key=lambda m: (m["date"] or "", m["time_uk"] or ""))
+# Only the next few games are published: the page shows the next 5, the extra ones are a buffer so it never runs short
+# while games kick off between two runs.
+matches = matches[:PUBLISH_NEXT]
 for s in skipped:
     print("  skipped:", s)
 
