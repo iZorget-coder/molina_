@@ -90,7 +90,8 @@ function pickMarkup(m) {
 function visibleMatches(data) {
   return (data?.matches || [])
     .filter((m) => m.date && Number.isFinite(kickoffMs(m)))
-    .sort((a, b) => kickoffMs(a) - kickoffMs(b));
+    .sort((a, b) => kickoffMs(a) - kickoffMs(b))
+    .slice(0, 5);                      // a batch is 5 games
 }
 
 /* ---------- pieces ---------- */

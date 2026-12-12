@@ -6,12 +6,14 @@ Same model as before (rolling form features, six classifiers, best one on the ho
   * the fixtures come from the CSV: every row with no score yet (blank Score, or "Head-to-Head") is an upcoming game,
     so date, kick-off time, venue and referee are taken from the same file instead of a hand-typed list.
 """
+import hashlib
 import json
 import math
 import re
 import sys
 import warnings
 from datetime import datetime, timezone
+from itertools import groupby
 
 import numpy as np
 import pandas as pd
@@ -283,12 +285,21 @@ try:
         prev = json.load(f)
 except (OSError, ValueError):
     prev = None
+if prev and not (prev.get("batch") and 0 < len(prev.get("matches") or []) <= BATCH_SIZE):
+    print("The previous forecast file is not a batch of <= %d games (older format) - starting a fresh batch" % BATCH_SIZE)
+    prev = None
 
 now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 skipped, matches, last_batch = [], [], (prev or {}).get("last_batch")
 started_at = now_iso
 
 complete_at = None
+# An older forecast file (from before batches: no "batch" record, or more than BATCH_SIZE games) is not a batch - ignore it
+if prev and not (prev.get("batch") and 0 < len(prev.get("matches") or []) <= BATCH_SIZE):
+    if prev.get("matches"):
+        print(f"Previous forecast has {len(prev['matches'])} games and no batch record - starting a fresh batch of {BATCH_SIZE}")
+    prev = None
+
 if prev and prev.get("matches"):
     current = [refresh_from_csv(pm) for pm in prev["matches"]]
     settled = all(("result" in m) or m.get("void") for m in current)
@@ -320,11 +331,28 @@ if prev and prev.get("matches"):
 if not matches:                                              # a new batch: fresh predictions for the next unplayed games
     upcoming["Wk"] = pd.to_numeric(upcoming["Wk"], errors="coerce")
     last_played = historical["Date"].max()                   # taken from the CSV, not the clock
-    for r in upcoming.sort_values("Date", kind="stable").itertuples():
-        if len(matches) >= BATCH_SIZE:
-            break
+    cands = []
+    for r in upcoming.itertuples():
         if pd.isna(r.Wk) or r.Date < last_played:
             continue
+        t_uk, t_local = split_time(getattr(r, "Time", None))
+        cands.append(((r.Date, t_local or t_uk or "99:99"), r))
+    cands.sort(key=lambda c: c[0])                           # stable: same date + time keeps the CSV's order
+    # Games that kick off at the same date and time go together. Whole kick-off slots are added in order while the batch
+    # stays within BATCH_SIZE, so the batch finishes together and the next one starts on a clean slot. If the very first
+    # slot is bigger than a batch, its first BATCH_SIZE games are taken.
+    chosen = []
+    for _, grp in groupby(cands, key=lambda c: c[0]):
+        grp = list(grp)
+        if not chosen and len(grp) >= BATCH_SIZE:
+            chosen = grp[:BATCH_SIZE]
+            break
+        if len(chosen) + len(grp) > BATCH_SIZE:
+            break
+        chosen += grp
+        if len(chosen) == BATCH_SIZE:
+            break
+    for _, r in chosen:
         day = clean_text(r.Day) or "Sat"
         try:
             probs, hs, as_ = predict(r.Home, r.Away, day if day in DAY_ORDER else "Sat", int(r.Wk), r.Date)
@@ -333,7 +361,7 @@ if not matches:                                              # a new batch: fres
             continue
         matches.append(new_match(r, probs, hs, as_))
 
-matches.sort(key=lambda m: (m["date"] or "", m["time_uk"] or ""))
+matches = sorted(matches, key=lambda m: (m["date"] or "", m["time_sast"] or m["time_uk"] or ""))[:BATCH_SIZE]
 for s_ in skipped:
     print("  skipped:", s_)
 
@@ -341,6 +369,7 @@ played_now = [m for m in matches if "result" in m]
 out = {
     "generated_at": now_iso,
     "season": SEASON,
+    "csv_sha256": hashlib.sha256(open(CSV_PATH, "rb").read()).hexdigest(),     # lets the workflow see that the CSV changed
     "batch": {"started_at": started_at, "complete_at": complete_at, "size": len(matches), "played": len(played_now),
               "correct": sum(1 for m in played_now if m["correct"])},
     "last_batch": last_batch,

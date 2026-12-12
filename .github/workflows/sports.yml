@@ -46,9 +46,11 @@ jobs:
             python sports_sync.py sportsref_matchdata.csv
           fi
 
-      - name: Retrain and publish (when the CSV changed, or on a fixtures run)
+      - name: Retrain and publish (when the CSV differs from the published forecast, or on a fixtures run)
         run: |
-          if [ "${{ inputs.fixtures }}" = "true" ] || [ ! -f sports_predictions.json ] || ! git diff --quiet -- sportsref_matchdata.csv; then
+          CSV_SHA=$(sha256sum sportsref_matchdata.csv | cut -d' ' -f1)
+          PUB_SHA=$(python -c "import json;print(json.load(open('sports_predictions.json')).get('csv_sha256',''))" 2>/dev/null || echo "")
+          if [ "${{ inputs.fixtures }}" = "true" ] || [ "$CSV_SHA" != "$PUB_SHA" ]; then
             python sports_model.py sportsref_matchdata.csv sports_predictions.json
             python push_sports.py sports_predictions.json
           else
