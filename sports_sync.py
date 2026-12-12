@@ -5,8 +5,9 @@ sports_sync.py - keeps sportsref_matchdata.csv current from Football API (footba
      the CSV gets its existing upcoming row filled in - score, referee, attendance and the match stats the API
      provides (shots, shots on target, possession, fouls, yellow / red cards, corners). A finished game that has no
      row yet is appended at the end. Rows are never inserted above older ones.
-  2. FIXTURES (only with --fixtures, 1 API call): kick-off date / time, ground and referee of upcoming rows are
-     refreshed, and upcoming games the CSV does not have yet are added.
+  2. FIXTURES (only with --fixtures, 1 API call): blank kick-off / ground / referee cells of upcoming rows are filled in
+     (values already in the CSV are kept; only a kick-off the API flags as rescheduled replaces them), and upcoming
+     games the CSV does not have yet are added.
 
 The API gives no offsides or goalkeeper saves; those two columns are left empty (the model does not use them).
 Needs the  FOOTBALLAPI_KEY  environment variable. Complimentary key: 50 calls a day, so a run costs 1 call (2 with
@@ -108,6 +109,7 @@ def new_row(m, week):
 
 
 changed, notes = False, []
+score_only = {}                                          # finished games whose stats are not out yet: score only
 
 # ------------------------------------------------------------------ 1. results
 results, rmeta = get("/results", competition=COMPETITION, per_page=40)
@@ -124,7 +126,8 @@ for m in sorted(results, key=lambda x: x.get("kickoff_utc") or ""):
     fig = m.get("club_figures") or {}
     h, a = fig.get("home") or {}, fig.get("away") or {}
     if h.get("shots") is None or a.get("shots") is None:
-        notes.append(f"{home} v {away} is finished but the API has no match stats yet - left for the next run")
+        notes.append(f"{home} v {away} is finished but the API has no match stats yet - score shown on the page, stats left for the next run")
+        score_only[f"{d}|{home}|{away}"] = [m["home_goals"], m["away_goals"]]
         continue
     row = list(cur) if cur else new_row(m, week_for(d))
     put(row, "Score", f"{m['home_goals']}–{m['away_goals']}")
@@ -173,11 +176,14 @@ if DO_FIXTURES:
             if PLAYED.search(cur[iS]):
                 continue
             row = list(cur)
-            put(row, "Date", d); put(row, "Day", day)
-            if t:
-                put(row, "Time", t)
+            # The CSV is the source of truth for kick-off times: existing values are NEVER overwritten, only blanks are
+            # filled - except when the API itself flags the kick-off as moved (a real reschedule).
+            moved = bool(m.get("is_kickoff_rescheduled"))
+            for name, v in (("Date", d), ("Day", day), ("Time", t)):
+                if v and (moved or not row[col[name]]):
+                    put(row, name, v)
             for name, v in (("Venue", m.get("ground_name")), ("Referee", m.get("referee_name"))):
-                if v:
+                if v and not row[col[name]]:
                     put(row, name, v)
             if row != cur:
                 rows[idx] = row
@@ -185,6 +191,17 @@ if DO_FIXTURES:
                 notes.append(f"updated {home} v {away} ({d} {t})")
     except Exception as e:                               # the fixtures step is a refresh only; never fail the run for it
         print(f"::warning::fixtures refresh skipped: {e}")
+
+import json
+SCORES_PATH = os.path.join(os.path.dirname(os.path.abspath(CSV_PATH)), "sports_scores.json")
+old_scores = None
+try:
+    old_scores = json.load(open(SCORES_PATH))
+except (OSError, ValueError):
+    pass
+if old_scores != score_only:                              # the page shows these scores straight away; the CSV waits for full stats
+    json.dump(score_only, open(SCORES_PATH, "w"), indent=1, sort_keys=True)
+print(f"sports_scores.json: {len(score_only)} score(s) waiting for stats")
 
 for n in notes:
     print(" -", n)

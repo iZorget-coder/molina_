@@ -235,6 +235,13 @@ def parse_score(text):
     return (int(m.group(1)), int(m.group(2))) if m else None
 
 
+SCORES_PATH = CSV_PATH.rsplit("/", 1)[0] + "/sports_scores.json" if "/" in CSV_PATH else "sports_scores.json"
+try:
+    SCORE_ONLY = json.load(open(SCORES_PATH))
+except (OSError, ValueError):
+    SCORE_ONLY = {}
+
+
 def refresh_from_csv(pm):
     """The published game with its kick-off / venue / referee refreshed from the CSV, plus its result once played."""
     m = dict(pm)
@@ -251,6 +258,9 @@ def refresh_from_csv(pm):
     m["venue"] = clean_text(row.get("Venue")) or m.get("venue")
     m["referee"] = clean_text(row.get("Referee")) or m.get("referee")
     score = parse_score(row.get("Score"))
+    if not score:                                           # final score from the API before the CSV has full stats
+        pend = SCORE_ONLY.get(f"{m['date']}|{m['home']}|{m['away']}")
+        score = tuple(pend) if pend else None
     if score:
         m["result"] = {"home_goals": score[0], "away_goals": score[1], "outcome": outcome_of(*score)}
         m["correct"] = m["result"]["outcome"] == m["prediction"]
@@ -369,7 +379,7 @@ played_now = [m for m in matches if "result" in m]
 out = {
     "generated_at": now_iso,
     "season": SEASON,
-    "csv_sha256": hashlib.sha256(open(CSV_PATH, "rb").read()).hexdigest(),     # lets the workflow see that the CSV changed
+    "csv_sha256": hashlib.sha256(open(CSV_PATH, "rb").read() + json.dumps(SCORE_ONLY, sort_keys=True).encode()).hexdigest(),     # lets the workflow see that the CSV changed
     "batch": {"started_at": started_at, "complete_at": complete_at, "size": len(matches), "played": len(played_now),
               "correct": sum(1 for m in played_now if m["correct"])},
     "last_batch": last_batch,

@@ -48,7 +48,7 @@ jobs:
 
       - name: Retrain and publish (when the CSV differs from the published forecast, or on a fixtures run)
         run: |
-          CSV_SHA=$(sha256sum sportsref_matchdata.csv | cut -d' ' -f1)
+          CSV_SHA=$(python -c "import hashlib,json,os;s=json.load(open('sports_scores.json')) if os.path.exists('sports_scores.json') else {};print(hashlib.sha256(open('sportsref_matchdata.csv','rb').read()+json.dumps(s,sort_keys=True).encode()).hexdigest())")
           PUB_SHA=$(python -c "import json;print(json.load(open('sports_predictions.json')).get('csv_sha256',''))" 2>/dev/null || echo "")
           if [ "${{ inputs.fixtures }}" = "true" ] || [ "$CSV_SHA" != "$PUB_SHA" ]; then
             python sports_model.py sportsref_matchdata.csv sports_predictions.json
@@ -61,7 +61,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add sportsref_matchdata.csv sports_predictions.json
+          git add sportsref_matchdata.csv sports_predictions.json sports_scores.json
           if git diff --staged --quiet; then echo "Nothing to commit"; exit 0; fi
           git commit -m "Sports data $(date -u +%Y-%m-%dT%H:%MZ)"
           for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push && break || sleep 5; done
