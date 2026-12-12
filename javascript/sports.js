@@ -1,13 +1,11 @@
 // sports.js - the "Sports" page: upcoming Premier League fixtures with the soccer model's forecasts.
 // Data: Firestore  sports/premier_league  (written by push_sports.py from sports_predictions.json).
 // Every chart is drawn here from those numbers (no images).
-import { doc, getDoc, onSnapshot } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
 import { db, auth, onAuthStateChanged } from './firebase.js';
 
 const BASE = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
-const LIVE_GRACE_MS = 3 * 60 * 60 * 1000;      // a game stays listed until ~3h after kick-off (so its full-time score can be seen)
-const IN_PLAY = new Set(['1H', 'HT', '2H', 'ET', 'BT', 'P', 'LIVE', 'INT', 'SUSP']);
-const FINISHED = new Set(['FT', 'AET', 'PEN']);
+const GRACE_MS = 2 * 60 * 60 * 1000;           // a game stays listed until ~2h after kick-off
 const OUTCOME = {
   'Home Win': { key: 'home', label: 'Home win' },
   'Draw':     { key: 'draw', label: 'Draw' },
@@ -16,8 +14,6 @@ const OUTCOME = {
 
 let cache = null;
 let activeDate = 'all';
-const liveById = new Map();     // match id -> { status, elapsed, home_goals, away_goals }  (sports/premier_league_live)
-let unsubLive = null;
 
 /* ---------- helpers ---------- */
 
@@ -62,54 +58,18 @@ async function fetchSports() {
 }
 
 
-/** What the live feed says about a game: { kind: 'live'|'ft'|'off', label, hg, ag } or null while it has not started. */
-function liveState(id) {
-  const l = liveById.get(id);
-  if (!l) return null;
-  const hg = Number.isFinite(l.home_goals) ? l.home_goals : null;
-  const ag = Number.isFinite(l.away_goals) ? l.away_goals : null;
-  if (IN_PLAY.has(l.status)) {
-    const label = l.status === 'HT' ? 'HT' : l.status === 'SUSP' || l.status === 'INT' ? 'Paused' : `${l.elapsed ?? ''}'`;
-    return { kind: 'live', label, hg, ag };
-  }
-  if (FINISHED.has(l.status)) return { kind: 'ft', label: 'FT', hg, ag };
-  if (l.status === 'PST') return { kind: 'off', label: 'Postponed', hg: null, ag: null };
-  if (l.status === 'CANC' || l.status === 'ABD') return { kind: 'off', label: 'Cancelled', hg: null, ag: null };
-  return null;
-}
-
-function scoreMarkup(m) {
-  const st = liveState(m.id);
-  if (!st) return '';
-  if (st.kind === 'off') return `<div class="score__state score__state--off">${st.label}</div>`;
-  const goals = st.hg !== null && st.ag !== null
-    ? `<div class="score score--${st.kind}"><b>${st.hg}</b><i>–</i><b>${st.ag}</b></div>` : '';
-  return `${goals}<div class="score__state score__state--${st.kind}">${st.kind === 'live' ? '<span class="live-dot"></span>' : ''}${esc(st.label)}</div>`;
-}
-
 function pickMarkup(m) {
   const o = OUTCOME[m.prediction] || OUTCOME.Draw;
-  const st = liveState(m.id);
-  let verdict = '', cls = '';
-  if (st?.kind === 'ft' && st.hg !== null && st.ag !== null) {
-    const actual = st.hg > st.ag ? 'Home Win' : st.hg < st.ag ? 'Away Win' : 'Draw';
-    cls = actual === m.prediction ? ' is-right' : ' is-wrong';
-    verdict = actual === m.prediction ? ' ✓' : ' ✗';
-  }
-  return `<div class="pick pick--${o.key}${cls}" title="Model forecast"><span class="pick__label">${o.label}${verdict}</span><span class="pick__conf">${pct(m.confidence)}</span></div>`;
+  return `<div class="pick pick--${o.key}" title="Model forecast"><span class="pick__label">${o.label}</span><span class="pick__conf">${pct(m.confidence)}</span></div>`;
 }
 
-/** Games shown on the page: kicked off at most LIVE_GRACE_MS ago (or still in play), or yet to start. */
+/** Games shown on the page: yet to start, or kicked off within the last couple of hours. */
 function visibleMatches(data) {
   const now = Date.now();
   return (data?.matches || [])
-    .filter((m) => m.date && Number.isFinite(kickoffMs(m)) &&
-      (kickoffMs(m) + LIVE_GRACE_MS >= now || liveState(m.id)?.kind === 'live'))
+    .filter((m) => m.date && Number.isFinite(kickoffMs(m)) && kickoffMs(m) + GRACE_MS >= now)
     .sort((a, b) => kickoffMs(a) - kickoffMs(b));
 }
-
-const liveCount = () => [...liveById.values()].filter((l) => IN_PLAY.has(l.status) && l.status !== 'SUSP').length;
-const liveChip = () => { const n = liveCount(); return n ? `<span class="sp-livechip"><span class="live-dot"></span>${n} live</span>` : ''; };
 
 /* ---------- pieces ---------- */
 
@@ -165,7 +125,7 @@ function matchCard(m) {
 
     <div class="match__teams">
       <div class="team team--home">${crest(m.home)}<span class="team__name">${esc(m.home)}</span></div>
-      <div class="match__mid">${scoreMarkup(m)}${pickMarkup(m)}</div>
+      <div class="match__mid">${pickMarkup(m)}</div>
       <div class="team team--away">${crest(m.away)}<span class="team__name">${esc(m.away)}</span></div>
     </div>
 
@@ -245,7 +205,7 @@ function render(el, data) {
   const all = visibleMatches(data);
 
   const head = `<header class="page__head sp-head">
-    <div><h1 class="page__title">Sports</h1><p class="page__sub">Premier League · ${esc(data?.season || '')} · upcoming fixtures and model forecasts</p></div><span id="sp-livechip">${liveChip()}</span>
+    <div><h1 class="page__title">Sports</h1><p class="page__sub">Premier League · ${esc(data?.season || '')} · upcoming fixtures and model forecasts</p></div>
   </header>`;
 
   if (!all.length) {
@@ -271,29 +231,6 @@ function render(el, data) {
 }
 
 
-/** Listens to the live-score document; updates scores in place (a full redraw only when the list of games changes). */
-function subscribeLive(el) {
-  if (unsubLive) { unsubLive(); unsubLive = null; }
-  unsubLive = onSnapshot(doc(db, 'sports', 'premier_league_live'), (snap) => {
-    if (!el.isConnected || !el.querySelector('.sp-page')) { unsubLive?.(); unsubLive = null; return; }
-    const before = visibleMatches(cache).map((m) => m.id).join('|');
-    liveById.clear();
-    for (const l of snap.data()?.fixtures || []) liveById.set(l.id, l);
-    if (visibleMatches(cache).map((m) => m.id).join('|') !== before) { render(el, cache); return; }
-    paintLive(el);
-  }, (err) => console.warn('[sports] live scores unavailable', err));
-}
-
-function paintLive(el) {
-  const chip = el.querySelector('#sp-livechip');
-  if (chip) chip.innerHTML = liveChip();
-  el.querySelectorAll('.match[data-id]').forEach((card) => {
-    const m = (cache?.matches || []).find((x) => x.id === card.dataset.id);
-    const mid = card.querySelector('.match__mid');
-    if (m && mid) mid.innerHTML = `${scoreMarkup(m)}${pickMarkup(m)}`;
-  });
-}
-
 export async function loadSportsPage() {
   const el = root();
   if (!el) return;
@@ -307,7 +244,6 @@ export async function loadSportsPage() {
   }
   render(el, cache);
   bindSportsPage(el);
-  subscribeLive(el);
 }
 
 /** Click handling: day filter chips, jump from the ranking to a fixture card, badge fallback when an SVG is missing. */
@@ -345,6 +281,4 @@ function bindSportsPage(el) {
 
 export function disposeSportsPage() {
   cache = null;
-  if (unsubLive) { unsubLive(); unsubLive = null; }
-  liveById.clear();
 }

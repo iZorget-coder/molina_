@@ -1,98 +1,72 @@
 """
-sports_sync.py - live scores + keeping sportsref_matchdata.csv up to date from API-Football (api-sports.io).
+sports_sync.py - keeps sportsref_matchdata.csv current from Football API (footballapi.org, complimentary key).
 
-One run does three things:
-  1. LIVE SCORES  - one API call returns every Premier League fixture from a few days back to ~10 days ahead with its
-     status (not started / 1H / HT / 2H / FT ...), minute and score. Written to sports_live.json and (with --push) to
-     Firestore  sports/premier_league_live,  which the Sports page listens to.
-  2. FULL TIME    - for each game that has just finished and is still "unplayed" in the CSV, the match statistics are
-     fetched (shots, shots on target, possession, fouls, cards, offsides, corners, saves) and the game's EXISTING
-     upcoming row is filled in (score, referee, stats). A game with no row yet is appended. Nothing is ever
-     appended above older rows: new rows only go to the end, or into the row they belong to.
-  3. FIXTURES     - upcoming games missing from the CSV are added; kick-off date / time, venue and referee of existing
-     upcoming rows are refreshed (reschedules, referee appointments).
+  1. RESULTS (every run, 1 API call): the newest settled Premier League matches. Each one that is still "unplayed" in
+     the CSV gets its existing upcoming row filled in - score, referee, attendance and the match stats the API
+     provides (shots, shots on target, possession, fouls, yellow / red cards, corners). A finished game that has no
+     row yet is appended at the end. Rows are never inserted above older ones.
+  2. FIXTURES (only with --fixtures, 1 API call): kick-off date / time, ground and referee of upcoming rows are
+     refreshed, and upcoming games the CSV does not have yet are added.
 
-Needs  API_FOOTBALL_KEY  (api-sports.io key).  Optional: SPORTS_SEASON (default: the season that is running now,
-named by its start year, e.g. 2026 for 2026-27), SPORTS_MAX_STATS_CALLS (default 12 per run).
-Usage:  python sports_sync.py [csv] [--push] [--live-only]
+The API gives no offsides or goalkeeper saves; those two columns are left empty (the model does not use them).
+Needs the  FOOTBALLAPI_KEY  environment variable. Complimentary key: 50 calls a day, so a run costs 1 call (2 with
+--fixtures). Usage:  python sports_sync.py [csv] [--fixtures]
 """
-import json
 import os
 import re
 import sys
-import time
 from datetime import date, datetime, timedelta, timezone
-from zoneinfo import ZoneInfo
 
 import requests
 
-from sports_data import HEADER, canon, match_id, parsed_rows, read_raw, realign, write_raw
+from sports_data import canon, parsed_rows, read_raw, realign, write_raw
 
-API = "https://v3.football.api-sports.io"
-LEAGUE = 39                                      # Premier League
-LOOK_BACK_DAYS, LOOK_AHEAD_DAYS = 3, 10
-FINISHED = {"FT", "AET", "PEN"}
-LIVE = {"1H", "HT", "2H", "ET", "BT", "P", "LIVE", "INT", "SUSP"}
-UK = ZoneInfo("Europe/London")
+API = "https://api.footballapi.org/v1"
+COMPETITION = "premier-league"
 SAST = timezone(timedelta(hours=2))
 
 argv = [a for a in sys.argv[1:] if not a.startswith("--")]
 CSV_PATH = argv[0] if argv else "sportsref_matchdata.csv"
-PUSH = "--push" in sys.argv
-LIVE_ONLY = "--live-only" in sys.argv
-MAX_STATS = int(os.environ.get("SPORTS_MAX_STATS_CALLS", "12"))
-KEY = os.environ.get("API_FOOTBALL_KEY", "").strip()
+DO_FIXTURES = "--fixtures" in sys.argv
+KEY = os.environ.get("FOOTBALLAPI_KEY", "").strip()
 if not KEY:
-    raise SystemExit("API_FOOTBALL_KEY is not set (add it as a GitHub secret)")
+    raise SystemExit("FOOTBALLAPI_KEY is not set (add it as a GitHub secret)")
 
-_today = datetime.now(UK).date()
-SEASON = int(os.environ.get("SPORTS_SEASON") or (_today.year if _today.month >= 7 else _today.year - 1))
-_calls = {"n": 0, "remaining": None}
+_calls = 0
 
 
-def api(path, **params):
-    """GET one endpoint; stops with a readable message when the API reports an error (plan / season / quota)."""
-    if _calls["n"]:
-        time.sleep(6.5)                          # the free plan allows ~10 calls a minute
-    r = requests.get(f"{API}{path}", params=params, headers={"x-apisports-key": KEY}, timeout=30)
-    _calls["n"] += 1
-    _calls["remaining"] = r.headers.get("x-ratelimit-requests-remaining", _calls["remaining"])
-    r.raise_for_status()
+def get(path, **params):
+    """GET one endpoint -> (rows, meta). Stops with the API's own error code / message when it refuses."""
+    global _calls
+    r = requests.get(f"{API}{path}", params=params, headers={"X-API-Key": KEY}, timeout=30)
+    _calls += 1
+    if r.status_code != 200:
+        raise RuntimeError(f"{path} -> HTTP {r.status_code}: {r.text[:300]}")
     body = r.json()
-    errors = body.get("errors")
-    if errors:                                   # [] when fine, {"plan": "..."} / {"requests": "..."} when not
-        raise SystemExit(f"API-Football refused {path}: {errors}")
-    return body.get("response", [])
+    return body.get("data") or [], body.get("meta") or {}
 
 
-def round_number(text):
-    m = re.search(r"(\d+)\s*$", text or "")
-    return int(m.group(1)) if m else None
+def kick_fields(m):
+    """(date, weekday, 'HH:MM (HH:MM)') exactly as the CSV writes them: UK local time, then South African time."""
+    d = m.get("kickoff_local_date") or (m.get("kickoff_utc") or "")[:10]
+    local = m.get("kickoff_local_time") or ""
+    try:
+        sa = datetime.fromisoformat(m["kickoff_utc"].replace("Z", "+00:00")).astimezone(SAST).strftime("%H:%M")
+    except (KeyError, ValueError, AttributeError):
+        sa = local
+    day = datetime.strptime(d, "%Y-%m-%d").strftime("%a") if d else ""
+    return d, day, f"{local} ({sa})" if local else ""
 
-
-def kickoff_fields(ts):
-    """epoch seconds -> (iso date in UK, weekday, 'HH:MM (HH:MM)' UK time + SAST, as the CSV writes it)."""
-    uk = datetime.fromtimestamp(ts, tz=UK)
-    sa = datetime.fromtimestamp(ts, tz=SAST)
-    return uk.strftime("%Y-%m-%d"), uk.strftime("%a"), f"{uk:%H:%M} ({sa:%H:%M})"
-
-
-def referee_name(text):
-    return (text or "").split(",")[0].strip()    # "Michael Oliver, England" -> "Michael Oliver"
-
-
-# ------------------------------------------------------------------ 1. fixtures + live scores
-start, end = _today - timedelta(days=LOOK_BACK_DAYS), _today + timedelta(days=LOOK_AHEAD_DAYS)
-fixtures = api("/fixtures", league=LEAGUE, season=SEASON, **{"from": start.isoformat(), "to": end.isoformat()})
-print(f"{len(fixtures)} fixtures {start} -> {end} (season {SEASON})")
 
 header, rows, meta = read_raw(CSV_PATH)
-parsed = parsed_rows(header, rows)               # [(raw index, realigned row)]
-iH, iA, iD, iS = (header.index(c) for c in ("Home", "Away", "Date", "Score"))
+parsed = parsed_rows(header, rows)
+col = {c: header.index(c) for c in header}
+iH, iA, iD, iS = col["Home"], col["Away"], col["Date"], col["Score"]
+PLAYED = re.compile(r"\d\s*[–-]\s*\d")
 
 
 def find_row(home, away, iso_date):
-    """The CSV row for this pairing nearest to the date (a pairing is played once a season)."""
+    """Raw index of the CSV row for this pairing nearest to the date (a pairing is played once a season)."""
     best, gap = None, None
     for idx, r in parsed:
         if canon(r[iH]) != home or canon(r[iA]) != away:
@@ -106,148 +80,111 @@ def find_row(home, away, iso_date):
     return best
 
 
-live_out, work = [], []
-for fx in fixtures:
-    f, t, g = fx["fixture"], fx["teams"], fx["goals"]
-    home, away = canon(t["home"]["name"]), canon(t["away"]["name"])
-    d_iso, day, time_s = kickoff_fields(f["timestamp"])
-    idx = find_row(home, away, d_iso)
-    row_date = rows[idx][header.index("Date")] if idx is not None and len(rows[idx]) > iD else d_iso
-    status = f["status"]["short"]
-    live_out.append({
-        "id": match_id(row_date or d_iso, home, away), "status": status, "elapsed": f["status"].get("elapsed"),
-        "home_goals": g.get("home"), "away_goals": g.get("away"),
-        "kickoff_utc": datetime.fromtimestamp(f["timestamp"], tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-    })
-    work.append({"fx": fx, "home": home, "away": away, "date": d_iso, "day": day, "time": time_s, "idx": idx,
-                 "status": status})
-
-with open("sports_live.json", "w", encoding="utf-8") as fh:
-    json.dump({"updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "season": SEASON,
-               "fixtures": live_out}, fh, indent=1)
-n_live = sum(1 for x in live_out if x["status"] in LIVE)
-print(f"live now: {n_live} | finished in window: {sum(1 for x in live_out if x['status'] in FINISHED)}")
-
-if PUSH:
-    import firebase_admin
-    from firebase_admin import credentials, firestore
-    firebase_admin.initialize_app(credentials.Certificate(json.loads(os.environ["FIREBASE_SERVICE_ACCOUNT"])))
-    firestore.client().collection("sports").document("premier_league_live").set(
-        {"updated_at": firestore.SERVER_TIMESTAMP, "season": SEASON, "fixtures": live_out})
-    print("[ok] sports/premier_league_live updated")
-
-if LIVE_ONLY:
-    print(f"API calls: {_calls['n']} (remaining today: {_calls['remaining']})")
-    sys.exit(0)
+def week_for(iso_date):
+    """Matchweek of the rows closest to this date (used only when a game has no row of its own)."""
+    best, gap = None, None
+    for _, r in parsed:
+        try:
+            g = abs((date.fromisoformat(r[iD]) - date.fromisoformat(iso_date)).days)
+        except ValueError:
+            continue
+        if r[col["Wk"]] and (gap is None or g < gap):
+            best, gap = r[col["Wk"]], g
+    return best or ""
 
 
-# ------------------------------------------------------------------ 2 + 3. keep the CSV current
-STAT_KEYS = [  # CSV column pair <- API statistic name
-    ("Shots on Goal", "Shots_on_Target"), ("Total Shots", "Shots"), ("Ball Possession", "Possession"),
-    ("Fouls", "Fouls"), ("Yellow Cards", "Yellow_Cards"), ("Red Cards", "Red_Cards"), ("Offsides", "Offsides"),
-    ("Corner Kicks", "Corners"), ("Goalkeeper Saves", "Saves"),
-]
+def put(row, name, value):
+    row[col[name]] = "" if value is None else str(value)
 
 
-def stat_value(v):
-    if v is None:
-        return 0
-    if isinstance(v, str):
-        v = v.replace("%", "").strip()
-    try:
-        return int(float(v))
-    except (TypeError, ValueError):
-        return 0
-
-
-def fetch_stats(fx):
-    """{'Home_Shots': 12, 'Away_Shots': 7, ...} or None when the API has no statistics for the game yet."""
-    resp = api("/fixtures/statistics", fixture=fx["fixture"]["id"])
-    if len(resp) < 2:
-        return None
-    by_team = {e["team"]["id"]: {s["type"]: s["value"] for s in e.get("statistics", [])} for e in resp}
-    out = {}
-    for side in ("home", "away"):
-        stats = by_team.get(fx["teams"][side]["id"])
-        if not stats or all(v in (None, 0, "0%") for v in stats.values()):
-            return None
-        for api_name, col in STAT_KEYS:
-            out[f"{side.capitalize()}_{col}"] = stat_value(stats.get(api_name))
-    return out
-
-
-def build_row(week, w, score="", stats=None, attendance=""):
+def new_row(m, week):
+    d, day, t = kick_fields(m)
     row = [""] * len(header)
-    put = lambda col, v: row.__setitem__(header.index(col), "" if v is None else str(v))
-    put("Wk", week); put("Day", w["day"]); put("Date", w["date"]); put("Time", w["time"])
-    put("Home", w["home"]); put("Away", w["away"]); put("Score", score); put("Attendance", attendance)
-    put("Venue", (w["fx"]["fixture"].get("venue") or {}).get("name"))
-    put("Referee", referee_name(w["fx"]["fixture"].get("referee")))
-    for col, v in (stats or {}).items():
-        put(col, v)
-    if stats:
-        put("Match Report", "Match Report")
+    for name, v in (("Wk", week), ("Day", day), ("Date", d), ("Time", t), ("Home", canon(m["home_club_name"])),
+                    ("Away", canon(m["away_club_name"])), ("Venue", m.get("ground_name")),
+                    ("Referee", m.get("referee_name")), ("Attendance", m.get("attendance"))):
+        put(row, name, v)
     return row
 
 
-changed, stats_calls, notes = False, 0, []
-last_week = None
-for idx, r in reversed(parsed):
-    if r[header.index("Wk")]:
-        last_week = r[header.index("Wk")]
-        break
+changed, notes = False, []
 
-for w in sorted(work, key=lambda x: x["fx"]["fixture"]["timestamp"]):
-    fx, idx = w["fx"], w["idx"]
-    week = round_number(fx["league"].get("round")) or last_week
+# ------------------------------------------------------------------ 1. results
+results, rmeta = get("/results", competition=COMPETITION, per_page=40)
+print(f"results: {len(results)} newest settled matches (request {rmeta.get('request_id')})")
+for m in sorted(results, key=lambda x: x.get("kickoff_utc") or ""):
+    if m.get("match_status") != "finished" or m.get("home_goals") is None or m.get("away_goals") is None:
+        continue
+    home, away = canon(m["home_club_name"]), canon(m["away_club_name"])
+    d, _, _ = kick_fields(m)
+    idx = find_row(home, away, d)
     cur = realign(header, rows[idx]) if idx is not None else None
-    played_in_csv = bool(cur and re.search(r"\d\s*[–-]\s*\d", cur[iS]))
+    if cur and PLAYED.search(cur[iS]):
+        continue                                          # already in the CSV with its result
+    fig = m.get("club_figures") or {}
+    h, a = fig.get("home") or {}, fig.get("away") or {}
+    if h.get("shots") is None or a.get("shots") is None:
+        notes.append(f"{home} v {away} is finished but the API has no match stats yet - left for the next run")
+        continue
+    row = list(cur) if cur else new_row(m, week_for(d))
+    put(row, "Score", f"{m['home_goals']}–{m['away_goals']}")
+    for name, v in (("Venue", m.get("ground_name")), ("Referee", m.get("referee_name")),
+                    ("Attendance", m.get("attendance"))):
+        if v and not row[col[name]]:
+            put(row, name, v)
+    for side, f in (("Home", h), ("Away", a)):
+        put(row, f"{side}_Shots_on_Target", f.get("shots_on_target"))
+        put(row, f"{side}_Shots", f.get("shots"))
+        put(row, f"{side}_Possession", f.get("possession_pct"))
+        put(row, f"{side}_Fouls", f.get("fouls"))
+        put(row, f"{side}_Yellow_Cards", f.get("yellow_cards"))
+        put(row, f"{side}_Red_Cards", f.get("red_cards"))
+        put(row, f"{side}_Corners", f.get("corners"))
+    put(row, "Match Report", "Match Report")
+    if cur:
+        rows[idx] = row
+        notes.append(f"filled in {home} {m['home_goals']}–{m['away_goals']} {away}")
+    else:
+        if rows and any(c.strip() for c in rows[-1]) and row[col["Wk"]] != next(
+                (r[col["Wk"]] for _, r in reversed(parsed) if r[col["Wk"]]), row[col["Wk"]]):
+            rows.append([""] * 12)                        # the file keeps a blank row between match weeks
+        rows.append(row)
+        notes.append(f"appended {home} {m['home_goals']}–{m['away_goals']} {away}")
+    changed = True
 
-    if w["status"] in FINISHED:
-        if played_in_csv:
-            continue
-        if stats_calls >= MAX_STATS:
-            notes.append(f"stats quota for this run reached - {w['home']} v {w['away']} left for the next run")
-            continue
-        stats_calls += 1
-        stats = fetch_stats(fx)
-        if stats is None:
-            notes.append(f"{w['home']} v {w['away']} finished but the API has no statistics yet - will retry")
-            continue
-        score = f"{fx['goals']['home']}–{fx['goals']['away']}"
-        new = build_row(week, w, score, stats)
-        if cur:                                   # keep the row's own week / day / date / time; fill in the result
-            for col in ("Wk", "Day", "Date", "Time"):
-                new[header.index(col)] = cur[header.index(col)] or new[header.index(col)]
-            new[header.index("Venue")] = cur[header.index("Venue")] or new[header.index("Venue")]
-            rows[idx] = new
-            notes.append(f"filled in {w['home']} {score} {w['away']}")
-        else:
-            rows.append(new); notes.append(f"appended {w['home']} {score} {w['away']}")
-        changed = True
-
-    elif w["status"] in ("NS", "TBD", "PST"):
-        venue = (fx["fixture"].get("venue") or {}).get("name") or ""
-        ref = referee_name(fx["fixture"].get("referee"))
-        if cur:
-            # refresh kick-off, venue, referee of an upcoming row (never touches a played row)
-            if not played_in_csv and w["status"] != "PST":
-                new = list(cur)
-                new[iD], new[header.index("Day")], new[header.index("Time")] = w["date"], w["day"], w["time"]
-                if venue:
-                    new[header.index("Venue")] = venue
-                if ref:
-                    new[header.index("Referee")] = ref
-                if new != cur:
-                    rows[idx] = new; changed = True
-                    notes.append(f"updated {w['home']} v {w['away']} ({w['date']} {w['time']})")
-        elif w["status"] != "PST":
-            if rows and any(c.strip() for c in rows[-1]) and week and str(week) != str(last_week):
-                rows.append([""] * 12)            # the file keeps a blank separator row between match weeks
-            rows.append(build_row(week, w))
-            last_week = str(week) if week else last_week
-            changed = True
-            notes.append(f"added upcoming {w['home']} v {w['away']} ({w['date']} {w['time']})")
+# ------------------------------------------------------------------ 2. fixtures (optional)
+if DO_FIXTURES:
+    try:
+        fixtures, fmeta = get("/fixtures", competition=COMPETITION, per_page=50)
+        print(f"fixtures: {len(fixtures)} upcoming matches")
+        for m in fixtures:
+            if not (m.get("home_club_name") and m.get("away_club_name") and m.get("kickoff_utc")):
+                continue
+            home, away = canon(m["home_club_name"]), canon(m["away_club_name"])
+            d, day, t = kick_fields(m)
+            idx = find_row(home, away, d)
+            if idx is None:
+                week = week_for(d)
+                rows.append(new_row(m, week))
+                changed = True
+                notes.append(f"added upcoming {home} v {away} ({d} {t})")
+                continue
+            cur = realign(header, rows[idx])
+            if PLAYED.search(cur[iS]):
+                continue
+            row = list(cur)
+            put(row, "Date", d); put(row, "Day", day)
+            if t:
+                put(row, "Time", t)
+            for name, v in (("Venue", m.get("ground_name")), ("Referee", m.get("referee_name"))):
+                if v:
+                    put(row, name, v)
+            if row != cur:
+                rows[idx] = row
+                changed = True
+                notes.append(f"updated {home} v {away} ({d} {t})")
+    except Exception as e:                               # the fixtures step is a refresh only; never fail the run for it
+        print(f"::warning::fixtures refresh skipped: {e}")
 
 for n in notes:
     print(" -", n)
@@ -256,4 +193,4 @@ if changed:
     print(f"{CSV_PATH} updated")
 else:
     print("CSV already up to date")
-print(f"API calls: {_calls['n']} (remaining today: {_calls['remaining']})")
+print(f"API calls this run: {_calls}")

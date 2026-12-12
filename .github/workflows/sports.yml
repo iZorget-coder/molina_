@@ -1,12 +1,21 @@
 name: Sports Forecast
 
-# Re-trains the Premier League model on sportsref_matchdata.csv and publishes the upcoming fixtures.
-# Run it from cron-job.org (workflow_dispatch) or by hand, e.g. once a day and after each match week's results are added.
+# Pulls new results + match stats into sportsref_matchdata.csv (Football API), retrains the model and publishes the
+# upcoming fixtures to Firestore. One workflow does everything:
+#   * every ~30 min on match days (cron-job.org)  -> default: 1 API call, retrains only if a result came in
+#   * once a day with  fixtures = true            -> also refreshes kick-off times / referees / new fixtures (2 calls)
 on:
   workflow_dispatch:
+    inputs:
+      fixtures:
+        description: "Also refresh upcoming fixtures (kick-off, ground, referee) and force a retrain"
+        required: false
+        default: "false"
+        type: choice
+        options: ["false", "true"]
 
 concurrency:
-  group: sports            # shared with sports-live.yml: two runs must never edit the CSV at the same time
+  group: sports
   cancel-in-progress: false
 
 jobs:
@@ -15,34 +24,42 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: write
+    env:
+      FOOTBALLAPI_KEY: ${{ secrets.FOOTBALLAPI_KEY }}
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+          cache: pip
 
       - name: Install dependencies
         run: pip install requests pandas numpy scikit-learn firebase-admin
 
-      - name: Bring the CSV up to date (results, stats, fixtures) from the API
-        env:
-          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
-        run: python sports_sync.py sportsref_matchdata.csv
+      - name: New results, stats and fixtures -> CSV
+        run: |
+          if [ "${{ inputs.fixtures }}" = "true" ]; then
+            python sports_sync.py sportsref_matchdata.csv --fixtures
+          else
+            python sports_sync.py sportsref_matchdata.csv
+          fi
 
-      - name: Train and forecast
-        run: python sports_model.py sportsref_matchdata.csv sports_predictions.json
+      - name: Retrain and publish (when the CSV changed, or on a fixtures run)
+        run: |
+          if [ "${{ inputs.fixtures }}" = "true" ] || [ ! -f sports_predictions.json ] || ! git diff --quiet -- sportsref_matchdata.csv; then
+            python sports_model.py sportsref_matchdata.csv sports_predictions.json
+            python push_sports.py sports_predictions.json
+          else
+            echo "Nothing new - forecast left as is"
+          fi
 
-      - name: Publish to Firestore
-        env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-        run: python push_sports.py sports_predictions.json
-
-      - name: Commit the forecast file
+      - name: Commit CSV and forecast
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add sports_predictions.json sportsref_matchdata.csv
+          git add sportsref_matchdata.csv sports_predictions.json
           if git diff --staged --quiet; then echo "Nothing to commit"; exit 0; fi
-          git commit -m "Sports forecast $(date -u +%Y-%m-%dT%H:%MZ)"
+          git commit -m "Sports data $(date -u +%Y-%m-%dT%H:%MZ)"
           for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push && break || sleep 5; done
