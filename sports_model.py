@@ -31,8 +31,10 @@ CSV_PATH = sys.argv[1] if len(sys.argv) > 1 else "sportsref_matchdata.csv"
 OUT_PATH = sys.argv[2] if len(sys.argv) > 2 else "sports_predictions.json"
 SEASON = "2026-27"
 FORM_N = 5                                   # last 5 home + last 5 away matches, as before
-PUBLISH_NEXT = 10                            # how many upcoming games go into the published forecast (the page shows 5)
-STALE_DAYS = 3                               # an unplayed row older than this is a leftover (postponed / not updated yet)
+BATCH_SIZE = 5                               # games per batch: the next 5 unplayed games after the latest played one
+SHOW_DONE_HOURS = 12                         # once all 5 games are settled the batch stays up this long so the outcomes can be read
+MAX_BATCH_DAYS = 14                          # a batch older than this is replaced even if a game never got a result
+STALE_DAYS = 7                               # an unplayed game this far past its date (postponed / never reported) stops blocking the batch
 
 DAY_ORDER = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
@@ -206,27 +208,65 @@ def form_json(f):
             "matches": int(f["played"]), "recent": f["recent"]}
 
 
-matches, skipped = [], []
-upcoming["Wk"] = pd.to_numeric(upcoming["Wk"], errors="coerce")
-cutoff = pd.Timestamp.now().normalize() - pd.Timedelta(days=STALE_DAYS)
-for r in upcoming.itertuples():
-    if pd.isna(r.Wk) or r.Date < cutoff:
-        continue
-    day = clean_text(r.Day) or "Sat"
-    if day not in DAY_ORDER:
-        day = "Sat"
-    try:
-        probs, hs, as_ = predict(r.Home, r.Away, day, int(r.Wk), r.Date)
-    except Exception as e:
-        skipped.append(f"{r.Home} v {r.Away}: {e}")
-        continue
+# ------------------------------------------------------------------ the batch of 5 games
+# A batch is the next 5 unplayed games after the latest played one. It stays on the page - predictions frozen, scores
+# and outcomes filling in as results reach the CSV - until ALL of its games are settled; only then does the next
+# run publish 5 new games. The previous forecast file is how a run knows which batch is current.
+rows_all = df.assign(Home=df["Home"].map(canon), Away=df["Away"].map(canon))
+
+
+def find_row(home, away, iso_date):
+    c = rows_all[(rows_all.Home == home) & (rows_all.Away == away)]
+    if c.empty:
+        return None
+    gap = (c["Date"] - pd.Timestamp(iso_date)).abs()
+    c = c[gap <= pd.Timedelta(days=45)]
+    return None if c.empty else c.loc[(c["Date"] - pd.Timestamp(iso_date)).abs().idxmin()]
+
+
+def outcome_of(hg, ag):
+    return "Home Win" if hg > ag else "Away Win" if hg < ag else "Draw"
+
+
+def parse_score(text):
+    m = re.match(r"^\s*(\d+)\s*[–-]\s*(\d+)\s*$", str(text or ""))
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def refresh_from_csv(pm):
+    """The published game with its kick-off / venue / referee refreshed from the CSV, plus its result once played."""
+    m = dict(pm)
+    m.pop("result", None); m.pop("correct", None); m.pop("void", None)
+    row = find_row(m["home"], m["away"], m["date"])
+    if row is None:
+        m["void"] = True
+        return m
+    m["date"] = row["Date"].strftime("%Y-%m-%d")
+    day = clean_text(row.get("Day"))
+    m["day"] = day if day in DAY_ORDER else m.get("day")
+    t_uk, t_local = split_time(row.get("Time"))
+    m["time_uk"], m["time_sast"] = t_uk or m.get("time_uk"), t_local or m.get("time_sast")
+    m["venue"] = clean_text(row.get("Venue")) or m.get("venue")
+    m["referee"] = clean_text(row.get("Referee")) or m.get("referee")
+    score = parse_score(row.get("Score"))
+    if score:
+        m["result"] = {"home_goals": score[0], "away_goals": score[1], "outcome": outcome_of(*score)}
+        m["correct"] = m["result"]["outcome"] == m["prediction"]
+    elif row["Date"] < pd.Timestamp.now().normalize() - pd.Timedelta(days=STALE_DAYS):
+        m["void"] = True                                    # postponed / never reported: must not block the next batch
+    return m
+
+
+def new_match(r, probs, hs, as_):
     t_uk, t_local = split_time(getattr(r, "Time", None))
     top = max(probs, key=probs.get)
     draw = probs.get("Draw", 0.0)
     date = r.Date.strftime("%Y-%m-%d")
-    matches.append({
+    day = clean_text(r.Day)
+    return {
         "id": match_id(date, r.Home, r.Away),
-        "week": int(r.Wk), "date": date, "day": day, "time_uk": t_uk, "time_sast": t_local,
+        "week": int(r.Wk), "date": date, "day": day if day in DAY_ORDER else "Sat",
+        "time_uk": t_uk, "time_sast": t_local,
         "home": canon(r.Home), "away": canon(r.Away),
         "venue": clean_text(getattr(r, "Venue", None)), "referee": clean_text(getattr(r, "Referee", None)),
         "prediction": top,                                   # "Home Win" | "Draw" | "Away Win"
@@ -234,17 +274,76 @@ for r in upcoming.itertuples():
         "confidence": num(probs[top]),
         "draw_risk": "high" if draw > 0.30 else "moderate" if draw > 0.20 else "low",
         "form": {"home": form_json(hs), "away": form_json(as_)},
-    })
-matches.sort(key=lambda m: (m["date"] or "", m["time_uk"] or ""))
-# Only the next few games are published: the page shows the next 5, the extra ones are a buffer so it never runs short
-# while games kick off between two runs.
-matches = matches[:PUBLISH_NEXT]
-for s in skipped:
-    print("  skipped:", s)
+    }
 
+
+prev = None
+try:
+    with open(OUT_PATH, encoding="utf-8") as f:
+        prev = json.load(f)
+except (OSError, ValueError):
+    prev = None
+
+now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+skipped, matches, last_batch = [], [], (prev or {}).get("last_batch")
+started_at = now_iso
+
+complete_at = None
+if prev and prev.get("matches"):
+    current = [refresh_from_csv(pm) for pm in prev["matches"]]
+    settled = all(("result" in m) or m.get("void") for m in current)
+    pb = prev.get("batch") or {}
+    try:
+        age_days = (datetime.now(timezone.utc) - datetime.fromisoformat(pb["started_at"].replace("Z", "+00:00"))).days
+    except (KeyError, ValueError, TypeError, AttributeError):
+        age_days = 0
+    roll_over = False
+    if settled:
+        complete_at = pb.get("complete_at") or now_iso            # the first run that sees every game settled starts the clock
+        try:
+            held_h = (datetime.now(timezone.utc) - datetime.fromisoformat(complete_at.replace("Z", "+00:00"))).total_seconds() / 3600
+        except ValueError:
+            held_h = 0
+        roll_over = held_h >= SHOW_DONE_HOURS
+    elif age_days > MAX_BATCH_DAYS:
+        roll_over = True
+    if not roll_over:
+        matches, started_at = current, pb.get("started_at") or now_iso
+        print(f"Keeping the current batch ({sum('result' in m for m in current)}/{len(current)} played"
+              f"{', all settled - the next 5 games load after ' + str(SHOW_DONE_HOURS) + 'h' if settled else ''})")
+    else:
+        played = [m for m in current if "result" in m]
+        last_batch = {"played": len(played), "correct": sum(1 for m in played if m["correct"]), "ended": now_iso}
+        complete_at = None
+        print(f"Batch finished ({last_batch['correct']}/{last_batch['played']} called right) - loading the next games")
+
+if not matches:                                              # a new batch: fresh predictions for the next unplayed games
+    upcoming["Wk"] = pd.to_numeric(upcoming["Wk"], errors="coerce")
+    last_played = historical["Date"].max()                   # taken from the CSV, not the clock
+    for r in upcoming.sort_values("Date", kind="stable").itertuples():
+        if len(matches) >= BATCH_SIZE:
+            break
+        if pd.isna(r.Wk) or r.Date < last_played:
+            continue
+        day = clean_text(r.Day) or "Sat"
+        try:
+            probs, hs, as_ = predict(r.Home, r.Away, day if day in DAY_ORDER else "Sat", int(r.Wk), r.Date)
+        except Exception as e:
+            skipped.append(f"{r.Home} v {r.Away}: {e}")
+            continue
+        matches.append(new_match(r, probs, hs, as_))
+
+matches.sort(key=lambda m: (m["date"] or "", m["time_uk"] or ""))
+for s_ in skipped:
+    print("  skipped:", s_)
+
+played_now = [m for m in matches if "result" in m]
 out = {
-    "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    "generated_at": now_iso,
     "season": SEASON,
+    "batch": {"started_at": started_at, "complete_at": complete_at, "size": len(matches), "played": len(played_now),
+              "correct": sum(1 for m in played_now if m["correct"])},
+    "last_batch": last_batch,
     "model": {"name": best_name, "probability_model": prob_name, "accuracy": comparison[0]["accuracy"], "train_matches": int(len(train)),
               "test_matches": int(len(test)), "comparison": comparison},
     "matches": matches,
@@ -252,4 +351,4 @@ out = {
 }
 with open(OUT_PATH, "w", encoding="utf-8") as f:
     json.dump(out, f, indent=2, ensure_ascii=False)
-print(f"Wrote {OUT_PATH}: {len(matches)} fixtures")
+print(f"Wrote {OUT_PATH}: {len(matches)} games, {len(played_now)} played")

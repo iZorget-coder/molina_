@@ -5,8 +5,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { db, auth, onAuthStateChanged } from './firebase.js';
 
 const BASE = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
-const GRACE_MS = 2 * 60 * 60 * 1000;           // a game stays listed until ~2h after kick-off
-const SHOW_NEXT = 5;                           // the page lists only the next 5 games
+const OVER_AFTER_MS = 2 * 60 * 60 * 1000;      // a game is "in play" for ~2h after kick-off, then "score pending" until its result arrives
 const OUTCOME = {
   'Home Win': { key: 'home', label: 'Home win' },
   'Draw':     { key: 'draw', label: 'Draw' },
@@ -59,18 +58,39 @@ async function fetchSports() {
 }
 
 
-function pickMarkup(m) {
-  const o = OUTCOME[m.prediction] || OUTCOME.Draw;
-  return `<div class="pick pick--${o.key}" title="Model forecast"><span class="pick__label">${o.label}</span><span class="pick__conf">${pct(m.confidence)}</span></div>`;
+/** Where a game stands: 'ft' (result in), 'void' (postponed), 'live' (kick-off to ~2h after), 'pending' (over, no score yet) or 'soon'. */
+function gameState(m) {
+  if (m.result) return 'ft';
+  if (m.void) return 'void';
+  const k = kickoffMs(m), now = Date.now();
+  if (now < k) return 'soon';
+  return now <= k + OVER_AFTER_MS ? 'live' : 'pending';
 }
 
-/** Games shown on the page: yet to start, or kicked off within the last couple of hours. */
+function scoreMarkup(m) {
+  const st = gameState(m);
+  if (st === 'ft') {
+    const r = m.result;
+    return `<div class="score score--ft"><b>${r.home_goals}</b><i>–</i><b>${r.away_goals}</b></div><div class="score__state score__state--ft">Full time</div>`;
+  }
+  if (st === 'live') return '<div class="score__state score__state--live"><span class="live-dot"></span>In play</div>';
+  if (st === 'pending') return '<div class="score__state">Finished · score pending</div>';
+  if (st === 'void') return '<div class="score__state score__state--off">Postponed</div>';
+  return '';
+}
+
+function pickMarkup(m) {
+  const o = OUTCOME[m.prediction] || OUTCOME.Draw;
+  const verdict = m.result ? (m.correct ? ' ✓' : ' ✗') : '';
+  const cls = m.result ? (m.correct ? ' is-right' : ' is-wrong') : '';
+  return `<div class="pick pick--${o.key}${cls}" title="Model forecast"><span class="pick__label">${o.label}${verdict}</span><span class="pick__conf">${pct(m.confidence)}</span></div>`;
+}
+
+/** The games to show: the whole published batch (5 games), in kick-off order. */
 function visibleMatches(data) {
-  const now = Date.now();
   return (data?.matches || [])
-    .filter((m) => m.date && Number.isFinite(kickoffMs(m)) && kickoffMs(m) + GRACE_MS >= now)
-    .sort((a, b) => kickoffMs(a) - kickoffMs(b))
-    .slice(0, SHOW_NEXT);
+    .filter((m) => m.date && Number.isFinite(kickoffMs(m)))
+    .sort((a, b) => kickoffMs(a) - kickoffMs(b));
 }
 
 /* ---------- pieces ---------- */
@@ -127,7 +147,7 @@ function matchCard(m) {
 
     <div class="match__teams">
       <div class="team team--home">${crest(m.home)}<span class="team__name">${esc(m.home)}</span></div>
-      <div class="match__mid">${pickMarkup(m)}</div>
+      <div class="match__mid">${scoreMarkup(m)}${pickMarkup(m)}</div>
       <div class="team team--away">${crest(m.away)}<span class="team__name">${esc(m.away)}</span></div>
     </div>
 
@@ -154,7 +174,8 @@ function overview(matches) {
   const count = { home: 0, draw: 0, away: 0 };
   matches.forEach((m) => { count[(OUTCOME[m.prediction] || OUTCOME.Draw).key] += 1; });
   const avg = matches.reduce((s, m) => s + (m.confidence || 0), 0) / n;
-  const highDraw = matches.filter((m) => m.draw_risk === 'high').length;
+  const played = matches.filter((m) => m.result);
+  const right = played.filter((m) => m.correct).length;
 
   const seg = (k, v) => (v ? `<span class="pbar__seg pbar__seg--${k}" style="flex:${v}"><b>${v}</b></span>` : '');
   const ranked = [...matches].sort((a, b) => b.confidence - a.confidence);
@@ -163,15 +184,15 @@ function overview(matches) {
     return `<a class="rank__row" href="#match-${esc(m.id)}" data-jump="${esc(m.id)}">
       <span class="rank__teams">${esc(m.home)} <i>v</i> ${esc(m.away)}</span>
       <span class="rank__track"><span class="rank__fill rank__fill--${o.key}" style="width:${(m.confidence || 0) * 100}%"></span></span>
-      <span class="rank__val"><b>${pct(m.confidence)}</b> ${o.label}</span>
+      <span class="rank__val"><b>${pct(m.confidence)}</b> ${o.label}${m.result ? (m.correct ? ' ✓' : ' ✗') : ''}</span>
     </a>`;
   }).join('');
 
   return `<section class="sp-panel sp-overview">
     <div class="sp-tiles">
-      <div class="sp-tile"><span>Fixtures</span><b>${n}</b></div>
-      <div class="sp-tile"><span>Avg. confidence</span><b>${pct(avg)}</b></div>
-      <div class="sp-tile"><span>High draw risk</span><b>${highDraw}</b></div>
+      <div class="sp-tile"><span>Played</span><b>${played.length} / ${n}</b></div>
+      <div class="sp-tile"><span>${played.length ? 'Called right' : 'Avg. confidence'}</span><b>${played.length ? `${right} / ${played.length}` : pct(avg)}</b></div>
+      <div class="sp-tile"><span>Predicted</span><b>${count.home}H ${count.draw}D ${count.away}A</b></div>
     </div>
     <div class="sp-split">
       <h3>Predicted outcomes</h3>
@@ -179,19 +200,20 @@ function overview(matches) {
       <div class="plegend"><span class="plegend__i plegend__i--home">Home wins ${count.home}</span><span class="plegend__i plegend__i--draw">Draws ${count.draw}</span><span class="plegend__i plegend__i--away">Away wins ${count.away}</span></div>
     </div>
     <div class="rank">
-      <h3>Most confident calls</h3>
+      <h3>Confidence by game</h3>
       ${rows}
     </div>
   </section>`;
 }
 
-function modelFooter(model, generatedAt) {
+function modelFooter(model, generatedAt, lastBatch) {
   if (!model) return '';
   const when = generatedAt ? generatedAt.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
   const bars = (model.comparison || []).map((c) =>
     `<div class="mc__row"><span>${esc(c.name)}</span><span class="mc__track"><i style="width:${(c.accuracy || 0) * 100}%"></i></span><b>${pct(c.accuracy)}</b></div>`).join('');
+  const lb = lastBatch && lastBatch.played ? ` · last 5 games: ${lastBatch.correct}/${lastBatch.played} called right` : '';
   return `<details class="sp-model">
-    <summary>How the model is doing<span>${esc(model.name)} · ${pct(model.accuracy)} on ${esc(model.test_matches)} unseen matches${when ? ` · updated ${esc(when)}` : ''}</span></summary>
+    <summary>How the model is doing<span>${esc(model.name)} · ${pct(model.accuracy)} on ${esc(model.test_matches)} unseen matches${esc(lb)}${when ? ` · updated ${esc(when)}` : ''}</span></summary>
     <div class="mc">${bars}</div>
     <p class="sp-note">Trained on ${esc(model.train_matches)} played matches (team form: shots, possession, goals, points). Probabilities come from ${esc(model.probability_model || model.name)}. Research tool, not betting advice.</p>
   </details>`;
@@ -207,11 +229,11 @@ function render(el, data) {
   const all = visibleMatches(data);
 
   const head = `<header class="page__head sp-head">
-    <div><h1 class="page__title">Sports</h1><p class="page__sub">Premier League · ${esc(data?.season || '')} · upcoming fixtures and model forecasts</p></div>
+    <div><h1 class="page__title">Sports</h1><p class="page__sub">Premier League · ${esc(data?.season || '')} · the next 5 games and the model's forecasts</p></div>
   </header>`;
 
   if (!all.length) {
-    el.innerHTML = `<div class="page sp-page">${head}<div class="sp-empty">${data ? 'No upcoming fixtures right now. Check back after the next model run.' : 'No forecasts published yet.'}</div>${modelFooter(data?.model, data?.generatedAt)}</div>`;
+    el.innerHTML = `<div class="page sp-page">${head}<div class="sp-empty">${data ? 'No upcoming fixtures right now. Check back after the next model run.' : 'No forecasts published yet.'}</div>${modelFooter(data?.model, data?.generatedAt, data?.last_batch)}</div>`;
     return;
   }
 
@@ -225,10 +247,11 @@ function render(el, data) {
     `<section class="sp-day"><h2 class="sp-day__title">${esc(dayLong(d))}</h2><div class="sp-grid">${shown.filter((m) => m.date === d).map(matchCard).join('')}</div></section>`).join('');
 
   el.innerHTML = `<div class="page sp-page">${head}
+    ${all.every((m) => m.result || m.void) ? '<div class="sp-banner">All games are played. The next 5 games load on the next model run.</div>' : ''}
     ${overview(all)}
     <div class="sp-filter" role="tablist" aria-label="Filter by day">${chips}</div>
     ${groups}
-    ${modelFooter(data.model, data.generatedAt)}
+    ${modelFooter(data.model, data.generatedAt, data.last_batch)}
   </div>`;
 }
 
