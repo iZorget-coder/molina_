@@ -8,6 +8,7 @@ on:
     paths-ignore:
       - '**.csv'
       - 'predictions*.json'
+      - 'sports_predictions.json'
       - 'journal/**'
   workflow_dispatch:
 
