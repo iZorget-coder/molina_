@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-13T20:00:37Z",
+  "generated_at": "2026-12-13T21:00:37Z",
   "season": "2026-27",
-  "csv_sha256": "8615d3081fd6d8abe6d7c32d532ddc774e48174c8cc65e9aa4512225fd3d9414",
+  "csv_sha256": "421ff20c6c6a9b9ce6cfeadaa766cf6f85ca1555df052737eb113e2ef6a69417",
   "batch": {
     "started_at": "2026-12-13T16:02:17Z",
-    "complete_at": null,
+    "complete_at": "2026-12-13T21:00:37Z",
     "size": 5,
-    "played": 4,
+    "played": 5,
     "correct": 2
   },
   "last_batch": {
@@ -350,7 +350,13 @@
             "W"
           ]
         }
-      }
+      },
+      "result": {
+        "home_goals": 2,
+        "away_goals": 1,
+        "outcome": "Home Win"
+      },
+      "correct": false
     }
   ],
   "skipped": []
