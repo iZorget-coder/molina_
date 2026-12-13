@@ -358,19 +358,26 @@ body{
   .settings-row--form { display: block; padding: 14px 0 16px; }
   .settings-row--form[hidden] { display: none; }
 
-  .pw-form { display: grid; gap: 12px; max-width: 360px; }
-  .pw-field { display: grid; gap: 5px; font-size: 12.5px; color: var(--text-muted); }
+  .pw-form { display: grid; gap: 14px; max-width: 360px; }
+  .pw-field { display: flex; flex-direction: column; gap: 6px; color: var(--text-light); font-size: 12px; font-weight: 600; }
   .pw-field input {
-    height: 36px;
-    padding: 0 10px;
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
     border: 1px solid var(--border-strong);
-    border-radius: 6px;
-    background: var(--bg-card);
+    border-radius: 8px;
+    outline: none;
+    background: var(--bg-inset);
     color: var(--text);
     font: inherit;
-    font-size: 14px;
+    font-size: 13px;
+    font-weight: 400;
+    transition: border-color .15s ease, box-shadow .15s ease;
   }
-  .pw-field input:focus { outline: 2px solid var(--accent-soft); outline-offset: 1px; border-color: var(--accent); }
+  .pw-field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(200, 255, 0, .12);
+  }
   .pw-msg { margin: 0; font-size: 12.5px; color: var(--down); }
   .pw-msg--ok { color: var(--up); }
   .pw-msg[hidden] { display: none; }
