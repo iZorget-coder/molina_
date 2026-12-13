@@ -264,6 +264,16 @@ function initDashboard() {
     loadView(name);
   });
  
+  // The account avatar in the nav opens Settings
+  document.addEventListener('click', (e) => {
+    const avatar = e.target.closest?.('button.avatar');
+    if (!avatar) return;
+    e.preventDefault();
+    if (currentName === 'settings') return;
+    history.pushState({ view: 'settings' }, '', '#settings');
+    loadView('settings');
+  });
+
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
     const marketEl = e.target.closest?.('[data-market]');
