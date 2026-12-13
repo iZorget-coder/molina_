@@ -9,6 +9,7 @@ import {
   signInWithPopup,
   onAuthStateChanged,
   updateProfile,
+  sendPasswordResetEmail,
   signOut
 } from "firebase/auth";
 
@@ -35,5 +36,6 @@ export {
   signInWithPopup,
   onAuthStateChanged,
   updateProfile,
+  sendPasswordResetEmail,
   signOut
 };
