@@ -1,8 +1,6 @@
 # push_to_firestore.py
 import firebase_admin
 from firebase_admin import credentials, firestore
-from google.cloud.firestore_v1.field_path import FieldPath
-from google.cloud.firestore_v1.query import Query
 import json
 import os
 import pandas as pd
@@ -175,10 +173,9 @@ print(f"Wrote daily_predictions/{data_date}" + ("" if SLOT == "dawn" else f" (up
 # landing/summary is readable by anyone (see the Firestore rules); it holds only direction + confidence, never today's call.
 if SLOT == "dawn":
     try:
-        prev_docs = list(db.collection("daily_predictions")
-                         .where(FieldPath.document_id(), "<", db.collection("daily_predictions").document(data_date))   # a document-id filter needs a reference, not a string
-                         .order_by(FieldPath.document_id(), direction=Query.DESCENDING)
-                         .limit(1).stream())
+        # Document ids are dates. Listing the ids needs no index; pick the latest one before today's.
+        earlier = sorted(r.id for r in db.collection("daily_predictions").list_documents() if r.id < data_date)
+        prev_docs = [db.collection("daily_predictions").document(earlier[-1]).get()] if earlier else []
         if prev_docs:
             prev_preds = (prev_docs[0].to_dict() or {}).get("predictions") or {}
             picks = {}
