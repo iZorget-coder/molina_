@@ -168,5 +168,31 @@ else:
     }, merge=True)
 
 print(f"Wrote daily_predictions/{data_date}" + ("" if SLOT == "dawn" else f" (updates.{SLOT})"))
+
+# ---- public landing-page summary: the PREVIOUS day's daily call for SPX / NDX / DJI (delayed on purpose) ----
+# landing/summary is readable by anyone (see the Firestore rules); it holds only direction + confidence, never today's call.
+if SLOT == "dawn":
+    try:
+        prev_docs = list(db.collection("daily_predictions")
+                         .where(firestore.FieldPath.document_id(), "<", data_date)
+                         .order_by(firestore.FieldPath.document_id(), direction=firestore.Query.DESCENDING)
+                         .limit(1).stream())
+        if prev_docs:
+            prev_preds = (prev_docs[0].to_dict() or {}).get("predictions") or {}
+            picks = {}
+            for key in ("SPX", "NDX", "DJI"):
+                p = prev_preds.get(key) or {}
+                bias = str(p.get("bias") or "").upper()
+                if bias in ("UP", "DOWN", "CONSOLIDATION") and isinstance(p.get("confidence"), (int, float)):
+                    picks[key] = {"bias": bias, "confidence": round(float(p["confidence"]), 2)}
+            if picks:
+                db.collection("landing").document("summary").set({
+                    "date": prev_docs[0].id,
+                    "markets": picks,
+                    "updated_at": firestore.SERVER_TIMESTAMP,
+                })
+                print(f"Wrote landing/summary from {prev_docs[0].id}: {picks}")
+    except Exception as e:                       # cosmetic; never fail the forecast push for it
+        print(f"[warn] landing summary skipped: {e}")
 print(f"Daily candles: {[len(v.get('candles', [])) for v in predictions.values()]}")
 print(f"Hourly candles: {[len(v.get('candlesH1', [])) for v in predictions.values()]}")
