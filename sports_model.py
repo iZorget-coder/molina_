@@ -252,6 +252,11 @@ def refresh_from_csv(pm):
         m["void"] = True
         return m
     m["date"] = row["Date"].strftime("%Y-%m-%d")
+    try:                                                    # the form panel always uses the current calculation (probabilities stay frozen)
+        m["form"] = {"home": form_json(team_form(historical, m["home"], row["Date"])),
+                     "away": form_json(team_form(historical, m["away"], row["Date"]))}
+    except Exception as e:
+        print(f"form refresh skipped for {m['home']} v {m['away']}: {e}")
     day = clean_text(row.get("Day"))
     m["day"] = day if day in DAY_ORDER else m.get("day")
     t_uk, t_local = split_time(row.get("Time"))
