@@ -1,6 +1,8 @@
 # push_to_firestore.py
 import firebase_admin
 from firebase_admin import credentials, firestore
+from google.cloud.firestore_v1.field_path import FieldPath
+from google.cloud.firestore_v1.query import Query
 import json
 import os
 import pandas as pd
@@ -174,8 +176,8 @@ print(f"Wrote daily_predictions/{data_date}" + ("" if SLOT == "dawn" else f" (up
 if SLOT == "dawn":
     try:
         prev_docs = list(db.collection("daily_predictions")
-                         .where(firestore.FieldPath.document_id(), "<", data_date)
-                         .order_by(firestore.FieldPath.document_id(), direction=firestore.Query.DESCENDING)
+                         .where(FieldPath.document_id(), "<", data_date)
+                         .order_by(FieldPath.document_id(), direction=Query.DESCENDING)
                          .limit(1).stream())
         if prev_docs:
             prev_preds = (prev_docs[0].to_dict() or {}).get("predictions") or {}
