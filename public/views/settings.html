@@ -32,6 +32,28 @@
       >Change</button>
     </li>
 
+    <li class="settings-row settings-row--form" data-password-form-row hidden>
+      <form class="pw-form" data-password-form novalidate>
+        <label class="pw-field">
+          <span>Current password</span>
+          <input type="password" name="current" autocomplete="current-password" required>
+        </label>
+        <label class="pw-field">
+          <span>New password</span>
+          <input type="password" name="next" autocomplete="new-password" minlength="8" required>
+        </label>
+        <label class="pw-field">
+          <span>Confirm new password</span>
+          <input type="password" name="confirm" autocomplete="new-password" minlength="8" required>
+        </label>
+        <p class="pw-msg" data-password-msg role="alert" hidden></p>
+        <div class="pw-actions">
+          <button type="submit" class="settings-btn settings-btn--primary">Update password</button>
+          <button type="button" class="settings-btn" data-password-cancel>Cancel</button>
+        </div>
+      </form>
+    </li>
+
     <li class="settings-row">
       <span class="settings-row__label">Delete</span>
       <span class="settings-row__value settings-row__value--muted">
@@ -68,7 +90,7 @@
     <div class="settings-toggle settings-toggle--first">
       <div class="settings-toggle__text">
         <strong>Update forecasts through the day</strong>
-        <p>Off: one forecast a day (03:17 SAST). On: the model re-reads each market at the London open, each market's own open (FX and gold in New York, stocks at 09:30) and 20:00 SAST, using how price has played out since the first forecast.</p>
+        <p>Off: one forecast a day (03:17 SAST). On: the model re-reads every market at the London open, the FX and gold open in New York, the stock open at 09:30 New York time and 20:00 SAST, using how price has played out since the first forecast.</p>
       </div>
       <label class="settings-switch">
         <input type="checkbox" data-multi-pred aria-label="Update forecasts through the day">

@@ -5,6 +5,7 @@ import {
   GoogleAuthProvider,
   reauthenticateWithCredential,
   reauthenticateWithPopup,
+  updatePassword,
   deleteUser
 } from 'firebase/auth';
 
@@ -69,6 +70,83 @@ export async function bindSettings() {
   }
 
 
+
+  // --------------------------------------------------
+  // CHANGE PASSWORD
+  // --------------------------------------------------
+
+  const pwBtn = document.querySelector('[data-password-change]');
+  const pwRow = document.querySelector('[data-password-form-row]');
+  const pwForm = document.querySelector('[data-password-form]');
+  const pwMsg = document.querySelector('[data-password-msg]');
+
+  if (pwBtn && pwRow && pwForm) {
+
+    const say = (text, ok) => {
+      pwMsg.textContent = text;
+      pwMsg.classList.toggle('pw-msg--ok', !!ok);
+      pwMsg.hidden = !text;
+    };
+
+    const closeForm = () => {
+      pwForm.reset();
+      say('');
+      pwRow.hidden = true;
+      pwBtn.hidden = false;
+    };
+
+    pwBtn.addEventListener('click', () => {
+      pwRow.hidden = false;
+      pwBtn.hidden = true;
+      pwForm.elements.current.focus();
+    });
+
+    pwForm.querySelector('[data-password-cancel]').addEventListener('click', closeForm);
+    pwForm.addEventListener('input', () => say(''));
+
+    pwForm.addEventListener('submit', async (e) => {
+
+      e.preventDefault();
+      say('');
+
+      const user = auth.currentUser;
+      const current = pwForm.elements.current.value;
+      const next = pwForm.elements.next.value;
+      const confirm = pwForm.elements.confirm.value;
+
+      if (!user || !user.email) return say('Please sign in again.');
+      if (!current) return say('Enter your current password.');
+      if (next.length < 8) return say('The new password must be at least 8 characters.');
+      if (next !== confirm) return say("The new passwords don't match.");
+      if (next === current) return say('The new password must be different from the current one.');
+
+      const submit = pwForm.querySelector('[type="submit"]');
+      submit.disabled = true;
+
+      try {
+        await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, current));
+        await updatePassword(user, next);
+        say('Password updated.', true);
+        pwForm.reset();
+        setTimeout(closeForm, 2500);
+      } catch (err) {
+        console.error('Could not change password:', err);
+        const messages = {
+          'auth/wrong-password': 'Your current password is incorrect.',
+          'auth/invalid-credential': 'Your current password is incorrect.',
+          'auth/weak-password': 'That password is too weak. Use at least 8 characters.',
+          'auth/too-many-requests': 'Too many attempts. Please try again later.',
+          'auth/requires-recent-login': 'Please log out, sign in again and retry.',
+          'auth/network-request-failed': 'Network error. Check your internet connection.'
+        };
+        say(messages[err.code] || 'Could not change your password. Please try again.');
+      } finally {
+        submit.disabled = false;
+      }
+
+    });
+
+  }
 
   const logoutBtn = document.querySelector('[data-logout]');
 

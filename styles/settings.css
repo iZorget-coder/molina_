@@ -353,4 +353,29 @@ body{
   @media (max-width: 560px) {
     .theme-grid { grid-template-columns: 1fr; }
   }
+
+  /* ---------- Change password form ---------- */
+  .settings-row--form { display: block; padding: 14px 0 16px; }
+  .settings-row--form[hidden] { display: none; }
+
+  .pw-form { display: grid; gap: 12px; max-width: 360px; }
+  .pw-field { display: grid; gap: 5px; font-size: 12.5px; color: var(--text-muted); }
+  .pw-field input {
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: var(--bg-card);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+  }
+  .pw-field input:focus { outline: 2px solid var(--accent-soft); outline-offset: 1px; border-color: var(--accent); }
+  .pw-msg { margin: 0; font-size: 12.5px; color: var(--down); }
+  .pw-msg--ok { color: var(--up); }
+  .pw-msg[hidden] { display: none; }
+  .pw-actions { display: flex; gap: 8px; }
+  .settings-btn--primary { background: var(--accent); color: #0b0d10; }
+  .settings-btn--primary:hover { background: var(--accent-hover); }
+  .settings-btn:disabled { opacity: .5; cursor: not-allowed; }
 }
