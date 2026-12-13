@@ -176,7 +176,7 @@ print(f"Wrote daily_predictions/{data_date}" + ("" if SLOT == "dawn" else f" (up
 if SLOT == "dawn":
     try:
         prev_docs = list(db.collection("daily_predictions")
-                         .where(FieldPath.document_id(), "<", data_date)
+                         .where(FieldPath.document_id(), "<", db.collection("daily_predictions").document(data_date))   # a document-id filter needs a reference, not a string
                          .order_by(FieldPath.document_id(), direction=Query.DESCENDING)
                          .limit(1).stream())
         if prev_docs:
