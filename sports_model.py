@@ -32,7 +32,7 @@ warnings.filterwarnings("ignore")
 CSV_PATH = sys.argv[1] if len(sys.argv) > 1 else "sportsref_matchdata.csv"
 OUT_PATH = sys.argv[2] if len(sys.argv) > 2 else "sports_predictions.json"
 SEASON = "2026-27"
-FORM_N = 5                                   # last 5 home + last 5 away matches, as before
+FORM_N = 6                                   # last 6 home + last 6 away matches
 BATCH_SIZE = 5                               # games per batch: the next 5 unplayed games after the latest played one
 SHOW_DONE_HOURS = 12                         # once all 5 games are settled the batch stays up this long so the outcomes can be read
 MAX_BATCH_DAYS = 14                          # a batch older than this is replaced even if a game never got a result
@@ -121,7 +121,7 @@ def team_form(data, team, before):
         "avg_shots": m[["Home_Shots", "Away_Shots"]].values.mean(),
         "avg_possession": m[["Home_Possession", "Away_Possession"]].values.mean(),
         "avg_goals_for": float(np.mean(gf)), "avg_goals_against": float(np.mean(ga)),
-        "form_points": pts, "played": len(m), "recent": recent[-5:],
+        "form_points": pts, "played": len(m), "recent": recent[-FORM_N:],
     }
 
 
@@ -240,6 +240,7 @@ try:
     SCORE_ONLY = json.load(open(SCORES_PATH))
 except (OSError, ValueError):
     SCORE_ONLY = {}
+print(f"Scores waiting for stats: {len(SCORE_ONLY)} ({SCORES_PATH})")
 
 
 def refresh_from_csv(pm):

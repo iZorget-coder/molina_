@@ -158,7 +158,7 @@ function matchCard(m) {
       <h4>Form going in <small>last games, home &amp; away</small></h4>
       <div class="fc__heads"><span>${esc(m.home)}</span><span>${esc(m.away)}</span></div>
       ${formCompare(m.form || {})}
-      <div class="rec__row"><span>${recentChips(m.form?.home?.recent)}</span><span class="rec__label">Last 5</span><span>${recentChips(m.form?.away?.recent)}</span></div>
+      <div class="rec__row"><span>${recentChips(m.form?.home?.recent)}</span><span class="rec__label">Last 6</span><span>${recentChips(m.form?.away?.recent)}</span></div>
     </div>
 
     <footer class="match__foot">
