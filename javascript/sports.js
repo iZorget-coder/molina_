@@ -178,6 +178,10 @@ function overview(matches) {
   const played = matches.filter((m) => m.result);
   const right = played.filter((m) => m.correct).length;
 
+  const actual = { home: 0, draw: 0, away: 0 };
+  played.forEach((m) => { actual[(OUTCOME[m.result.outcome] || OUTCOME.Draw).key] += 1; });
+  const toPlay = n - played.length;
+
   const seg = (k, v) => (v ? `<span class="pbar__seg pbar__seg--${k}" style="flex:${v}"><b>${v}</b></span>` : '');
   const ranked = [...matches].sort((a, b) => b.confidence - a.confidence);
   const rows = ranked.map((m) => {
@@ -199,6 +203,12 @@ function overview(matches) {
       <h3>Predicted outcomes</h3>
       <div class="pbar pbar--lg">${seg('home', count.home)}${seg('draw', count.draw)}${seg('away', count.away)}</div>
       <div class="plegend"><span class="plegend__i plegend__i--home">Home wins ${count.home}</span><span class="plegend__i plegend__i--draw">Draws ${count.draw}</span><span class="plegend__i plegend__i--away">Away wins ${count.away}</span></div>
+
+      <h3 class="sp-split__next">Actual outcomes</h3>
+      <div class="pbar pbar--lg">${played.length
+        ? `${seg('home', actual.home)}${seg('draw', actual.draw)}${seg('away', actual.away)}${toPlay ? `<span class="pbar__seg pbar__seg--todo" style="flex:${toPlay}"><b>${toPlay}</b></span>` : ''}`
+        : `<span class="pbar__seg pbar__seg--todo" style="flex:1"><b>Waiting for results</b></span>`}</div>
+      <div class="plegend"><span class="plegend__i plegend__i--home">Home wins ${actual.home}</span><span class="plegend__i plegend__i--draw">Draws ${actual.draw}</span><span class="plegend__i plegend__i--away">Away wins ${actual.away}</span>${toPlay && played.length ? `<span class="plegend__i plegend__i--todo">To play ${toPlay}</span>` : ''}</div>
     </div>
     <div class="rank">
       <h3>Confidence by game</h3>

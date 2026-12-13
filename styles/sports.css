@@ -11,6 +11,9 @@
 .pbar__seg--home { background: var(--accent); }
 .pbar__seg--draw { background: var(--flat); }
 .pbar__seg--away { background: var(--away); }
+.pbar__seg--todo { background: transparent; color: var(--text-muted); border: 1px dashed var(--border-strong); }
+.plegend__i--todo::before { background: transparent; border: 1px dashed var(--text-muted); }
+.sp-split__next { margin-top: 18px; }
 .plegend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 7px; font-size: 11px; color: var(--text-muted); }
 .plegend__i::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 2px; vertical-align: 0; }
 .plegend__i--home::before { background: var(--accent); }
