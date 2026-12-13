@@ -10,6 +10,7 @@ import {
   onAuthStateChanged,
   updateProfile,
   sendPasswordResetEmail,
+  sendEmailVerification,
   signOut
 } from "firebase/auth";
 
@@ -37,5 +38,6 @@ export {
   onAuthStateChanged,
   updateProfile,
   sendPasswordResetEmail,
+  sendEmailVerification,
   signOut
 };

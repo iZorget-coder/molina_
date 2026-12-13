@@ -151,6 +151,7 @@
     createUserWithEmailAndPassword,
     GoogleAuthProvider,
     signInWithPopup,
+    sendEmailVerification,
     onAuthStateChanged
   } from '../javascript/firebase.js';
   import {
@@ -224,6 +225,11 @@
     beginAuthFlow();
     try {
       const cred = await createUserWithEmailAndPassword(auth, email, password);
+      try {                                   // welcome / verification email; never blocks the sign-up
+        await sendEmailVerification(cred.user);
+      } catch (err) {
+        console.error('Could not send verification email', err);
+      }
       await saveProfileThenEnter(cred.user, { firstName, lastName });
     } catch (error) {
       endAuthFlow();
