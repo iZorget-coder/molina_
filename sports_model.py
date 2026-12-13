@@ -108,18 +108,18 @@ def team_form(data, team, before):
              "form_points": 0, "played": 0, "recent": []}
     if m.empty:
         return empty
-    gf, ga, pts, recent = [], [], 0, []
+    gf, ga, pts, recent, sot, shots, poss = [], [], 0, [], [], [], []
     for _, r in m.iterrows():
         is_home = r["Home"] == team
+        own = "Home" if is_home else "Away"                  # this team's own figures in that game, not both sides mixed
+        sot.append(r[f"{own}_Shots_on_Target"]); shots.append(r[f"{own}_Shots"]); poss.append(r[f"{own}_Possession"])
         f, a = (r["Home_Goals"], r["Away_Goals"]) if is_home else (r["Away_Goals"], r["Home_Goals"])
         gf.append(f); ga.append(a)
         res = "W" if f > a else "D" if f == a else "L"
         pts += 3 if res == "W" else 1 if res == "D" else 0
         recent.append(res)
     return {
-        "avg_sot": m[["Home_Shots_on_Target", "Away_Shots_on_Target"]].values.mean(),
-        "avg_shots": m[["Home_Shots", "Away_Shots"]].values.mean(),
-        "avg_possession": m[["Home_Possession", "Away_Possession"]].values.mean(),
+        "avg_sot": float(np.mean(sot)), "avg_shots": float(np.mean(shots)), "avg_possession": float(np.mean(poss)),
         "avg_goals_for": float(np.mean(gf)), "avg_goals_against": float(np.mean(ga)),
         "form_points": pts, "played": len(m), "recent": recent[-FORM_N:],
     }

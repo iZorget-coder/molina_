@@ -106,11 +106,11 @@ function probBar(p) {
 }
 
 const FORM_ROWS = [
-  { key: 'goals_for',       label: 'Goals scored',      nd: 1, better: 'high' },
-  { key: 'goals_against',   label: 'Goals conceded',    nd: 1, better: 'low'  },
-  { key: 'shots_on_target', label: 'Shots on target',   nd: 1, better: 'high' },
-  { key: 'shots',           label: 'Shots',             nd: 1, better: 'high' },
-  { key: 'possession',      label: 'Possession',        nd: 0, better: 'high', unit: '%' },
+  { key: 'goals_for',       label: 'Goals scored · avg',     nd: 1, better: 'high' },
+  { key: 'goals_against',   label: 'Conceded · avg',   nd: 1, better: 'low'  },
+  { key: 'shots_on_target', label: 'On target · avg',  nd: 1, better: 'high' },
+  { key: 'shots',           label: 'Shots · avg',            nd: 1, better: 'high' },
+  { key: 'possession',      label: 'Possession · avg',       nd: 0, better: 'high', unit: '%' },
   { key: 'points',          label: 'Form points',       nd: 0, better: 'high' },
 ];
 
@@ -158,7 +158,7 @@ function matchCard(m) {
       <h4>Form going in <small>last games, home &amp; away</small></h4>
       <div class="fc__heads"><span>${esc(m.home)}</span><span>${esc(m.away)}</span></div>
       ${formCompare(m.form || {})}
-      <div class="rec__row"><span>${recentChips(m.form?.home?.recent)}</span><span class="rec__label">Last 6</span><span>${recentChips(m.form?.away?.recent)}</span></div>
+      <div class="rec__row"><span>${recentChips(m.form?.home?.recent)}</span><span class="rec__label">Last ${Math.max(m.form?.home?.recent?.length || 0, m.form?.away?.recent?.length || 0) || 6}</span><span>${recentChips(m.form?.away?.recent)}</span></div>
     </div>
 
     <footer class="match__foot">
