@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-13T16:02:17Z",
+  "generated_at": "2026-12-13T16:46:14Z",
   "season": "2026-27",
   "csv_sha256": "6684d3684b98a1f2347bd71d74c2a1344bce65f8490d494b083cdf89fb75d0ab",
   "batch": {
     "started_at": "2026-12-13T16:02:17Z",
     "complete_at": null,
     "size": 5,
-    "played": 0,
-    "correct": 0
+    "played": 3,
+    "correct": 2
   },
   "last_batch": {
     "played": 4,
@@ -15,35 +15,35 @@
     "ended": "2026-12-13T16:02:17Z"
   },
   "model": {
-    "name": "Decision Tree",
+    "name": "Gradient Boosting",
     "probability_model": "Gradient Boosting",
-    "accuracy": 0.3981,
+    "accuracy": 0.4175,
     "train_matches": 408,
     "test_matches": 103,
     "comparison": [
       {
-        "name": "Decision Tree",
-        "accuracy": 0.3981
+        "name": "Gradient Boosting",
+        "accuracy": 0.4175
       },
       {
-        "name": "Gradient Boosting",
+        "name": "Random Forest",
+        "accuracy": 0.3883
+      },
+      {
+        "name": "K-Neighbors",
+        "accuracy": 0.3883
+      },
+      {
+        "name": "SVM",
+        "accuracy": 0.3883
+      },
+      {
+        "name": "Decision Tree",
         "accuracy": 0.3786
       },
       {
         "name": "Logistic Regression",
-        "accuracy": 0.3786
-      },
-      {
-        "name": "Random Forest",
         "accuracy": 0.3592
-      },
-      {
-        "name": "SVM",
-        "accuracy": 0.3495
-      },
-      {
-        "name": "K-Neighbors",
-        "accuracy": 0.2816
       }
     ]
   },
@@ -100,7 +100,13 @@
             "D"
           ]
         }
-      }
+      },
+      "result": {
+        "home_goals": 2,
+        "away_goals": 1,
+        "outcome": "Home Win"
+      },
+      "correct": true
     },
     {
       "id": "2026-12-13-sunderland-nottingham",
@@ -154,7 +160,13 @@
             "D"
           ]
         }
-      }
+      },
+      "result": {
+        "home_goals": 2,
+        "away_goals": 2,
+        "outcome": "Draw"
+      },
+      "correct": false
     },
     {
       "id": "2026-12-13-arsenal-bournemouth",
@@ -208,7 +220,13 @@
             "L"
           ]
         }
-      }
+      },
+      "result": {
+        "home_goals": 4,
+        "away_goals": 1,
+        "outcome": "Home Win"
+      },
+      "correct": true
     },
     {
       "id": "2026-12-13-coventry-city-aston-villa",
