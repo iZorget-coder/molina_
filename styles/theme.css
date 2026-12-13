@@ -163,3 +163,27 @@ html body .rrc__add { color: var(--accent) !important; }
   .card__conf { min-width: 0; }
   .card__chart { min-width: 0; align-self: center; }
 }
+
+/* --- dashboard loading / empty / error state (same dashed box as the Sports page) --- */
+.dash-state {
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+}
+.dash-state--error { color: var(--down); border-color: var(--down-border); }
+.dash-state--loading::before {
+  content: "";
+  display: inline-block;
+  width: 12px; height: 12px;
+  margin-right: 9px;
+  vertical-align: -2px;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: dash-spin .8s linear infinite;
+}
+@keyframes dash-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .dash-state--loading::before { animation: none; } }

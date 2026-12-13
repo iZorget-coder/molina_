@@ -505,9 +505,16 @@ function cardMarkup(market) {
   `;
 }
 
+/** Dashed placeholder box (same look as the Sports page) for loading / empty / error states. */
+function dashState(text, kind = '') {
+  return `<div class="dash-state${kind ? ` dash-state--${kind}` : ''}" role="${kind === 'error' ? 'alert' : 'status'}"${kind === 'loading' ? ' aria-live="polite" aria-busy="true"' : ''}>${text}</div>`;
+}
+
 export async function loadDashboardCards() {
   const container = document.getElementById('dashboard-cards');
   if (!container) return;
+
+  container.innerHTML = dashState('Loading forecasts…', 'loading');
 
   try {
     const [symbols] = await Promise.all([fetchWatchlist(), loadLive()]);
@@ -515,7 +522,7 @@ export async function loadDashboardCards() {
     renderDashboardCards(symbols);
   } catch (err) {
     console.error(err);
-    container.innerHTML = '<p class="view-error">Could not load forecasts.</p>';
+    container.innerHTML = dashState('Could not load forecasts. Try again in a moment.', 'error');
   }
 }
 
@@ -526,7 +533,7 @@ function renderDashboardCards(symbols) {
   const markets = symbols.map(getMarket).filter(Boolean);
 
   if (!markets.length) {
-    container.innerHTML = '<p class="view-empty">Your watchlist is empty. Add a market to see forecasts.</p>';
+    container.innerHTML = dashState('Your watchlist is empty. Add a market to see forecasts.');
     return;
   }
 
