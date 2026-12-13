@@ -166,7 +166,13 @@ html body .rrc__add { color: var(--accent) !important; }
 
 /* --- dashboard loading / empty / error state (same dashed box as the Sports page) --- */
 .dash-state {
-  padding: 48px 16px;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  grid-column: 1 / -1;                 /* spans every column if the cards sit in a grid */
+  align-self: stretch;
+  justify-self: stretch;
+  padding: 22px 16px;
   text-align: center;
   color: var(--text-muted);
   font-size: 13px;
@@ -187,3 +193,4 @@ html body .rrc__add { color: var(--accent) !important; }
 }
 @keyframes dash-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .dash-state--loading::before { animation: none; } }
+#dashboard-cards:has(> .dash-state) { width: 100%; min-width: 0; }
