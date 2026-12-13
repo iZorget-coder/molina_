@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-13T21:00:37Z",
+  "generated_at": "2026-12-13T21:16:42Z",
   "season": "2026-27",
-  "csv_sha256": "421ff20c6c6a9b9ce6cfeadaa766cf6f85ca1555df052737eb113e2ef6a69417",
+  "csv_sha256": "e4afdbf13a33ab799410f0d93088be39b8b12c3e53dfd893782a4edf921a9800",
   "batch": {
     "started_at": "2026-12-13T16:02:17Z",
     "complete_at": "2026-12-13T21:00:37Z",
@@ -15,35 +15,35 @@
     "ended": "2026-12-13T16:02:17Z"
   },
   "model": {
-    "name": "Logistic Regression",
-    "probability_model": "Logistic Regression",
-    "accuracy": 0.4466,
-    "train_matches": 408,
-    "test_matches": 103,
+    "name": "SVM",
+    "probability_model": "SVM",
+    "accuracy": 0.4762,
+    "train_matches": 416,
+    "test_matches": 105,
     "comparison": [
       {
-        "name": "Logistic Regression",
-        "accuracy": 0.4466
-      },
-      {
-        "name": "Random Forest",
-        "accuracy": 0.4175
-      },
-      {
         "name": "SVM",
-        "accuracy": 0.4078
+        "accuracy": 0.4762
       },
       {
         "name": "Gradient Boosting",
-        "accuracy": 0.3981
+        "accuracy": 0.4476
       },
       {
-        "name": "K-Neighbors",
-        "accuracy": 0.3107
+        "name": "Logistic Regression",
+        "accuracy": 0.4476
+      },
+      {
+        "name": "Random Forest",
+        "accuracy": 0.419
       },
       {
         "name": "Decision Tree",
-        "accuracy": 0.2913
+        "accuracy": 0.3333
+      },
+      {
+        "name": "K-Neighbors",
+        "accuracy": 0.3048
       }
     ]
   },
@@ -69,15 +69,15 @@
       "draw_risk": "high",
       "form": {
         "home": {
-          "shots_on_target": 4.58,
-          "shots": 15.33,
-          "possession": 56.9,
-          "goals_for": 1.42,
-          "goals_against": 0.75,
-          "points": 18,
+          "shots_on_target": 4.92,
+          "shots": 15.92,
+          "possession": 59.0,
+          "goals_for": 1.58,
+          "goals_against": 0.5,
+          "points": 21,
           "matches": 12,
           "recent": [
-            "L",
+            "W",
             "W",
             "L",
             "L",
@@ -86,15 +86,15 @@
           ]
         },
         "away": {
-          "shots_on_target": 4.33,
-          "shots": 12.83,
-          "possession": 44.6,
-          "goals_for": 1.0,
-          "goals_against": 1.42,
+          "shots_on_target": 4.5,
+          "shots": 12.5,
+          "possession": 45.2,
+          "goals_for": 1.08,
+          "goals_against": 1.5,
           "points": 14,
           "matches": 12,
           "recent": [
-            "L",
+            "W",
             "W",
             "L",
             "D",
@@ -131,34 +131,34 @@
       "draw_risk": "moderate",
       "form": {
         "home": {
-          "shots_on_target": 3.17,
-          "shots": 11.08,
-          "possession": 43.1,
-          "goals_for": 0.83,
-          "goals_against": 1.67,
+          "shots_on_target": 2.75,
+          "shots": 10.25,
+          "possession": 41.9,
+          "goals_for": 0.75,
+          "goals_against": 1.58,
           "points": 11,
           "matches": 12,
           "recent": [
-            "L",
             "D",
             "L",
+            "W",
             "L",
             "L",
             "W"
           ]
         },
         "away": {
-          "shots_on_target": 3.58,
-          "shots": 13.67,
-          "possession": 46.5,
-          "goals_for": 0.83,
+          "shots_on_target": 3.92,
+          "shots": 13.83,
+          "possession": 43.8,
+          "goals_for": 1.08,
           "goals_against": 1.25,
-          "points": 11,
+          "points": 14,
           "matches": 12,
           "recent": [
-            "L",
             "D",
             "L",
+            "W",
             "W",
             "D",
             "D"
@@ -193,9 +193,9 @@
       "draw_risk": "low",
       "form": {
         "home": {
-          "shots_on_target": 4.0,
-          "shots": 12.83,
-          "possession": 58.7,
+          "shots_on_target": 4.58,
+          "shots": 13.33,
+          "possession": 59.1,
           "goals_for": 1.5,
           "goals_against": 0.92,
           "points": 25,
@@ -211,11 +211,11 @@
         },
         "away": {
           "shots_on_target": 5.5,
-          "shots": 14.17,
-          "possession": 49.8,
-          "goals_for": 1.33,
+          "shots": 13.83,
+          "possession": 49.2,
+          "goals_for": 1.42,
           "goals_against": 1.33,
-          "points": 16,
+          "points": 18,
           "matches": 12,
           "recent": [
             "W",
@@ -255,16 +255,16 @@
       "draw_risk": "high",
       "form": {
         "home": {
-          "shots_on_target": 4.42,
-          "shots": 9.67,
-          "possession": 37.4,
-          "goals_for": 1.25,
+          "shots_on_target": 4.67,
+          "shots": 10.33,
+          "possession": 38.8,
+          "goals_for": 1.33,
           "goals_against": 1.92,
           "points": 15,
           "matches": 12,
           "recent": [
-            "L",
             "W",
+            "L",
             "W",
             "L",
             "W",
@@ -272,16 +272,16 @@
           ]
         },
         "away": {
-          "shots_on_target": 4.58,
-          "shots": 13.33,
-          "possession": 51.8,
-          "goals_for": 1.58,
-          "goals_against": 1.58,
-          "points": 20,
+          "shots_on_target": 4.67,
+          "shots": 13.17,
+          "possession": 51.5,
+          "goals_for": 1.75,
+          "goals_against": 1.83,
+          "points": 18,
           "matches": 12,
           "recent": [
             "W",
-            "W",
+            "D",
             "D",
             "D",
             "W",
@@ -317,11 +317,11 @@
       "draw_risk": "low",
       "form": {
         "home": {
-          "shots_on_target": 3.33,
-          "shots": 8.42,
-          "possession": 42.3,
+          "shots_on_target": 3.67,
+          "shots": 9.33,
+          "possession": 43.4,
           "goals_for": 1.25,
-          "goals_against": 2.5,
+          "goals_against": 2.58,
           "points": 5,
           "matches": 12,
           "recent": [
@@ -334,16 +334,16 @@
           ]
         },
         "away": {
-          "shots_on_target": 5.25,
-          "shots": 17.08,
-          "possession": 52.2,
-          "goals_for": 1.17,
-          "goals_against": 2.0,
-          "points": 10,
+          "shots_on_target": 5.08,
+          "shots": 16.83,
+          "possession": 51.8,
+          "goals_for": 1.08,
+          "goals_against": 2.17,
+          "points": 8,
           "matches": 12,
           "recent": [
             "L",
-            "L",
+            "D",
             "L",
             "L",
             "L",
