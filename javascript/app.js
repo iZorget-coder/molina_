@@ -7,6 +7,7 @@ import { initMarketPage, selectMarket } from './markets.js';
  
 import { initAiPage } from './ai.js';
 import { loadSportsPage } from './sports.js';
+import { auth, onAuthStateChanged } from './firebase.js';
 
 
 
@@ -283,6 +284,13 @@ function initDashboard() {
   window.addEventListener('popstate', () => {
     const name = location.hash.slice(1) || 'dashboard';
     loadView(name);
+  });
+
+  // Email/password accounts that haven't verified their email can't use the app
+  onAuthStateChanged(auth, (user) => {
+    if (user && user.providerData.some((p) => p.providerId === 'password') && !user.emailVerified) {
+      window.location.replace(import.meta.env.BASE_URL + 'pages/verify.html');
+    }
   });
 
   bindNavAvatar(); 
