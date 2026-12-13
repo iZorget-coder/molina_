@@ -216,6 +216,7 @@ button, input { font: inherit; }
   line-height: 1.5;
 }
 .auth-error[hidden] { display: none; }
+.auth-error--ok { border-color: var(--up-border, rgba(61,214,140,.35)); background: var(--up-bg, rgba(61,214,140,.08)); color: var(--up); }
 .auth-error svg { flex-shrink: 0; width: 14px; height: 14px; margin-top: 1px; }
 
 .name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

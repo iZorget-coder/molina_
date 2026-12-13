@@ -105,7 +105,7 @@
           <div class="form-field">
             <div class="password-label-row">
               <label for="password">Password</label>
-              <a href="#" class="text-link">Forgot password?</a>
+              <a href="#" class="text-link" id="forgot-link">Forgot password?</a>
             </div>
             <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
           </div>
@@ -131,6 +131,7 @@
     signInWithEmailAndPassword,
     GoogleAuthProvider,
     signInWithPopup,
+    sendPasswordResetEmail,
     onAuthStateChanged
   } from '../javascript/firebase.js';
   import {
@@ -152,14 +153,57 @@
   const errorText = document.getElementById('auth-error-text');
 
   function showError(message) {
+    errorBox.classList.remove('auth-error--ok');
+    errorText.textContent = message;
+    errorBox.hidden = false;
+  }
+
+  function showNotice(message) {
+    errorBox.classList.add('auth-error--ok');
     errorText.textContent = message;
     errorBox.hidden = false;
   }
 
   function clearError() {
     errorBox.hidden = true;
+    errorBox.classList.remove('auth-error--ok');
     errorText.textContent = '';
   }
+
+  // Forgot password: sends Firebase's reset email to whatever is in the email field
+  const forgotLink = document.getElementById('forgot-link');
+  forgotLink.addEventListener('click', async (e) => {
+    e.preventDefault();
+    clearError();
+    const emailInput = document.getElementById('email');
+    const email = emailInput.value.trim();
+    if (!email) {
+      showError('Enter your email address above first, then click “Forgot password?”.');
+      emailInput.focus();
+      return;
+    }
+    forgotLink.style.pointerEvents = 'none';
+    try {
+      await sendPasswordResetEmail(auth, email);
+      showNotice('If an account exists for ' + email + ', a password reset link is on its way. Check your spam folder too. If you signed up with Google, use “Continue with Google” instead.');
+    } catch (error) {
+      switch (error.code) {
+        case 'auth/invalid-email':
+          showError('That email address is not valid.');
+          break;
+        case 'auth/too-many-requests':
+          showError('Too many attempts. Please wait a few minutes and try again.');
+          break;
+        case 'auth/network-request-failed':
+          showError('Network error. Check your connection and try again.');
+          break;
+        default:
+          showError(error.message || 'Could not send the reset email. Please try again.');
+      }
+    } finally {
+      forgotLink.style.pointerEvents = '';
+    }
+  });
 
   // Clear the error as soon as the user starts typing again
   form.addEventListener('input', clearError);
