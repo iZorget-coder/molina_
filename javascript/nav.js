@@ -12,6 +12,7 @@
     { label: 'Markets',   href: BASE + 'pages/app.html#markets',   key: 'markets'   },
     { label: 'Sports',    href: BASE + 'pages/app.html#sports',    key: 'sports'    },
     { label: 'News',      href: BASE + 'pages/app.html#news',      key: 'news'      },
+    { label: 'About',     href: BASE + 'pages/app.html#about',     key: 'about'     },
     { label: 'Settings',  href: BASE + 'pages/app.html#settings',  key: 'settings'  },
   ];
 

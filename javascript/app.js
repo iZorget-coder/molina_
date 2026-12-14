@@ -17,7 +17,7 @@ import { auth, onAuthStateChanged } from './firebase.js';
   let currentName = null;
   let requestToken = 0;
 
-  const VALID = ['dashboard', 'watchlist', 'markets', 'sports', 'news', 'settings', 'ai', 'article'];
+  const VALID = ['dashboard', 'watchlist', 'markets', 'sports', 'news', 'about', 'settings', 'ai', 'article'];
   const NAV_TAB = { ai: 'markets', article: 'news' };
 
   const hooks = {
