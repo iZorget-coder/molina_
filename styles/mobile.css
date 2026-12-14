@@ -680,4 +680,18 @@
   }
   .mm-drawer__links a:active { background: var(--bg-hover); }
   .mm-drawer__links a.is-active { background: var(--accent-bg); color: var(--accent); }
+
+  /* About: pinned to the bottom, under a divider, and highlighted */
+  .mm-drawer__links { flex: 1; min-height: 0; }
+  .mm-divider { margin: auto 4px 8px; height: 1px; background: var(--border-strong); flex: none; }
+  .mm-drawer__links a.mm-about {
+    gap: 10px;
+    flex: none;
+    color: var(--accent);
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-line);
+    font-weight: 600;
+  }
+  .mm-drawer__links a.mm-about:active,
+  .mm-drawer__links a.mm-about.is-active { background: rgba(200, 255, 0, .16); }
 }
