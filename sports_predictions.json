@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-14T03:00:44Z",
+  "generated_at": "2026-12-14T04:00:44Z",
   "season": "2026-27",
-  "csv_sha256": "e4afdbf13a33ab799410f0d93088be39b8b12c3e53dfd893782a4edf921a9800",
+  "csv_sha256": "6f5e006fe060886f1307e07012e78bd25b394030288e2d11ce9fb98de941fc70",
   "batch": {
     "started_at": "2026-12-13T16:02:17Z",
     "complete_at": "2026-12-13T21:00:37Z",
@@ -17,33 +17,33 @@
   "model": {
     "name": "SVM",
     "probability_model": "SVM",
-    "accuracy": 0.4762,
-    "train_matches": 416,
-    "test_matches": 105,
+    "accuracy": 0.4528,
+    "train_matches": 420,
+    "test_matches": 106,
     "comparison": [
       {
         "name": "SVM",
-        "accuracy": 0.4762
-      },
-      {
-        "name": "Gradient Boosting",
-        "accuracy": 0.4476
+        "accuracy": 0.4528
       },
       {
         "name": "Logistic Regression",
-        "accuracy": 0.4476
-      },
-      {
-        "name": "Random Forest",
-        "accuracy": 0.419
+        "accuracy": 0.4434
       },
       {
         "name": "Decision Tree",
-        "accuracy": 0.3333
+        "accuracy": 0.4434
+      },
+      {
+        "name": "Random Forest",
+        "accuracy": 0.434
+      },
+      {
+        "name": "Gradient Boosting",
+        "accuracy": 0.4057
       },
       {
         "name": "K-Neighbors",
-        "accuracy": 0.3048
+        "accuracy": 0.3491
       }
     ]
   },
@@ -58,7 +58,7 @@
       "home": "Brighton",
       "away": "Everton",
       "venue": "Amex Stadium",
-      "referee": null,
+      "referee": "England D.",
       "prediction": "Home Win",
       "probabilities": {
         "home": 0.385,
@@ -120,7 +120,7 @@
       "home": "Sunderland",
       "away": "Nottingham",
       "venue": "Stadium of Light",
-      "referee": null,
+      "referee": "Jones R.",
       "prediction": "Home Win",
       "probabilities": {
         "home": 0.543,
@@ -182,7 +182,7 @@
       "home": "Arsenal",
       "away": "Bournemouth",
       "venue": "Emirates Stadium",
-      "referee": null,
+      "referee": "Madley A.",
       "prediction": "Home Win",
       "probabilities": {
         "home": 0.819,
@@ -244,7 +244,7 @@
       "home": "Coventry City",
       "away": "Aston Villa",
       "venue": "Coventry Building Society Arena",
-      "referee": null,
+      "referee": "Gillett J.",
       "prediction": "Home Win",
       "probabilities": {
         "home": 0.42,
@@ -306,7 +306,7 @@
       "home": "Crystal Palace",
       "away": "Manchester Utd",
       "venue": "Selhurst Park",
-      "referee": null,
+      "referee": "Hooper S.",
       "prediction": "Away Win",
       "probabilities": {
         "home": 0.028,
