@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-14T19:00:39Z",
+  "generated_at": "2026-12-14T22:00:41Z",
   "season": "2026-27",
-  "csv_sha256": "6f5e006fe060886f1307e07012e78bd25b394030288e2d11ce9fb98de941fc70",
+  "csv_sha256": "fb2ede3c49ca8e9b6f224b9743fb41e3f2198033dadf7c01b6c17a5a25d1880d",
   "batch": {
     "started_at": "2026-12-14T09:00:41Z",
     "complete_at": null,
     "size": 5,
-    "played": 0,
+    "played": 1,
     "correct": 0
   },
   "last_batch": {
@@ -102,7 +102,13 @@
             "D"
           ]
         }
-      }
+      },
+      "result": {
+        "home_goals": 2,
+        "away_goals": 0,
+        "outcome": "Home Win"
+      },
+      "correct": false
     },
     {
       "id": "2026-12-19-brentford-newcastle",
