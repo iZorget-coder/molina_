@@ -351,7 +351,7 @@ function renderMessages(messages, { pending = false } = {}) {
 
     // While waiting for the model, show an animated "thinking" bubble
     const typing = pending ? `
-        <div class="ai-msg ai-msg--ai ai-msg--typing" role="status" aria-label="Molina AI is thinking">
+        <div class="ai-msg ai-msg--ai ai-msg--typing" role="status" aria-label="The model is thinking">
             ${AI_AVATAR}
             <div class="ai-msg__body">
                 <span class="ai-typing" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -423,7 +423,7 @@ function describeMarket(symbol, live) {
 
 function buildSystemPrompt(symbol, live) {
     return [
-        'You are Molina AI, a market analysis assistant inside the Molina app.',
+        'You are Molina AI model, a market analysis assistant inside the Molina app.',
         `The user is asking about ${symbol}. Below is the model output for it.`,
         'Explain the forecast using ICT / Smart Money Concepts (break of structure, fair value gaps, inverse FVGs, order blocks, breaker blocks, liquidity sweeps) and tie each point to the signals and levels listed.',
         'Use only the data provided for numbers and levels. If something is missing, say so rather than inventing it.',
@@ -523,7 +523,7 @@ async function initChatSession(chatId) {
     await renderRecentChats();
 
     const firstUserMsg = messages.find(m => m.role === 'user');
-    document.getElementById('ai-chat-title').textContent = firstUserMsg ? firstUserMsg.content.slice(0, 50) : 'Molina AI';
+    document.getElementById('ai-chat-title').textContent = firstUserMsg ? firstUserMsg.content.slice(0, 50) : 'Molina chat';
 
     renderContext();
 }
@@ -569,7 +569,7 @@ export async function initAiPage() {
             const symbol = selectedSymbol();
             const messages = await loadChat(currentChatId);
             messages.push({ role: 'user', content: text, timestamp: Date.now() });
-            input.placeholder = 'Molina AI is thinking…';
+            input.placeholder = 'The model is thinking…';
             renderMessages(messages, { pending: true });
 
             await saveMessage(currentChatId, 'user', text);
