@@ -3281,7 +3281,9 @@ def prior_outcome(prev: dict, bars: pd.DataFrame, bar_min: int):
         if tr.get("action") in ("LONG", "SHORT") and tr.get("entry") and tr.get("stop_loss") and tr.get("take_profit"):
             long = tr["action"] == "LONG"
             E, S, T_ = float(tr["entry"]), float(tr["stop_loss"]), float(tr["take_profit"])
-            risk = abs(E - S)
+            if tr.get("holding") and tr.get("orig_stop_loss") is not None:
+                S = float(tr["orig_stop_loss"])      # a held trade is judged on its original stop; a trailed stop would
+            risk = abs(E - S)                        # otherwise look "stopped" on the bars before it was moved
             # Same rules as the markets page (evaluateTrade in markets.js), so both always agree:
             #  - the window is the whole forecast day (from 00:00 UTC of the day the forecast was made), not just
             #    the bars after the forecast was generated
@@ -4550,15 +4552,19 @@ def _trade_for_json(trade: dict) -> dict:
 
 
 
-# ---- Evening update: hold the New York trade when the direction has not changed ----
-HOLD_FROM_SLOT = "evening"          # the slot that may hold an earlier slot's trade instead of refreshing the levels
+# ---- Later slots: hold the earlier trade when the direction has not changed ----
+# London, FX New York, gold, New York: hold only a trade that has already been triggered and is IN PROFIT.
+# Evening: holds a live earlier trade (waiting for its entry, or filled) as before.
+HOLD_SLOTS = ("london", "fxny", "gold", "newyork", "evening")
+HOLD_ANY_LIVE_SLOTS = ("evening",)  # these slots also hold a trade that has not been triggered yet
 HOLD_EXTEND_AT = 0.75               # a held target is only pushed further once price has covered this share of entry -> target
 
 
 def _hold_trade(prev_slot: str, prev: dict, new_json: dict, bias: str):
     """
-    Evening update rule: if the new direction is the SAME as the earlier slot's (New York's) and that slot's trade is
-    still alive (waiting for its entry, or filled and running), keep it. Entry never changes. Only when needed:
+    Hold rule: if the new direction is the SAME as the earlier slot's and that slot's trade is still alive, keep it
+    (London / New York slots: only when it has been triggered and is in profit; the evening slot also holds a trade
+    still waiting for its entry). Entry never changes. Only when needed:
       - stop: moved closer ONLY once the trade is filled, only to lock in profit (never wider, never past the entry,
               never beyond price);
       - target: pushed further ONLY once price has covered HOLD_EXTEND_AT of the way to the old target and the fresh
@@ -4573,7 +4579,7 @@ def _hold_trade(prev_slot: str, prev: dict, new_json: dict, bias: str):
         return None, f"direction changed ({(prev or {}).get('bias')} -> {bias})"
     new_action = (new_json or {}).get("action")
     if new_action in ("LONG", "SHORT") and new_action != old["action"]:
-        return None, "evening trade points the other way"
+        return None, f"the {SLOT_LABEL.get(RUN_SLOT, RUN_SLOT)} trade points the other way"
     po = (prev or {}).get("_outcome") or {}
     status = str(po.get("trade_status") or "")
     if status.startswith("stopped") or status.startswith("target hit"):
@@ -4585,6 +4591,11 @@ def _hold_trade(prev_slot: str, prev: dict, new_json: dict, bias: str):
     E, S, T_ = float(old["entry"]), float(old["stop_loss"]), float(old["take_profit"])
     px = po.get("price_now")
     filled = status == "in trade"
+    if RUN_SLOT not in HOLD_ANY_LIVE_SLOTS:
+        in_profit = filled and px is not None and ((float(px) > E) if long_ else (float(px) < E))
+        if not in_profit:
+            return None, (f"the {SLOT_LABEL.get(prev_slot, prev_slot)} trade is not in profit yet"
+                          if filled else f"the {SLOT_LABEL.get(prev_slot, prev_slot)} trade has not been triggered")
     changes = []
 
     nS = new_json.get("stop_loss") if new_action == old["action"] else None
@@ -4612,22 +4623,23 @@ def _hold_trade(prev_slot: str, prev: dict, new_json: dict, bias: str):
     out.update({"stop_loss": S, "take_profit": T_, "risk": round(abs(E - S), 6), "reward": round(abs(T_ - E), 6),
                 "risk_reward": round(abs(T_ - E) / abs(E - S), 2) if E != S else old.get("risk_reward"),
                 "holding": True, "held_from": prev_slot,
+                "orig_stop_loss": old.get("orig_stop_loss", old["stop_loss"]),
                 "issued_utc": old.get("issued_utc") or prev.get("run_utc"),
                 "adjustments": changes,
                 "hold_note": f"Holding position from the {label} play: same direction, entry kept"
                              + (f" ({'; '.join(changes)})" if changes else ", levels unchanged")})
     if changes:
         if any(c.startswith("stop") for c in changes):
-            out["stop_source"] = "trailed to protect profit (evening update)"
+            out["stop_source"] = f"trailed to protect profit ({SLOT_LABEL.get(RUN_SLOT, RUN_SLOT)} update)"
         if any(c.startswith("target") for c in changes):
-            out["target_source"] = "extended (evening update)"
+            out["target_source"] = f"extended ({SLOT_LABEL.get(RUN_SLOT, RUN_SLOT)} update)"
     return out, out["hold_note"]
 
 
 def _slot_trade_json(market_key: str, res: dict):
-    """predictions.json trade for this slot (the evening one may hold the earlier trade, see _hold_trade)."""
+    """predictions.json trade for this slot (any slot after dawn may hold the earlier trade, see _hold_trade)."""
     new_json = _trade_for_json(res['trade'])
-    if RUN_SLOT != HOLD_FROM_SLOT:
+    if RUN_SLOT not in HOLD_SLOTS:
         return new_json, None
     ps, pe = _load_prev_slot(market_key, str(res['latest_date']))
     if pe is None:
