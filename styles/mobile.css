@@ -695,3 +695,21 @@
   .mm-drawer__links a.mm-about:active,
   .mm-drawer__links a.mm-about.is-active { background: rgba(200, 255, 0, .16); }
 }
+
+/* Dashboard forecast cards on phones: all the same size, a little wider */
+@media (max-width: 800px) {
+  .cards { align-items: stretch; }               /* every card takes the height of the tallest one */
+  .cards .card {
+    flex: 0 0 240px;
+    width: 240px;
+    min-width: 240px;
+    max-width: 240px;
+    box-sizing: border-box;
+    justify-content: space-between;              /* chip / bar rows sit at the bottom when a card has fewer rows */
+  }
+  .cards .card .card__id { min-height: 56px; }   /* room for a name that wraps to two lines */
+  .cards .card .card__conf { margin-top: auto; }
+}
+@media (max-width: 380px) {
+  .cards .card { flex-basis: 228px; width: 228px; min-width: 228px; max-width: 228px; }
+}
