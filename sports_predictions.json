@@ -1,18 +1,18 @@
 {
-  "generated_at": "2026-12-14T08:00:50Z",
+  "generated_at": "2026-12-14T09:00:41Z",
   "season": "2026-27",
   "csv_sha256": "6f5e006fe060886f1307e07012e78bd25b394030288e2d11ce9fb98de941fc70",
   "batch": {
-    "started_at": "2026-12-13T16:02:17Z",
-    "complete_at": "2026-12-13T21:00:37Z",
+    "started_at": "2026-12-14T09:00:41Z",
+    "complete_at": null,
     "size": 5,
-    "played": 5,
-    "correct": 2
+    "played": 0,
+    "correct": 0
   },
   "last_batch": {
-    "played": 4,
-    "correct": 1,
-    "ended": "2026-12-13T16:02:17Z"
+    "played": 5,
+    "correct": 2,
+    "ended": "2026-12-14T09:00:41Z"
   },
   "model": {
     "name": "SVM",
@@ -49,314 +49,284 @@
   },
   "matches": [
     {
-      "id": "2026-12-13-brighton-everton",
+      "id": "2026-12-14-hull-city-tottenham",
       "week": 15,
-      "date": "2026-12-13",
-      "day": "Sun",
-      "time_uk": "14:00",
-      "time_sast": "16:00",
-      "home": "Brighton",
-      "away": "Everton",
-      "venue": "Amex Stadium",
-      "referee": "England D.",
-      "prediction": "Home Win",
+      "date": "2026-12-14",
+      "day": "Mon",
+      "time_uk": "20:00",
+      "time_sast": "22:00",
+      "home": "Hull City",
+      "away": "Tottenham",
+      "venue": "MKM Stadium",
+      "referee": null,
+      "prediction": "Away Win",
       "probabilities": {
-        "home": 0.385,
-        "draw": 0.382,
-        "away": 0.233
+        "home": 0.295,
+        "draw": 0.336,
+        "away": 0.369
       },
-      "confidence": 0.385,
+      "confidence": 0.369,
       "draw_risk": "high",
       "form": {
         "home": {
-          "shots_on_target": 4.92,
-          "shots": 15.92,
-          "possession": 59.0,
-          "goals_for": 1.58,
-          "goals_against": 0.5,
+          "shots_on_target": 3.58,
+          "shots": 9.67,
+          "possession": 32.7,
+          "goals_for": 1.33,
+          "goals_against": 1.17,
+          "points": 15,
+          "matches": 12,
+          "recent": [
+            "D",
+            "L",
+            "W",
+            "W",
+            "D",
+            "W"
+          ]
+        },
+        "away": {
+          "shots_on_target": 4.42,
+          "shots": 13.08,
+          "possession": 61.7,
+          "goals_for": 1.33,
+          "goals_against": 0.92,
+          "points": 19,
+          "matches": 12,
+          "recent": [
+            "W",
+            "L",
+            "W",
+            "W",
+            "D",
+            "D"
+          ]
+        }
+      }
+    },
+    {
+      "id": "2026-12-19-brentford-newcastle",
+      "week": 16,
+      "date": "2026-12-19",
+      "day": "Sat",
+      "time_uk": "12:30",
+      "time_sast": "14:30",
+      "home": "Brentford",
+      "away": "Newcastle",
+      "venue": "Brentford Community Stadium",
+      "referee": null,
+      "prediction": "Home Win",
+      "probabilities": {
+        "home": 0.511,
+        "draw": 0.292,
+        "away": 0.197
+      },
+      "confidence": 0.511,
+      "draw_risk": "moderate",
+      "form": {
+        "home": {
+          "shots_on_target": 3.83,
+          "shots": 11.25,
+          "possession": 46.6,
+          "goals_for": 1.92,
+          "goals_against": 0.92,
+          "points": 20,
+          "matches": 12,
+          "recent": [
+            "L",
+            "W",
+            "W",
+            "D",
+            "D",
+            "W"
+          ]
+        },
+        "away": {
+          "shots_on_target": 3.33,
+          "shots": 11.75,
+          "possession": 49.6,
+          "goals_for": 1.25,
+          "goals_against": 1.33,
+          "points": 17,
+          "matches": 12,
+          "recent": [
+            "D",
+            "D",
+            "W",
+            "W",
+            "L",
+            "W"
+          ]
+        }
+      }
+    },
+    {
+      "id": "2026-12-19-manchester-city-hull-city",
+      "week": 16,
+      "date": "2026-12-19",
+      "day": "Sat",
+      "time_uk": "15:00",
+      "time_sast": "17:00",
+      "home": "Manchester City",
+      "away": "Hull City",
+      "venue": "Etihad Stadium",
+      "referee": null,
+      "prediction": "Home Win",
+      "probabilities": {
+        "home": 0.528,
+        "draw": 0.25,
+        "away": 0.222
+      },
+      "confidence": 0.528,
+      "draw_risk": "moderate",
+      "form": {
+        "home": {
+          "shots_on_target": 4.83,
+          "shots": 13.75,
+          "possession": 60.7,
+          "goals_for": 1.92,
+          "goals_against": 1.42,
           "points": 21,
+          "matches": 12,
+          "recent": [
+            "L",
+            "L",
+            "D",
+            "W",
+            "D",
+            "D"
+          ]
+        },
+        "away": {
+          "shots_on_target": 3.58,
+          "shots": 9.67,
+          "possession": 32.7,
+          "goals_for": 1.33,
+          "goals_against": 1.17,
+          "points": 15,
+          "matches": 12,
+          "recent": [
+            "D",
+            "L",
+            "W",
+            "W",
+            "D",
+            "W"
+          ]
+        }
+      }
+    },
+    {
+      "id": "2026-12-19-leeds-united-fulham",
+      "week": 16,
+      "date": "2026-12-19",
+      "day": "Sat",
+      "time_uk": "15:00",
+      "time_sast": "17:00",
+      "home": "Leeds United",
+      "away": "Fulham",
+      "venue": "Elland Road",
+      "referee": null,
+      "prediction": "Home Win",
+      "probabilities": {
+        "home": 0.531,
+        "draw": 0.273,
+        "away": 0.196
+      },
+      "confidence": 0.531,
+      "draw_risk": "moderate",
+      "form": {
+        "home": {
+          "shots_on_target": 3.83,
+          "shots": 12.75,
+          "possession": 50.2,
+          "goals_for": 1.33,
+          "goals_against": 0.83,
+          "points": 19,
           "matches": 12,
           "recent": [
             "W",
             "W",
+            "W",
             "L",
-            "L",
-            "D",
+            "W",
             "D"
           ]
         },
         "away": {
           "shots_on_target": 4.5,
-          "shots": 12.5,
-          "possession": 45.2,
-          "goals_for": 1.08,
-          "goals_against": 1.5,
-          "points": 14,
+          "shots": 12.92,
+          "possession": 54.9,
+          "goals_for": 1.0,
+          "goals_against": 1.25,
+          "points": 12,
           "matches": 12,
           "recent": [
-            "W",
-            "W",
-            "L",
+            "D",
             "D",
             "L",
-            "D"
+            "D",
+            "D",
+            "L"
           ]
         }
-      },
-      "result": {
-        "home_goals": 2,
-        "away_goals": 1,
-        "outcome": "Home Win"
-      },
-      "correct": true
+      }
     },
     {
-      "id": "2026-12-13-sunderland-nottingham",
-      "week": 15,
-      "date": "2026-12-13",
-      "day": "Sun",
-      "time_uk": "14:00",
-      "time_sast": "16:00",
-      "home": "Sunderland",
-      "away": "Nottingham",
-      "venue": "Stadium of Light",
-      "referee": "Jones R.",
+      "id": "2026-12-19-bournemouth-coventry-city",
+      "week": 16,
+      "date": "2026-12-19",
+      "day": "Sat",
+      "time_uk": "15:00",
+      "time_sast": "17:00",
+      "home": "Bournemouth",
+      "away": "Coventry City",
+      "venue": "Vitality Stadium",
+      "referee": null,
       "prediction": "Home Win",
       "probabilities": {
-        "home": 0.543,
-        "draw": 0.237,
-        "away": 0.22
+        "home": 0.501,
+        "draw": 0.289,
+        "away": 0.21
       },
-      "confidence": 0.543,
+      "confidence": 0.501,
       "draw_risk": "moderate",
       "form": {
         "home": {
-          "shots_on_target": 2.75,
-          "shots": 10.25,
-          "possession": 41.9,
-          "goals_for": 0.75,
-          "goals_against": 1.58,
-          "points": 11,
-          "matches": 12,
-          "recent": [
-            "D",
-            "L",
-            "W",
-            "L",
-            "L",
-            "W"
-          ]
-        },
-        "away": {
-          "shots_on_target": 3.92,
-          "shots": 13.83,
-          "possession": 43.8,
-          "goals_for": 1.08,
-          "goals_against": 1.25,
-          "points": 14,
-          "matches": 12,
-          "recent": [
-            "D",
-            "L",
-            "W",
-            "W",
-            "D",
-            "D"
-          ]
-        }
-      },
-      "result": {
-        "home_goals": 2,
-        "away_goals": 2,
-        "outcome": "Draw"
-      },
-      "correct": false
-    },
-    {
-      "id": "2026-12-13-arsenal-bournemouth",
-      "week": 15,
-      "date": "2026-12-13",
-      "day": "Sun",
-      "time_uk": "14:00",
-      "time_sast": "16:00",
-      "home": "Arsenal",
-      "away": "Bournemouth",
-      "venue": "Emirates Stadium",
-      "referee": "Madley A.",
-      "prediction": "Home Win",
-      "probabilities": {
-        "home": 0.819,
-        "draw": 0.12,
-        "away": 0.061
-      },
-      "confidence": 0.819,
-      "draw_risk": "low",
-      "form": {
-        "home": {
-          "shots_on_target": 4.58,
-          "shots": 13.33,
-          "possession": 59.1,
-          "goals_for": 1.5,
-          "goals_against": 0.92,
-          "points": 25,
-          "matches": 12,
-          "recent": [
-            "W",
-            "W",
-            "D",
-            "D",
-            "D",
-            "D"
-          ]
-        },
-        "away": {
-          "shots_on_target": 5.5,
-          "shots": 13.83,
-          "possession": 49.2,
+          "shots_on_target": 5.42,
+          "shots": 14.92,
+          "possession": 50.2,
           "goals_for": 1.42,
-          "goals_against": 1.33,
+          "goals_against": 1.5,
           "points": 18,
           "matches": 12,
           "recent": [
             "W",
             "W",
             "W",
-            "W",
             "D",
+            "L",
             "L"
           ]
-        }
-      },
-      "result": {
-        "home_goals": 4,
-        "away_goals": 1,
-        "outcome": "Home Win"
-      },
-      "correct": true
-    },
-    {
-      "id": "2026-12-13-coventry-city-aston-villa",
-      "week": 15,
-      "date": "2026-12-13",
-      "day": "Sun",
-      "time_uk": "16:30",
-      "time_sast": "18:30",
-      "home": "Coventry City",
-      "away": "Aston Villa",
-      "venue": "Coventry Building Society Arena",
-      "referee": "Gillett J.",
-      "prediction": "Home Win",
-      "probabilities": {
-        "home": 0.42,
-        "draw": 0.305,
-        "away": 0.275
-      },
-      "confidence": 0.42,
-      "draw_risk": "high",
-      "form": {
-        "home": {
-          "shots_on_target": 4.67,
-          "shots": 10.33,
-          "possession": 38.8,
+        },
+        "away": {
+          "shots_on_target": 4.17,
+          "shots": 10.67,
+          "possession": 40.7,
           "goals_for": 1.33,
-          "goals_against": 1.92,
+          "goals_against": 2.0,
           "points": 15,
           "matches": 12,
           "recent": [
-            "W",
             "L",
             "W",
             "L",
             "W",
+            "L",
             "L"
           ]
-        },
-        "away": {
-          "shots_on_target": 4.67,
-          "shots": 13.17,
-          "possession": 51.5,
-          "goals_for": 1.75,
-          "goals_against": 1.83,
-          "points": 18,
-          "matches": 12,
-          "recent": [
-            "W",
-            "D",
-            "D",
-            "D",
-            "W",
-            "D"
-          ]
         }
-      },
-      "result": {
-        "home_goals": 0,
-        "away_goals": 6,
-        "outcome": "Away Win"
-      },
-      "correct": false
-    },
-    {
-      "id": "2026-12-13-crystal-palace-manchester-utd",
-      "week": 15,
-      "date": "2026-12-13",
-      "day": "Sun",
-      "time_uk": "19:00",
-      "time_sast": "21:00",
-      "home": "Crystal Palace",
-      "away": "Manchester Utd",
-      "venue": "Selhurst Park",
-      "referee": "Hooper S.",
-      "prediction": "Away Win",
-      "probabilities": {
-        "home": 0.028,
-        "draw": 0.075,
-        "away": 0.897
-      },
-      "confidence": 0.897,
-      "draw_risk": "low",
-      "form": {
-        "home": {
-          "shots_on_target": 3.67,
-          "shots": 9.33,
-          "possession": 43.4,
-          "goals_for": 1.25,
-          "goals_against": 2.58,
-          "points": 5,
-          "matches": 12,
-          "recent": [
-            "L",
-            "L",
-            "L",
-            "L",
-            "L",
-            "D"
-          ]
-        },
-        "away": {
-          "shots_on_target": 5.08,
-          "shots": 16.83,
-          "possession": 51.8,
-          "goals_for": 1.08,
-          "goals_against": 2.17,
-          "points": 8,
-          "matches": 12,
-          "recent": [
-            "L",
-            "D",
-            "L",
-            "L",
-            "L",
-            "W"
-          ]
-        }
-      },
-      "result": {
-        "home_goals": 2,
-        "away_goals": 1,
-        "outcome": "Home Win"
-      },
-      "correct": false
+      }
     }
   ],
   "skipped": []
