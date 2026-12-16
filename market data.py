@@ -4552,29 +4552,27 @@ def _trade_for_json(trade: dict) -> dict:
 
 
 
-# ---- Later slots: hold the earlier trade when the direction has not changed ----
-# London, FX New York, gold, New York: hold only a trade that has already been triggered and is IN PROFIT.
-# Evening: holds a live earlier trade (waiting for its entry, or filled) as before.
+# ---- Later slots: keep a profitable trade, unchanged, while the sessions agree on direction ----
+# London, FX New York, gold, New York and evening all follow one rule: if the earlier trade has been triggered and is IN
+# PROFIT and the new session points the same way, the trade is carried over exactly as it was (entry, stop and target
+# never move - there is no trailing stop and no target extension). Anything else gets fresh levels from the new
+# session: a conflicting direction, a trade that is under water, stopped out, missed or finished. The evening slot also
+# keeps an earlier trade that is still waiting for its entry (same direction), as before.
 HOLD_SLOTS = ("london", "fxny", "gold", "newyork", "evening")
-HOLD_ANY_LIVE_SLOTS = ("evening",)  # these slots also hold a trade that has not been triggered yet
-HOLD_EXTEND_AT = 0.75               # a held target is only pushed further once price has covered this share of entry -> target
+HOLD_ANY_LIVE_SLOTS = ("evening",)  # these slots also hold a same-direction trade that has not been triggered yet
 
 
 def _hold_trade(prev_slot: str, prev: dict, new_json: dict, bias: str):
     """
-    Hold rule: if the new direction is the SAME as the earlier slot's and that slot's trade is still alive, keep it
-    (London / New York slots: only when it has been triggered and is in profit; the evening slot also holds a trade
-    still waiting for its entry). Entry never changes. Only when needed:
-      - stop: moved closer ONLY once the trade is filled, only to lock in profit (never wider, never past the entry,
-              never beyond price);
-      - target: pushed further ONLY once price has covered HOLD_EXTEND_AT of the way to the old target and the fresh
-                evening target is further away.
-    Returns (trade_json, note). Returns (None, reason) when the levels should be refreshed instead
-    (direction changed, no live earlier trade, or that trade already hit its stop / target).
+    Carry the earlier slot's trade over UNCHANGED when it is triggered, in profit and the direction is the same.
+    Levels are never adjusted while holding (no trailing stop, no target extension).
+    Returns (trade_json, note). Returns (None, reason) when the new session should set fresh levels instead
+    (direction changed, no trade, not triggered / not in profit, or the trade already stopped / hit target / missed).
     """
     old = (prev or {}).get("trade") or {}
+    label = SLOT_LABEL.get(prev_slot, prev_slot)
     if old.get("action") not in ("LONG", "SHORT"):
-        return None, f"{SLOT_LABEL.get(prev_slot, prev_slot)} had no trade to hold"
+        return None, f"{label} had no trade to hold"
     if (prev or {}).get("bias") != bias:
         return None, f"direction changed ({(prev or {}).get('bias')} -> {bias})"
     new_action = (new_json or {}).get("action")
@@ -4582,57 +4580,28 @@ def _hold_trade(prev_slot: str, prev: dict, new_json: dict, bias: str):
         return None, f"the {SLOT_LABEL.get(RUN_SLOT, RUN_SLOT)} trade points the other way"
     po = (prev or {}).get("_outcome") or {}
     status = str(po.get("trade_status") or "")
-    if status.startswith("stopped") or status.startswith("target hit"):
-        return None, f"the {SLOT_LABEL.get(prev_slot, prev_slot)} trade already {status}"
+    if status.startswith("stopped") or status.startswith("target hit") or status.startswith("missed"):
+        return None, f"the {label} trade already {status}"
     if status == "no trade":
         return None, "no earlier trade"
 
     long_ = old["action"] == "LONG"
-    E, S, T_ = float(old["entry"]), float(old["stop_loss"]), float(old["take_profit"])
+    E = float(old["entry"])
     px = po.get("price_now")
     filled = status == "in trade"
-    if RUN_SLOT not in HOLD_ANY_LIVE_SLOTS:
-        in_profit = filled and px is not None and ((float(px) > E) if long_ else (float(px) < E))
+    if filled:
+        in_profit = px is not None and ((float(px) > E) if long_ else (float(px) < E))
         if not in_profit:
-            return None, (f"the {SLOT_LABEL.get(prev_slot, prev_slot)} trade is not in profit yet"
-                          if filled else f"the {SLOT_LABEL.get(prev_slot, prev_slot)} trade has not been triggered")
-    changes = []
+            return None, f"the {label} trade is triggered but not in profit"
+    elif RUN_SLOT not in HOLD_ANY_LIVE_SLOTS:
+        return None, f"the {label} trade has not been triggered"
 
-    nS = new_json.get("stop_loss") if new_action == old["action"] else None
-    nT = new_json.get("take_profit") if new_action == old["action"] else None
-
-    if filled and nS is not None and px is not None:
-        nS = float(nS)
-        nS = min(nS, E) if long_ else max(nS, E)                          # trail at most to breakeven
-        tighter = nS > S if long_ else nS < S
-        inside = nS < px if long_ else nS > px                            # a stop must stay beyond current price
-        if tighter and inside:
-            changes.append(f"stop {S:g} -> {price_round(nS):g} (locking in profit)")
-            S = price_round(nS)
-
-    if nT is not None and px is not None and filled:
-        nT = float(nT)
-        reach = ((px - E) if long_ else (E - px)) / abs(T_ - E) if T_ != E else 0.0
-        further = nT > T_ if long_ else nT < T_
-        if further and reach >= HOLD_EXTEND_AT:
-            changes.append(f"target {T_:g} -> {price_round(nT):g} (price is {reach:.0%} of the way there)")
-            T_ = price_round(nT)
-
-    label = SLOT_LABEL.get(prev_slot, prev_slot)
     out = dict(old)
-    out.update({"stop_loss": S, "take_profit": T_, "risk": round(abs(E - S), 6), "reward": round(abs(T_ - E), 6),
-                "risk_reward": round(abs(T_ - E) / abs(E - S), 2) if E != S else old.get("risk_reward"),
-                "holding": True, "held_from": prev_slot,
+    out.update({"holding": True, "held_from": prev_slot,
                 "orig_stop_loss": old.get("orig_stop_loss", old["stop_loss"]),
-                "issued_utc": old.get("issued_utc") or prev.get("run_utc"),
-                "adjustments": changes,
-                "hold_note": f"Holding position from the {label} play: same direction, entry kept"
-                             + (f" ({'; '.join(changes)})" if changes else ", levels unchanged")})
-    if changes:
-        if any(c.startswith("stop") for c in changes):
-            out["stop_source"] = f"trailed to protect profit ({SLOT_LABEL.get(RUN_SLOT, RUN_SLOT)} update)"
-        if any(c.startswith("target") for c in changes):
-            out["target_source"] = f"extended ({SLOT_LABEL.get(RUN_SLOT, RUN_SLOT)} update)"
+                "issued_utc": old.get("issued_utc") or prev.get("run_utc"),   # keeps counting from the first issue
+                "adjustments": [],
+                "hold_note": f"Holding position from the {label} play: same direction, levels unchanged"})
     return out, out["hold_note"]
 
 
