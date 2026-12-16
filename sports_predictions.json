@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-14T23:00:37Z",
+  "generated_at": "2026-12-16T14:00:43Z",
   "season": "2026-27",
-  "csv_sha256": "fb2ede3c49ca8e9b6f224b9743fb41e3f2198033dadf7c01b6c17a5a25d1880d",
+  "csv_sha256": "46247c0fac275a6af922b55fe602a6f894c9001503018552fb96eb08d9550970",
   "batch": {
     "started_at": "2026-12-14T09:00:41Z",
     "complete_at": null,
@@ -15,31 +15,31 @@
     "ended": "2026-12-14T09:00:41Z"
   },
   "model": {
-    "name": "SVM",
-    "probability_model": "SVM",
-    "accuracy": 0.4528,
-    "train_matches": 420,
+    "name": "Random Forest",
+    "probability_model": "Random Forest",
+    "accuracy": 0.4623,
+    "train_matches": 421,
     "test_matches": 106,
     "comparison": [
       {
-        "name": "SVM",
-        "accuracy": 0.4528
+        "name": "Random Forest",
+        "accuracy": 0.4623
       },
       {
         "name": "Logistic Regression",
-        "accuracy": 0.4434
+        "accuracy": 0.434
       },
       {
-        "name": "Decision Tree",
-        "accuracy": 0.4434
-      },
-      {
-        "name": "Random Forest",
+        "name": "SVM",
         "accuracy": 0.434
       },
       {
         "name": "Gradient Boosting",
         "accuracy": 0.4057
+      },
+      {
+        "name": "Decision Tree",
+        "accuracy": 0.3868
       },
       {
         "name": "K-Neighbors",
@@ -58,7 +58,7 @@
       "home": "Hull City",
       "away": "Tottenham",
       "venue": "MKM Stadium",
-      "referee": null,
+      "referee": "Harrington T.",
       "prediction": "Away Win",
       "probabilities": {
         "home": 0.295,
@@ -204,19 +204,19 @@
           ]
         },
         "away": {
-          "shots_on_target": 3.58,
-          "shots": 9.67,
-          "possession": 32.7,
-          "goals_for": 1.33,
+          "shots_on_target": 3.67,
+          "shots": 9.75,
+          "possession": 32.3,
+          "goals_for": 1.5,
           "goals_against": 1.17,
-          "points": 15,
+          "points": 17,
           "matches": 12,
           "recent": [
-            "D",
             "L",
             "W",
             "W",
             "D",
+            "W",
             "W"
           ]
         }
